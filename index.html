@@ -348,7 +348,7 @@
           <div class="joystick" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
         </div>
         <button type="button" class="touch-button touch-attack" id="touch-attack" aria-label="Attack: hold to fire, drag to aim">ATTACK</button>
-        <button type="button" class="touch-button touch-super" id="touch-super" aria-label="Use super">SUPER</button>
+        <button type="button" class="touch-button touch-super" id="touch-super" aria-label="Super: tap to use, drag to aim and release">SUPER</button>
       </div>
       <div class="overlay" id="overlay">
         <div class="panel">
@@ -426,9 +426,9 @@
               <span class="fighter-detail">Lobs poison blobs over walls<br>Swallows & spits enemies</span>
               <span class="fighter-ability">E · Gulp & Spit</span>
             </button>
-            <button class="fighter" data-hero="dex">
-              <canvas class="fighter-art" data-portrait="dex" width="64" height="64" aria-hidden="true"></canvas>
-              <span class="fighter-name">Dex</span><span class="fighter-role">Sidekick nerd</span>
+            <button class="fighter" data-hero="tod">
+              <canvas class="fighter-art" data-portrait="tod" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Tod</span><span class="fighter-role">Sidekick nerd</span>
               <span class="fighter-detail">Shoots random words<br>Portal gun links 2 walls</span>
               <span class="fighter-ability">E · Portal Gun</span>
             </button>
@@ -455,7 +455,7 @@
             </button>
           </div>
           <button class="change-choice" id="change-choice" type="button" hidden>CHANGE FIGHTER / MAP</button>
-          <div class="controls"><span><kbd>WASD</kbd> or arrow keys move</span><span><kbd>Mouse</kbd> aim & fire</span><span><kbd>E</kbd> use signature ability</span><span>Bushes hide you · Stand still to heal</span><span class="mobile-note">Left thumb moves · Hold attack, drag to aim · Tap super · Tap attack to auto-aim</span></div>
+          <div class="controls"><span><kbd>WASD</kbd> or arrow keys move</span><span><kbd>Mouse</kbd> aim & fire</span><span><kbd>E</kbd> use signature ability</span><span>Bushes hide you · Stand still to heal</span><span class="mobile-note">Left thumb moves · Drag attack or super to aim · Tap to auto-aim</span></div>
         </div>
       </div>
     </section>
@@ -505,7 +505,7 @@
         nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 34, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 },
         ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 34, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 },
         gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 26, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 },
-        dex: { name: "Dex", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 24, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 }
+        tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 24, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 }
       };
       const spritePixels = {
         astra: [
@@ -838,7 +838,7 @@
           ".ooddddddddddddddddddddddddoo...",
           "..oooooooooooooooooooooooooo...."
         ],
-        dex: [
+        tod: [
           "............ooo.................",
           "..........oohhhho...............",
           ".........ohhhbbhho..............",
@@ -906,7 +906,7 @@
         o: "#132914", d: "#276926", g: "#46b832", l: "#7ef03c", h: "#d4ff70",
         p: "#8c3ce6", m: "#d67dff", y: "#fff36b", w: "#ffffff", v: "#240d33"
       };
-      const dexPalette = {
+      const todPalette = {
         o: "#171426", b: "#2c64c7", h: "#7a4d2c", s: "#ffd5b0", w: "#f4f8ff",
         c: "#5ce6ff", r: "#e84343", d: "#1c3d7a", k: "#c9a66b", a: "#ff922b"
       };
@@ -914,7 +914,7 @@
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "dex" ? dexPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -1110,7 +1110,7 @@
       let keys = new Set();
       let pointer = { x: 0, y: 0, down: false, active: false };
       let touchCapable = (window.matchMedia && window.matchMedia("(any-pointer: coarse)").matches) || navigator.maxTouchPoints > 0;
-      const touch = { moveId: null, attackId: null, x: 0, y: 0, originX: 0, originY: 0, attackX: 0, attackY: 0, aimX: 0, aimY: 0, manualAim: false };
+      const touch = { moveId: null, attackId: null, superId: null, x: 0, y: 0, originX: 0, originY: 0, attackX: 0, attackY: 0, aimX: 0, aimY: 0, aimDist: 0, manualAim: false, superX: 0, superY: 0, superAimX: 0, superAimY: 0, superAimDist: 0, superManualAim: false };
       let camera = { x: 0, y: 0 };
       let mode = "menu";
       let lastTime = 0;
@@ -1502,9 +1502,13 @@
       function resetTouchControls() {
         touch.moveId = null;
         touch.attackId = null;
+        touch.superId = null;
         touch.x = 0;
         touch.y = 0;
+        touch.aimDist = 0;
         touch.manualAim = false;
+        touch.superAimDist = 0;
+        touch.superManualAim = false;
         joystick.style.left = "";
         joystick.style.top = "";
         joystick.style.bottom = "";
@@ -1557,11 +1561,32 @@
       function aimTouchAttack(event) {
         const dx = event.clientX - touch.attackX;
         const dy = event.clientY - touch.attackY;
-        if (Math.hypot(dx, dy) > 15) {
+        const dist = Math.hypot(dx, dy);
+        if (dist > 15) {
           touch.aimX = dx;
           touch.aimY = dy / viewTilt;
+          touch.aimDist = Math.min(1, dist / 64);
           touch.manualAim = true;
-        } else touch.manualAim = false;
+          if (player) player.angle = Math.atan2(touch.aimY, touch.aimX);
+        } else {
+          touch.aimDist = 0;
+          touch.manualAim = false;
+        }
+      }
+      function aimTouchSuper(event) {
+        const dx = event.clientX - touch.superX;
+        const dy = event.clientY - touch.superY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 14) {
+          touch.superAimX = dx;
+          touch.superAimY = dy / viewTilt;
+          touch.superAimDist = Math.min(1, dist / 64);
+          touch.superManualAim = true;
+          if (player) player.angle = Math.atan2(touch.superAimY, touch.superAimX);
+        } else {
+          touch.superAimDist = 0;
+          touch.superManualAim = false;
+        }
       }
       function applyTouchAim() {
         if (touch.manualAim) {
@@ -1608,11 +1633,41 @@
         if (mode !== "playing" || !player) return;
         event.preventDefault();
         if (player.health <= 0) { endGame(false); return; }
+        if (touch.superId !== null) return;
+        const canUseSuper = player.skyFlight || player.gulp?.phase === "swallowed" || player.portalStage === 1 || (player.abilityTimer <= 0 && !player.gulp);
+        if (!canUseSuper) return;
         pointer.active = false;
         pointer.down = false;
-        applyTouchAim();
-        activateAbility();
+        if (event.pointerType === "mouse") {
+          activateAbility();
+          return;
+        }
+        touch.superId = event.pointerId;
+        touch.superX = event.clientX;
+        touch.superY = event.clientY;
+        touch.superManualAim = false;
+        touch.superAimDist = 0;
+        if (event.isTrusted) touchSuper.setPointerCapture(event.pointerId);
       });
+      touchSuper.addEventListener("pointermove", event => {
+        if (event.pointerId === touch.superId) { event.preventDefault(); aimTouchSuper(event); }
+      });
+      function releaseSuper(event, fire) {
+        if (event.pointerId !== touch.superId) return;
+        const hadManual = touch.superManualAim;
+        const aimAngle = Math.atan2(touch.superAimY, touch.superAimX);
+        touch.superId = null;
+        if (fire && mode === "playing" && player && player.health > 0) {
+          if (hadManual) player.angle = aimAngle;
+          else if (player.abilityType !== "portalGun") applyTouchAim();
+          activateAbility();
+        }
+        touch.superManualAim = false;
+        touch.superAimDist = 0;
+      }
+      touchSuper.addEventListener("pointerup", event => releaseSuper(event, true));
+      touchSuper.addEventListener("pointercancel", event => releaseSuper(event, false));
+      touchSuper.addEventListener("lostpointercapture", event => releaseSuper(event, false));
       function updatePointer(event) {
         if (event.pointerType === "touch") return;
         const rect = canvas.getBoundingClientRect();
@@ -1819,7 +1874,8 @@
           spawnBurst(player.x, player.y, player.accent, 14);
         } else if (player.abilityType === "shadowBeam") {
           // Cast a glowing purple runic spell on the ground; after a brief charge, a dark beam erupts for critical damage.
-          const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y) : 210;
+          const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y)
+            : (touch.superManualAim ? 75 + touch.superAimDist * 215 : 210);
           const reach = clamp(aimDistance, 75, 290);
           const tx = clamp(player.x + Math.cos(player.angle) * reach, 70, world.width - 70);
           const ty = clamp(player.y + Math.sin(player.angle) * reach, 70, world.height - 70);
@@ -1855,7 +1911,8 @@
           spawnBurst(player.x, player.y, "#58e8ff", 10);
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
-          const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y) : 260;
+          const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y)
+            : (touch.superManualAim ? 110 + touch.superAimDist * 220 : 260);
           const reach = clamp(aimDistance, 110, 330);
           let tx = clamp(player.x + Math.cos(player.angle) * reach, player.radius, world.width - player.radius);
           let ty = clamp(player.y + Math.sin(player.angle) * reach, player.radius, world.height - player.radius);
@@ -2336,33 +2393,24 @@
           if (bolt.life > 0 && Math.random() < .5) particles.push({ x: bolt.x, y: bolt.y, vx: 0, vy: 0, life: .2, maxLife: .2, color: bolt.color, size: 4 });
         }
         portalBolts = portalBolts.filter(b => b.life > 0);
-        // 2) Tick portal lifetimes & teleport any fighter walking into a linked portal!
+        // 2) Tick portal lifetimes & teleport only the player playing as Tod!
         for (const p of portals) p.life -= dt;
         portals = portals.filter(p => p.life > 0);
-        for (const entity of [player, ...bots]) {
-          if (!entity) continue;
-          entity.portalCooldown = Math.max(0, (entity.portalCooldown || 0) - dt);
-        }
-        if (portals.length === 2) {
+        if (player) player.portalCooldown = Math.max(0, (player.portalCooldown || 0) - dt);
+        if (portals.length === 2 && playerAlive && player && player.heroId === "tod" && player.health > 0 && !player.swallowed && !player.spitFlight && !player.skyFlight && player.portalCooldown <= 0) {
           const [pA, pB] = portals;
-          for (const entity of [player, ...bots]) {
-            if (!entity || entity.health <= 0 || entity.swallowed || entity.spitFlight || entity.skyFlight || entity.portalCooldown > 0) continue;
-            if (entity === player && !playerAlive) continue;
-            for (const [entry, exit] of [[pA, pB], [pB, pA]]) {
-              if (Math.hypot(entity.x - entry.x, entity.y - entry.y) < entry.radius + entity.radius + 4) {
-                rings.push({ x: entry.x, y: entry.y, radius: 10, maxRadius: 52, life: .35, maxLife: .35, color: entry.color });
-                spawnBurst(entry.x, entry.y, entry.color, 12);
-                entity.x = exit.exitX;
-                entity.y = exit.exitY;
-                entity.portalCooldown = .85;
-                if (entity === player) {
-                  entity.invulnerable = Math.max(entity.invulnerable, .35);
-                  critTexts.push({ x: entity.x, y: entity.y - 44, life: .75, maxLife: .75, text: "WARP!", color: exit.color });
-                }
-                rings.push({ x: exit.x, y: exit.y, radius: 10, maxRadius: 58, life: .4, maxLife: .4, color: exit.color });
-                spawnBurst(entity.x, entity.y, exit.color, 16);
-                break;
-              }
+          for (const [entry, exit] of [[pA, pB], [pB, pA]]) {
+            if (Math.hypot(player.x - entry.x, player.y - entry.y) < entry.radius + player.radius + 4) {
+              rings.push({ x: entry.x, y: entry.y, radius: 10, maxRadius: 52, life: .35, maxLife: .35, color: entry.color });
+              spawnBurst(entry.x, entry.y, entry.color, 12);
+              player.x = exit.exitX;
+              player.y = exit.exitY;
+              player.portalCooldown = .85;
+              player.invulnerable = Math.max(player.invulnerable, .35);
+              critTexts.push({ x: player.x, y: player.y - 44, life: .75, maxLife: .75, text: "WARP!", color: exit.color });
+              rings.push({ x: exit.x, y: exit.y, radius: 10, maxRadius: 58, life: .4, maxLife: .4, color: exit.color });
+              spawnBurst(player.x, player.y, exit.color, 16);
+              break;
             }
           }
         }
@@ -2613,6 +2661,8 @@
           let reach = 235;
           if (pointer.active) {
             reach = clamp(Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y), 80, 360);
+          } else if (touch.manualAim) {
+            reach = clamp(90 + touch.aimDist * 270, 90, 360);
           } else {
             let bestDist = Infinity;
             for (const bot of bots) {
@@ -2946,7 +2996,7 @@
         nyx: { title: "SHADOW ECLIPSE!", tagline: "Nyx summons pillars of dark shadow", duration: 3.6 },
         ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 },
         gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 },
-        dex: { title: "BIG BRAIN!", tagline: "Dex warps through twin portals in a storm of words", duration: 3.6 }
+        tod: { title: "BIG BRAIN!", tagline: "Tod warps through twin portals in a storm of words", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -3028,7 +3078,7 @@
           const a = Math.random() * Math.PI * 2;
           rings.push({ x: w.x, y: w.y, radius: 16, maxRadius: 120, life: .48, maxLife: .48, color: Math.random() < .6 ? "#9dff4d" : "#b85cff" });
           particles.push({ x: w.x + Math.cos(a) * 84, y: w.y + Math.sin(a) * 52, vx: Math.cos(a) * 45, vy: -115, life: .7, maxLife: .7, color: Math.random() < .5 ? "#c4ff4d" : "#b85cff", size: 6, star: Math.random() < .4 });
-        } else if (v.heroId === "dex" && v.tick <= 0) {
+        } else if (v.heroId === "tod" && v.tick <= 0) {
           v.tick = .22;
           const left = Math.random() < .5;
           rings.push({ x: w.x + (left ? -96 : 96), y: w.y - 10, radius: 12, maxRadius: 56, life: .42, maxLife: .42, color: left ? "#38e8ff" : "#ff9429" });
@@ -3238,7 +3288,7 @@
             ctx.fillStyle = i % 2 ? "#7ef03c" : "#9c42f5"; ctx.fillRect(bx - 6, by - 6, 12, 12);
             ctx.fillStyle = "#eaff9c"; ctx.fillRect(bx - 4, by - 4, 4, 4);
           }
-        } else if (v.heroId === "dex") {
+        } else if (v.heroId === "tod") {
           // Twin swirling 8-bit Blue & Orange portals with celebratory words zipping between them!
           for (const [ox, outer, mid, core] of [[-96, "#0d2b54", "#38e8ff", "#d9ffff"], [96, "#4d1f06", "#ff9429", "#fff0b3"]]) {
             const px0 = w.x + ox, py0 = w.y - 10;
@@ -3471,6 +3521,7 @@
         }
         for (const beam of shadowBeams) drawShadowBeamGround(beam);
         drawPoisonPools();
+        drawAimGuide();
         for (const field of fields) {
           const pulse = .92 + Math.sin(elapsed * 5) * .05;
           const r = field.radius * pulse;
@@ -3623,7 +3674,7 @@
             ctx.fillStyle = "#fff7ce";
             ctx.fillRect(-2, -2, 12, 4);
           } else if (p.attackType === "word") {
-            // Dex's flying 8-bit comic random word! Keep text upright & crisp.
+            // Tod's flying 8-bit comic random word! Keep text upright & crisp.
             ctx.rotate(-Math.atan2(p.vy, p.vx));
             ctx.scale(1, 1 / viewTilt);
             const label = p.word || "NERD!";
@@ -4007,6 +4058,126 @@
           ctx.fillRect(bx - size / 2 + 2, by - size / 2 + 2, 4, 4);
           if (Math.random() < .38) particles.push({ x: blob.x, y: by, vx: (Math.random() - .5) * 20, vy: 15, life: .25, maxLife: .25, color: Math.random() < .6 ? "#7ef03c" : "#b85cff", size: 4 });
         }
+      }
+      function raycastWall(startX, startY, angle, maxDist) {
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        const step = 8;
+        let x = startX, y = startY;
+        for (let d = step; d <= maxDist; d += step) {
+          x = startX + dx * d;
+          y = startY + dy * d;
+          if (x <= 18 || x >= world.width - 18 || y <= 18 || y >= world.height - 18) {
+            return { x: clamp(x, 18, world.width - 18), y: clamp(y, 18, world.height - 18), dist: d, hitWall: true };
+          }
+          if (walls.some(w => collidesCircleRect(x, y, 5, w))) {
+            return { x, y, dist: d, hitWall: true };
+          }
+        }
+        return { x: startX + dx * maxDist, y: startY + dy * maxDist, dist: maxDist, hitWall: false };
+      }
+      function drawAimGuide() {
+        if (mode !== "playing" || !player || player.health <= 0 || player.skyFlight) return;
+        const aimingSuper = touch.superId !== null;
+        const aimingAttack = touch.attackId !== null || pointer.active;
+        if (!aimingSuper && !aimingAttack) return;
+        const angle = player.angle;
+        const dx = Math.cos(angle), dy = Math.sin(angle);
+        // 1) Super aim preview (touch drag on SUPER, or Tod's Portal Gun wall preview while aiming with mouse).
+        const showPortalPreview = player.abilityType === "portalGun" && (aimingSuper || player.portalStage === 1 || player.abilityTimer <= 0);
+        if (aimingSuper || (showPortalPreview && pointer.active && player.portalStage === 1)) {
+          if (player.abilityType === "portalGun") {
+            const pCol = player.portalStage === 1 ? "#ff9429" : "#38e8ff";
+            const hit = raycastWall(player.x + dx * 20, player.y + dy * 20, angle, 980);
+            ctx.save();
+            ctx.strokeStyle = pCol + "cc";
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 8]);
+            ctx.beginPath();
+            ctx.moveTo(px(player.x + dx * 24, 2), px(player.y + dy * 24, 2));
+            ctx.lineTo(px(hit.x, 2), px(hit.y, 2));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            pixelRing(hit.x, hit.y, 20, 20, "#171426", 4, 4);
+            pixelRing(hit.x, hit.y, 16, 16, pCol, 4, 4);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(px(hit.x, 2) - 3, px(hit.y, 2) - 3, 6, 6);
+            ctx.restore();
+            if (aimingSuper) return;
+          } else {
+            const superRange = player.abilityType === "shadowBeam" ? (touch.superManualAim ? clamp(75 + touch.superAimDist * 215, 75, 290) : 210)
+              : player.abilityType === "pounce" ? (touch.superManualAim ? clamp(110 + touch.superAimDist * 220, 110, 330) : 260)
+              : player.abilityType === "gulpSpit" ? 180 : 320;
+            const tx = clamp(player.x + dx * superRange, 28, world.width - 28);
+            const ty = clamp(player.y + dy * superRange, 28, world.height - 28);
+            ctx.save();
+            ctx.strokeStyle = "#ffd95ecc";
+            ctx.lineWidth = 5;
+            ctx.setLineDash([10, 8]);
+            ctx.beginPath();
+            ctx.moveTo(px(player.x + dx * 24, 2), px(player.y + dy * 24, 2));
+            ctx.lineTo(px(tx, 2), px(ty, 2));
+            ctx.stroke();
+            ctx.setLineDash([]);
+            pixelEllipse(tx, ty, 34, 34, "#ffd95e28", 4);
+            pixelRing(tx, ty, 34, 34, "#ffd95e", 4, 4);
+            ctx.restore();
+            return;
+          }
+        }
+        // 2) Main attack aim guide (for both mouse & touch drag).
+        const col = player.accent || "#ffffff";
+        if (player.attackType === "poisonLob") {
+          const reach = pointer.active
+            ? clamp(Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y), 80, 360)
+            : (touch.manualAim ? clamp(90 + touch.aimDist * 270, 90, 360) : 230);
+          const tx = clamp(player.x + dx * reach, 26, world.width - 26);
+          const ty = clamp(player.y + dy * reach, 26, world.height - 26);
+          ctx.save();
+          ctx.strokeStyle = "#9dff4d99";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 8]);
+          ctx.beginPath();
+          ctx.moveTo(px(player.x + dx * 22, 2), px(player.y + dy * 22, 2));
+          ctx.lineTo(px(tx, 2), px(ty, 2));
+          ctx.stroke();
+          ctx.setLineDash([]);
+          pixelEllipse(tx, ty, 40, 40, "#7ef03c22", 4);
+          pixelRing(tx, ty, 40, 40, "#9dff4dcc", 4, 4);
+          ctx.restore();
+          return;
+        }
+        const isMelee = player.attackType === "dagger" || player.attackType === "punch";
+        const maxRange = isMelee ? 105 : player.attackType === "claw" ? 240 : 420;
+        const hit = isMelee
+          ? { x: player.x + dx * maxRange, y: player.y + dy * maxRange }
+          : raycastWall(player.x + dx * 22, player.y + dy * 22, angle, maxRange);
+        ctx.save();
+        if (isMelee || player.attackType === "claw" || player.attackType === "snowball" || player.attackType === "feather") {
+          const spread = isMelee ? .58 : .24;
+          ctx.fillStyle = col + "22";
+          ctx.beginPath();
+          ctx.moveTo(px(player.x, 2), px(player.y, 2));
+          ctx.arc(px(player.x, 2), px(player.y, 2), isMelee ? maxRange : Math.min(maxRange, Math.hypot(hit.x - player.x, hit.y - player.y)), angle - spread, angle + spread);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.strokeStyle = col + "aa";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([8, 8]);
+        ctx.beginPath();
+        ctx.moveTo(px(player.x + dx * 24, 2), px(player.y + dy * 24, 2));
+        ctx.lineTo(px(hit.x, 2), px(hit.y, 2));
+        ctx.stroke();
+        ctx.setLineDash([]);
+        // Crisp 8-bit crosshair reticle at aim end.
+        const rx = px(hit.x, 2), ry = px(hit.y, 2);
+        ctx.fillStyle = "#171426";
+        ctx.fillRect(rx - 9, ry - 2, 18, 4);
+        ctx.fillRect(rx - 2, ry - 9, 4, 18);
+        ctx.fillStyle = col;
+        ctx.fillRect(rx - 7, ry - 1, 14, 2);
+        ctx.fillRect(rx - 1, ry - 7, 2, 14);
+        ctx.restore();
       }
       function drawPortals() {
         // 1) Draw flying portal gun bolts.
@@ -5175,7 +5346,7 @@
             ctx.fillStyle = "#7ef03c"; ctx.fillRect(16, -6, tip - 14, 12);
             ctx.fillStyle = "#b85cff"; ctx.fillRect(tip - 8, -4, 6, 8);
             ctx.fillStyle = "#eaff9c"; ctx.fillRect(tip - 4, -2, 4, 4);
-          } else if (entity.heroId === "dex") {
+          } else if (entity.heroId === "tod") {
             const tip = px(30 + pulse * 12, 2);
             ctx.fillStyle = "#171426"; ctx.fillRect(16, -6, tip - 12, 12);
             ctx.fillStyle = "#38e8ff"; ctx.fillRect(18, -4, tip - 16, 8);
