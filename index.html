@@ -302,7 +302,7 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters { grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .maps { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
@@ -426,6 +426,12 @@
               <span class="fighter-detail">Lobs poison blobs over walls<br>Swallows & spits enemies</span>
               <span class="fighter-ability">E · Gulp & Spit</span>
             </button>
+            <button class="fighter" data-hero="dex">
+              <canvas class="fighter-art" data-portrait="dex" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Dex</span><span class="fighter-role">Sidekick nerd</span>
+              <span class="fighter-detail">Shoots random words<br>Portal gun links 2 walls</span>
+              <span class="fighter-ability">E · Portal Gun</span>
+            </button>
           </div>
           <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
@@ -498,7 +504,8 @@
         skye: { name: "Skye", color: "#91422e", accent: "#ffbd32", maxHealth: 112, speed: 270, damage: 13, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "SKY BARRAGE", abilityType: "barrage", abilityCooldown: 9, flightDuration: 10, rockCooldown: 3 },
         nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 34, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 },
         ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 34, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 },
-        gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 26, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 }
+        gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 26, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 },
+        dex: { name: "Dex", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 24, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 }
       };
       const spritePixels = {
         astra: [
@@ -830,6 +837,36 @@
           ".olllgddddddddddddddddddddgllo..",
           ".ooddddddddddddddddddddddddoo...",
           "..oooooooooooooooooooooooooo...."
+        ],
+        dex: [
+          "............ooo.................",
+          "..........oohhhho...............",
+          ".........ohhhbbhho..............",
+          "........ohbbbbbbhho.............",
+          "........obbbbbbbbbo.............",
+          "........obsssssssbo.............",
+          ".......ooossssssssoo............",
+          "......ooccooosooccoo............",
+          "......ocwcoososcwcoo............",
+          "......occcoosoccccoo............",
+          "......ooooossssooooo............",
+          "........osssssssso..............",
+          ".........ossswsso...............",
+          "..........oooooo................",
+          "........oowwrrwwoo..............",
+          ".......owwbwwwwbwwo.....oooo....",
+          "......oswwbwwwwbwwso..oowwcwo...",
+          "......oswwbwwwwbwwsoooowwccao...",
+          "......oswwbbbbbbwwsswwwwwccao...",
+          ".......oowbbbbbbwooo..oowwwwo...",
+          "........obbbbbbbbo......oooo....",
+          "........obbbddbbbo..............",
+          "........okkkookkko..............",
+          "........okko..okko..............",
+          "........osso..osso..............",
+          ".......orwwo..owwro.............",
+          ".......orrro..orrro.............",
+          ".......ooooo..ooooo............."
         ]
       };
       const emberPalette = {
@@ -869,11 +906,15 @@
         o: "#132914", d: "#276926", g: "#46b832", l: "#7ef03c", h: "#d4ff70",
         p: "#8c3ce6", m: "#d67dff", y: "#fff36b", w: "#ffffff", v: "#240d33"
       };
+      const dexPalette = {
+        o: "#171426", b: "#2c64c7", h: "#7a4d2c", s: "#ffd5b0", w: "#f4f8ff",
+        c: "#5ce6ff", r: "#e84343", d: "#1c3d7a", k: "#c9a66b", a: "#ff922b"
+      };
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null) {
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "dex" ? dexPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -1060,6 +1101,10 @@
       let droneLaserTimer = 0;
       let poisonBlobs = [];
       let poisonPools = [];
+      let portals = [];
+      let portalBolts = [];
+      const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
+      const nerdWordColors = ["#ffde59", "#63e6ff", "#ff85c0", "#9dff6b", "#ffa34d"];
       let critTexts = [];
       let rings = [];
       let keys = new Set();
@@ -1298,6 +1343,8 @@
         shadowBeams = [];
         poisonBlobs = [];
         poisonPools = [];
+        portals = [];
+        portalBolts = [];
         critTexts = [];
         rings = [];
         shake = 0;
@@ -1318,14 +1365,17 @@
         opponentsLabel.textContent = bots.filter(b => b.health > 0).length;
         const flight = player.skyFlight;
         const holding = player.gulp?.phase === "swallowed";
-        abilityName.textContent = flight ? "DROP ROCK" : holding ? "SPIT OUT!" : player.ability;
+        const portal2 = player.portalStage === 1;
+        abilityName.textContent = flight ? "DROP ROCK" : holding ? "SPIT OUT!" : portal2 ? "PORTAL #2" : player.ability;
         touchAttack.disabled = player.health <= 0 || !!flight;
-        touchSuper.disabled = player.health > 0 && !holding && player.abilityTimer > 0;
+        touchSuper.disabled = player.health > 0 && !holding && !portal2 && player.abilityTimer > 0;
         touchSuper.classList.toggle("cooldown", touchSuper.disabled);
-        touchSuper.textContent = player.health <= 0 ? "EXIT" : holding ? "SPIT" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : flight ? "ROCK" : "SUPER";
-        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : holding ? "Spit enemy" : flight ? "Drop rock" : "Use super");
+        touchSuper.textContent = player.health <= 0 ? "EXIT" : holding ? "SPIT" : portal2 ? "PORTAL 2" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : flight ? "ROCK" : "SUPER";
+        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : holding ? "Spit enemy" : portal2 ? "Place second portal" : flight ? "Drop rock" : "Use super");
         fighterStatus.textContent = player.health <= 0 ? "ELIMINATED" : [
           holding ? "SWALLOWED! AIM + E TO SPIT" : "",
+          portal2 ? "AIM 2ND WALL + E FOR PORTAL 2" : "",
+          portals.length === 2 ? "PORTALS LINKED — WALK THRU!" : "",
           player.pounce ? player.pounce.phase === "perched" ? "PERCHED — BURST INCOMING!" : player.pounce.phase === "slam" ? "BELLY SLAM!" : "POUNCING" : "",
           wave.warning > 0 ? "WAVE INCOMING!" : wave.active > 0 ? "WAVE PUSH ↑" : "",
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
@@ -1378,6 +1428,8 @@
         tidalWaves = [];
         poisonBlobs = [];
         poisonPools = [];
+        portals = [];
+        portalBolts = [];
         rings = [];
         hud.hidden = true;
         overlay.hidden = false;
@@ -1688,6 +1740,17 @@
           updateHud();
           return;
         }
+        if (player.portalStage === 1) {
+          if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
+          player.revealTimer = 1.2;
+          player.hidden = false;
+          player.superAnimation = .55;
+          firePortalBolt("orange");
+          player.portalStage = 0;
+          player.abilityTimer = player.abilityCooldown;
+          updateHud();
+          return;
+        }
         if (player.abilityTimer > 0 || player.gulp) return;
         if (player.skyFlight) {
           skyDrops.push({ x: player.x, y: player.y, age: 0, duration: .5, height: skyFlightLift(player) });
@@ -1781,6 +1844,13 @@
           player.invulnerable = .35;
           rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 72, life: .32, maxLife: .32, color: "#9dff4d" });
           spawnBurst(player.x, player.y, "#7ef03c", 14);
+        } else if (player.abilityType === "portalGun") {
+          // 1st shot places Blue Portal on any wall; press E again to shoot Orange Portal on a 2nd wall!
+          portals = [];
+          portalBolts = [];
+          firePortalBolt("blue");
+          player.portalStage = 1;
+          player.abilityTimer = 0;
           spawnBurst(player.x, player.y, "#ffdf4a", 20);
           spawnBurst(player.x, player.y, "#58e8ff", 10);
         } else if (player.abilityType === "slam") {
@@ -2199,6 +2269,104 @@
           if (bot.health <= 0) spawnBurst(bot.x, bot.y, "#7ef03c", 17);
         }
       }
+      function firePortalBolt(portalColor) {
+        const a = player.angle;
+        const col = portalColor === "blue" ? "#38e8ff" : "#ff9429";
+        portalBolts.push({
+          x: player.x + Math.cos(a) * (player.radius + 10),
+          y: player.y + Math.sin(a) * (player.radius + 10),
+          vx: Math.cos(a) * 920,
+          vy: Math.sin(a) * 920,
+          portalColor,
+          color: col,
+          life: 2.2
+        });
+        spawnBurst(player.x + Math.cos(a) * 20, player.y + Math.sin(a) * 20, col, 10);
+      }
+      function placePortal(portalColor, x, y, nx, ny) {
+        const col = portalColor === "blue" ? "#38e8ff" : "#ff9429";
+        const exitX = clamp(x + nx * 34, 34, world.width - 34);
+        const exitY = clamp(y + ny * 34, 34, world.height - 34);
+        portals = portals.filter(p => p.portalColor !== portalColor);
+        portals.push({ x, y, nx, ny, exitX, exitY, portalColor, color: col, radius: 28, life: 14, maxLife: 14 });
+        rings.push({ x, y, radius: 10, maxRadius: 48, life: .38, maxLife: .38, color: col });
+        spawnBurst(x, y, col, 16);
+      }
+      function updatePortals(dt, playerAlive) {
+        // 1) Advance flying portal bolts and stick them onto the first wall or arena border hit.
+        for (const bolt of portalBolts) {
+          bolt.life -= dt;
+          const steps = Math.max(1, Math.ceil(920 * dt / 8));
+          for (let i = 0; i < steps && bolt.life > 0; i++) {
+            const nxPos = bolt.x + bolt.vx * dt / steps;
+            const nyPos = bolt.y + bolt.vy * dt / steps;
+            const hitWall = walls.find(w => collidesCircleRect(nxPos, nyPos, 6, w));
+            if (hitWall) {
+              // Determine which wall face was hit for the outward normal.
+              const dLeft = Math.abs(nxPos - hitWall.x);
+              const dRight = Math.abs(nxPos - (hitWall.x + hitWall.w));
+              const dTop = Math.abs(nyPos - hitWall.y);
+              const dBottom = Math.abs(nyPos - (hitWall.y + hitWall.h));
+              const m = Math.min(dLeft, dRight, dTop, dBottom);
+              let pxPos = clamp(nxPos, hitWall.x + 12, hitWall.x + hitWall.w - 12);
+              let pyPos = clamp(nyPos, hitWall.y + 12, hitWall.y + hitWall.h - 12);
+              let normX = 0, normY = 0;
+              if (m === dLeft) { pxPos = hitWall.x; normX = -1; }
+              else if (m === dRight) { pxPos = hitWall.x + hitWall.w; normX = 1; }
+              else if (m === dTop) { pyPos = hitWall.y; normY = -1; }
+              else { pyPos = hitWall.y + hitWall.h; normY = 1; }
+              placePortal(bolt.portalColor, pxPos, pyPos, normX, normY);
+              bolt.life = 0;
+              break;
+            }
+            if (nxPos <= 18 || nxPos >= world.width - 18 || nyPos <= 18 || nyPos >= world.height - 18) {
+              let pxPos = clamp(nxPos, 18, world.width - 18), pyPos = clamp(nyPos, 18, world.height - 18);
+              let normX = 0, normY = 0;
+              if (nxPos <= 18) normX = 1;
+              else if (nxPos >= world.width - 18) normX = -1;
+              else if (nyPos <= 18) normY = 1;
+              else normY = -1;
+              placePortal(bolt.portalColor, pxPos, pyPos, normX, normY);
+              bolt.life = 0;
+              break;
+            }
+            bolt.x = nxPos;
+            bolt.y = nyPos;
+          }
+          if (bolt.life > 0 && Math.random() < .5) particles.push({ x: bolt.x, y: bolt.y, vx: 0, vy: 0, life: .2, maxLife: .2, color: bolt.color, size: 4 });
+        }
+        portalBolts = portalBolts.filter(b => b.life > 0);
+        // 2) Tick portal lifetimes & teleport any fighter walking into a linked portal!
+        for (const p of portals) p.life -= dt;
+        portals = portals.filter(p => p.life > 0);
+        for (const entity of [player, ...bots]) {
+          if (!entity) continue;
+          entity.portalCooldown = Math.max(0, (entity.portalCooldown || 0) - dt);
+        }
+        if (portals.length === 2) {
+          const [pA, pB] = portals;
+          for (const entity of [player, ...bots]) {
+            if (!entity || entity.health <= 0 || entity.swallowed || entity.spitFlight || entity.skyFlight || entity.portalCooldown > 0) continue;
+            if (entity === player && !playerAlive) continue;
+            for (const [entry, exit] of [[pA, pB], [pB, pA]]) {
+              if (Math.hypot(entity.x - entry.x, entity.y - entry.y) < entry.radius + entity.radius + 4) {
+                rings.push({ x: entry.x, y: entry.y, radius: 10, maxRadius: 52, life: .35, maxLife: .35, color: entry.color });
+                spawnBurst(entry.x, entry.y, entry.color, 12);
+                entity.x = exit.exitX;
+                entity.y = exit.exitY;
+                entity.portalCooldown = .85;
+                if (entity === player) {
+                  entity.invulnerable = Math.max(entity.invulnerable, .35);
+                  critTexts.push({ x: entity.x, y: entity.y - 44, life: .75, maxLife: .75, text: "WARP!", color: exit.color });
+                }
+                rings.push({ x: exit.x, y: exit.y, radius: 10, maxRadius: 58, life: .4, maxLife: .4, color: exit.color });
+                spawnBurst(entity.x, entity.y, exit.color, 16);
+                break;
+              }
+            }
+          }
+        }
+      }
       function updateIronDrones(dt, playerAlive) {
         if (selectedMap !== "ironcity") return;
         for (const d of ironDrones) {
@@ -2463,12 +2631,14 @@
           const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
           const a = angle + offset;
           const attackType = isPlayer ? shooter.attackType : "normal";
+          const word = attackType === "word" ? nerdWords[Math.floor(Math.random() * nerdWords.length)] : null;
+          const wordColor = attackType === "word" ? nerdWordColors[Math.floor(Math.random() * nerdWordColors.length)] : null;
           projectiles.push({
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
             life: attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
-            color: isPlayer ? shooter.accent : "#ff9b87", owner: isPlayer ? "player" : "bot",
+            radius: attackType === "word" ? 13 : attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
+            color: wordColor || (isPlayer ? shooter.accent : "#ff9b87"), word, owner: isPlayer ? "player" : "bot",
             source: isPlayer ? player : shooter.source, attackType, pierce: attackType === "pierce" ? 2 : 0, hitTargets: new Set()
           });
         }
@@ -2738,6 +2908,7 @@
         updateElectroShield(dt, playerAlive);
         updateGulp(dt, playerAlive);
         updatePoisonBlobs(dt);
+        updatePortals(dt, playerAlive);
         updateIronDrones(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
@@ -2774,7 +2945,8 @@
         skye: { title: "SKY HIGH!", tagline: "Skye soars through a feather whirlwind", duration: 3.6 },
         nyx: { title: "SHADOW ECLIPSE!", tagline: "Nyx summons pillars of dark shadow", duration: 3.6 },
         ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 },
-        gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 }
+        gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 },
+        dex: { title: "BIG BRAIN!", tagline: "Dex warps through twin portals in a storm of words", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -2788,6 +2960,8 @@
         droneLasers = [];
         poisonBlobs = [];
         poisonPools = [];
+        portals = [];
+        portalBolts = [];
         critTexts = [];
         iceSpikes = [];
         bombs = [];
@@ -2795,10 +2969,19 @@
         player.skyFlight = null;
         player.electroShield = null;
         player.pounce = null;
-        for (const entity of [player, ...bots]) { entity.ringFlight = null; entity.cloudFlight = null; }
+        player.gulp = null;
+        player.portalStage = 0;
+        for (const entity of [player, ...bots]) {
+          entity.ringFlight = null;
+          entity.cloudFlight = null;
+          entity.spitFlight = null;
+          entity.swallowed = false;
+        }
         victory = { winner, heroId: winner.heroId, time: 0, tick: 0, playerWon: winner === player, flowers: [] };
         winner.stun = 0;
         winner.moving = false;
+        winner.hidden = false;
+        winner.invulnerable = 0;
         hud.hidden = true;
       }
       function updateVictory(dt) {
@@ -2845,6 +3028,11 @@
           const a = Math.random() * Math.PI * 2;
           rings.push({ x: w.x, y: w.y, radius: 16, maxRadius: 120, life: .48, maxLife: .48, color: Math.random() < .6 ? "#9dff4d" : "#b85cff" });
           particles.push({ x: w.x + Math.cos(a) * 84, y: w.y + Math.sin(a) * 52, vx: Math.cos(a) * 45, vy: -115, life: .7, maxLife: .7, color: Math.random() < .5 ? "#c4ff4d" : "#b85cff", size: 6, star: Math.random() < .4 });
+        } else if (v.heroId === "dex" && v.tick <= 0) {
+          v.tick = .22;
+          const left = Math.random() < .5;
+          rings.push({ x: w.x + (left ? -96 : 96), y: w.y - 10, radius: 12, maxRadius: 56, life: .42, maxLife: .42, color: left ? "#38e8ff" : "#ff9429" });
+          particles.push({ x: w.x - 86, y: w.y - 26 + (Math.random() - .5) * 28, vx: 210, vy: (Math.random() - .5) * 40, life: .75, maxLife: .75, color: left ? "#38e8ff" : "#ffde59", size: 6, star: true });
         } else if (v.heroId === "nyx" && v.tick <= 0) {
           v.tick = .14;
           const a = v.time * 3.2;
@@ -3050,6 +3238,29 @@
             ctx.fillStyle = i % 2 ? "#7ef03c" : "#9c42f5"; ctx.fillRect(bx - 6, by - 6, 12, 12);
             ctx.fillStyle = "#eaff9c"; ctx.fillRect(bx - 4, by - 4, 4, 4);
           }
+        } else if (v.heroId === "dex") {
+          // Twin swirling 8-bit Blue & Orange portals with celebratory words zipping between them!
+          for (const [ox, outer, mid, core] of [[-96, "#0d2b54", "#38e8ff", "#d9ffff"], [96, "#4d1f06", "#ff9429", "#fff0b3"]]) {
+            const px0 = w.x + ox, py0 = w.y - 10;
+            pixelEllipse(px0, py0, 26, 48, outer, 4);
+            pixelEllipse(px0, py0, 20, 40, mid, 4);
+            pixelEllipse(px0, py0, 12, 28, core, 4);
+            pixelRing(px0, py0, 26, 48, "#171426", 4, 4);
+          }
+          const winWords = ["GG!", "A+!", "E=MC²", "MATH!"];
+          ctx.save();
+          ctx.font = '900 16px "Courier New", monospace';
+          ctx.textAlign = "center";
+          for (let i = 0; i < 4; i++) {
+            const prog = (t * .85 + i * .25) % 1;
+            const wx = px(w.x - 86 + prog * 172, 2);
+            const wy = px(w.y - 46 - Math.sin(prog * Math.PI) * 44 + (i % 2 ? 12 : -8), 2);
+            ctx.fillStyle = "#171426";
+            ctx.fillText(winWords[i], wx + 2, wy + 2);
+            ctx.fillStyle = nerdWordColors[i % nerdWordColors.length];
+            ctx.fillText(winWords[i], wx, wy);
+          }
+          ctx.restore();
         } else if (v.heroId === "nyx") {
           // Glowing purple runic spell circle + 6 rising 8-bit dark shadow beam pillars.
           pixelEllipse(w.x, w.y, 102, 70, "#42156e44", 4);
@@ -3411,6 +3622,22 @@
             ctx.fillRect(-8, -6, 16, 12);
             ctx.fillStyle = "#fff7ce";
             ctx.fillRect(-2, -2, 12, 4);
+          } else if (p.attackType === "word") {
+            // Dex's flying 8-bit comic random word! Keep text upright & crisp.
+            ctx.rotate(-Math.atan2(p.vy, p.vx));
+            ctx.scale(1, 1 / viewTilt);
+            const label = p.word || "NERD!";
+            const bw = Math.max(38, label.length * 9 + 12);
+            ctx.fillStyle = "#171426";
+            ctx.fillRect(-bw / 2 - 2, -13, bw + 4, 24);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(-bw / 2, -11, bw, 20);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-bw / 2 + 2, -9, bw - 4, 16);
+            ctx.font = '900 13px "Courier New", monospace';
+            ctx.textAlign = "center";
+            ctx.fillStyle = "#171426";
+            ctx.fillText(label, 0, 4);
           } else {
             // Bot / default dark-outlined 8-bit energy bolt.
             ctx.fillStyle = "#1a1428";
@@ -3427,17 +3654,24 @@
           ctx.restore();
         }
         const observer = player && player.health > 0 ? player : bots.find(bot => bot.health > 0);
+        const victoryWinner = mode === "victory" ? victory?.winner : null;
         const scene = [
           ...walls.map(wall => ({ depth: wall.y + wall.h, draw: () => drawWall(wall) })),
           ...iceSpikes.map(spike => ({ depth: spike.y, draw: () => drawIceSpike(spike) })),
           ...bushes.map(bush => ({ depth: bush.y + bush.radius * .45, draw: () => drawBush(bush.x, bush.y, bush.radius) })),
           ...darkKnights.map(k => ({ depth: k.y + k.radius * .7, draw: () => drawDarkKnight(k) })),
-          ...bots.filter(bot => bot.health > 0 && !bot.swallowed && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
+          ...bots.filter(bot => bot.health > 0 && !bot.swallowed && bot !== victoryWinner && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
             .map(bot => ({ depth: bot.spitFlight ? Infinity : bot.y + bot.radius * .7, draw: () => drawFighter(bot, bot.angle, true) }))
         ];
-        if (player && (mode === "playing" || mode === "victory") && player.health > 0) scene.push({ depth: player.skyFlight ? Infinity : player.pounce?.phase === "perched" ? player.pounce.wall.y + player.pounce.wall.h + 1 : player.y + player.radius * .7, draw: () => drawFighter(player, player.angle, false) });
+        if (player && (mode === "playing" || mode === "victory") && player.health > 0 && player !== victoryWinner) scene.push({ depth: player.skyFlight ? Infinity : player.pounce?.phase === "perched" ? player.pounce.wall.y + player.pounce.wall.h + 1 : player.y + player.radius * .7, draw: () => drawFighter(player, player.angle, false) });
         scene.sort((a, b) => a.depth - b.depth);
         for (const object of scene) object.draw();
+        if (victoryWinner) {
+          ctx.fillStyle = "rgba(8, 12, 24, 0.38)";
+          ctx.fillRect(0, 0, world.width, world.height);
+          drawVictoryWorld();
+          drawFighter(victoryWinner, victoryWinner.angle, victoryWinner !== player);
+        }
         for (const ring of rings) {
           const alpha = Math.max(0, ring.life / ring.maxLife);
           const thick = Math.max(4, px(6 * alpha, 2));
@@ -3467,7 +3701,7 @@
         if (selectedMap === "moon") drawPlasmaGeysers();
         drawBombs();
         drawPoisonBlobs();
-        drawVictoryWorld();
+        drawPortals();
         ctx.restore();
         drawVictoryBanner();
         if (selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0)) {
@@ -3772,6 +4006,36 @@
           ctx.fillStyle = "#eaffb5";
           ctx.fillRect(bx - size / 2 + 2, by - size / 2 + 2, 4, 4);
           if (Math.random() < .38) particles.push({ x: blob.x, y: by, vx: (Math.random() - .5) * 20, vy: 15, life: .25, maxLife: .25, color: Math.random() < .6 ? "#7ef03c" : "#b85cff", size: 4 });
+        }
+      }
+      function drawPortals() {
+        // 1) Draw flying portal gun bolts.
+        for (const b of portalBolts) {
+          const bx = px(b.x, 2), by = px(b.y - 16, 2);
+          ctx.fillStyle = "#171426"; ctx.fillRect(bx - 10, by - 10, 20, 20);
+          ctx.fillStyle = b.color; ctx.fillRect(bx - 8, by - 8, 16, 16);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(bx - 4, by - 4, 8, 8);
+        }
+        // 2) Draw active swirling 8-bit Blue & Orange portals mounted on walls!
+        for (const p of portals) {
+          const horiz = Math.abs(p.ny) > 0;
+          const rx = horiz ? 26 : 14;
+          const ry = horiz ? 14 : 30;
+          const pulse = 1 + Math.sin(elapsed * 12) * .08;
+          const x = px(p.x + p.nx * 4, 2);
+          const y = px(p.y + p.ny * 4 - 14, 2);
+          const outer = p.portalColor === "blue" ? "#0d356b" : "#662806";
+          const core = p.portalColor === "blue" ? "#e0ffff" : "#fff4c2";
+          pixelEllipse(x, y, rx * pulse + 4, ry * pulse + 4, "#171426", 4);
+          pixelEllipse(x, y, rx * pulse, ry * pulse, outer, 4);
+          pixelEllipse(x, y, rx * .76 * pulse, ry * .76 * pulse, p.color, 4);
+          pixelEllipse(x, y, rx * .42 * pulse, ry * .42 * pulse, core, 4);
+          // Swirling pixel sparks around the portal rim.
+          for (let i = 0; i < 4; i++) {
+            const a = elapsed * 5.5 + i * Math.PI / 2;
+            const sx = px(x + Math.cos(a) * rx * .85, 2), sy = px(y + Math.sin(a) * ry * .85, 2);
+            ctx.fillStyle = "#ffffff"; ctx.fillRect(sx - 2, sy - 2, 4, 4);
+          }
         }
       }
       function drawVolcano(wall) {
@@ -4911,6 +5175,11 @@
             ctx.fillStyle = "#7ef03c"; ctx.fillRect(16, -6, tip - 14, 12);
             ctx.fillStyle = "#b85cff"; ctx.fillRect(tip - 8, -4, 6, 8);
             ctx.fillStyle = "#eaff9c"; ctx.fillRect(tip - 4, -2, 4, 4);
+          } else if (entity.heroId === "dex") {
+            const tip = px(30 + pulse * 12, 2);
+            ctx.fillStyle = "#171426"; ctx.fillRect(16, -6, tip - 12, 12);
+            ctx.fillStyle = "#38e8ff"; ctx.fillRect(18, -4, tip - 16, 8);
+            pixelStar(tip, 0, 8, "#ff9429", "#ffffff", "#171426", 2);
           } else if (entity.heroId === "ember") {
             const tip = px(44 + pulse * 14, 2);
             ctx.fillStyle = "#261012"; ctx.fillRect(16, -10, tip - 14, 20);
@@ -5005,6 +5274,8 @@
         if (entity.gulp?.phase === "swallowed") {
           const wobble = Math.sin(elapsed * 20) * .06;
           ctx.scale(1.26 + wobble, 1.16 - wobble);
+        } else if (mode === "victory" && victory?.winner === entity) {
+          ctx.scale(1.3, 1.3);
         } else if (entity.superAnimation > 0) ctx.scale(1 + Math.sin(entity.superAnimation / .8 * Math.PI) * .08, 1);
         drawPixelSprite(ctx, entity.heroId, perch && Math.floor(elapsed * 16) % 2 ? "#fff1b8" : entity.color, entity.accent, step, entity);
         ctx.restore();
