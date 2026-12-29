@@ -14,6 +14,7 @@
       color: #f7f8fc;
     }
     * { box-sizing: border-box; }
+    html, body { overscroll-behavior: none; }
     button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     body {
       min-height: 100vh;
@@ -157,7 +158,7 @@
       background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
     }
     .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
-    .fighters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 8px; margin: 0 0 10px; }
+    .fighters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 8px; margin: 0 0 10px; }
     .fighter {
       display: flex;
       flex-direction: column;
@@ -179,7 +180,7 @@
     .fighter-name { display: block; margin-top: 4px; font-size: 15px; font-weight: 900; }
     .fighter-role { display: block; margin-top: 2px; color: #ffd369; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
     .fighter-detail, .fighter-ability { display: none; }
-    .maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 8px; margin: 0 0 10px; }
+    .maps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 8px; margin: 0 0 10px; }
     .map-choice {
       display: flex; align-items: center; justify-content: center; min-width: 0; gap: 10px; padding: 9px 11px; border: 1px solid #ffffff20; border-radius: 12px;
       color: #f6f7fb; background: #1d2b40; font: inherit; text-align: left; cursor: pointer;
@@ -192,6 +193,7 @@
     .map-swatch.moon { background: radial-gradient(circle at 50% 55%, #6ff3ff 0 18%, #5b5f6e 20% 32%, #a9adb8 34%), #a9adb8; }
     .map-swatch.ring { background: linear-gradient(0deg, #df4c57 0 15%, #dcecf3 15% 30%, #408ac4 30% 85%, #df4c57 85%); }
     .map-swatch.savanna { background: repeating-linear-gradient(105deg, #a77728 0 4px, #d6b455 4px 8px, #8b792d 8px 11px); }
+    .map-swatch.ice { background: linear-gradient(135deg, #eafaff 0 35%, #79d5ed 35% 65%, #b8edfa 65%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .primary {
@@ -229,7 +231,8 @@
     .mobile-note { display: none; }
     @media (any-pointer: coarse) { .mobile-note { display: block; } }
     @media (any-pointer: coarse) {
-      body { min-height: 100vh; min-height: 100dvh; padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left)); }
+      html, body { height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: none; }
+      body { height: 100vh; height: 100dvh; min-height: 100vh; min-height: 100dvh; padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left)); }
       .topbar { margin-bottom: 6px; }
       .game-frame { height: calc(100vh - 70px); height: calc(100dvh - 70px); aspect-ratio: auto; }
     }
@@ -286,11 +289,16 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters, .maps { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters, .maps { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name, .map-name { font-size: 9px; }
+      .map-name { font-size: 8px; overflow-wrap: anywhere; }
       .map-swatch { display: none; }
       .map-choice { text-align: center; }
+    }
+    @container (max-width: 500px) {
+      .map-choice { flex-direction: column; gap: 4px; text-align: center; }
+      .map-detail { display: none; }
     }
   </style>
 </head>
@@ -373,6 +381,12 @@
               <span class="fighter-detail">Short-range tail slam<br>Fast slither · heavy hit</span>
               <span class="fighter-ability">E · Growing Wave</span>
             </button>
+            <button class="fighter" data-hero="frost">
+              <canvas class="fighter-art" data-portrait="frost" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Frost</span><span class="fighter-role">Ice yeti</span>
+              <span class="fighter-detail">Throws snowballs<br>Spikes erupt from the ground</span>
+              <span class="fighter-ability">E · Crystal Surge</span>
+            </button>
           </div>
           <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
@@ -381,6 +395,7 @@
             <button class="map-choice" data-map="moon"><span class="map-swatch moon"></span><span><span class="map-name">Lunar Base</span><span class="map-detail">Craters erupt plasma</span></span></button>
             <button class="map-choice" data-map="ring"><span class="map-swatch ring"></span><span><span class="map-name">Boxing Ring</span><span class="map-detail">Ropes launch you to center</span></span></button>
             <button class="map-choice" data-map="savanna"><span class="map-swatch savanna"></span><span><span class="map-name">Savanna</span><span class="map-detail">Tall grass everywhere · stone walls</span></span></button>
+            <button class="map-choice" data-map="ice"><span class="map-swatch ice"></span><span><span class="map-name">Frostbite Fields</span><span class="map-detail">Slippery ice · frozen walls</span></span></button>
           </div>
           <button class="primary" id="start-button">ENTER THE ARENA</button>
           <button class="change-choice" id="change-choice" type="button" hidden>CHANGE FIGHTER / MAP</button>
@@ -428,7 +443,8 @@
         morrow: { name: "Morrow", color: "#71bd6f", accent: "#ffc276", maxHealth: 148, speed: 208, damage: 32, cooldown: .82, projectileSpeed: 430, radius: 21, attackType: "explosive", ability: "HEALING GROVE", abilityType: "grove", abilityCooldown: 9 },
         ember: { name: "Ember", color: "#4a3540", accent: "#ff8a2a", maxHealth: 126, speed: 232, damage: 26, cooldown: .7, projectileSpeed: 480, radius: 19, attackType: "lava",         ability: "MAGMA SPRAY", abilityType: "spray", abilityCooldown: 8 },
                 tubbs: { name: "Tubbs", color: "#f0a04b", accent: "#e8473a", maxHealth: 200, speed: 205, damage: 36, cooldown: .5, projectileSpeed: 0, radius: 23, attackType: "kick", ability: "BELLY SLAM", abilityType: "slam", abilityCooldown: 7 },
-        riptide: { name: "Riptide", color: "#249b99", accent: "#9cf4cf", maxHealth: 150, speed: 270, damage: 38, cooldown: .65, projectileSpeed: 0, radius: 20, attackType: "tail", ability: "GROWING WAVE", abilityType: "wave", abilityCooldown: 8 }
+        riptide: { name: "Riptide", color: "#249b99", accent: "#9cf4cf", maxHealth: 150, speed: 270, damage: 38, cooldown: .65, projectileSpeed: 0, radius: 20, attackType: "tail", ability: "GROWING WAVE", abilityType: "wave", abilityCooldown: 8 },
+        frost: { name: "Frost", color: "#a7e5f4", accent: "#eafcff", maxHealth: 140, speed: 225, damage: 25, cooldown: .62, projectileSpeed: 520, radius: 20, attackType: "snowball", ability: "CRYSTAL SURGE", abilityType: "crystals", abilityCooldown: 8 }
       };
       const spritePixels = {
         astra: [
@@ -518,6 +534,28 @@
           "....oo....oo....",
           "...ocs..sco.....",
           "...ooo..ooo....."
+        ],
+        frost: [
+          "...oo......oo...",
+          "..owco....ocwo..",
+          ".owccooooooccwo.",
+          ".occcccccccccco.",
+          "occcwwccccwwccco",
+          "occeewcccweeccco",
+          "occcccccccccccco",
+          ".occccwhhwcccco.",
+          "..occcwwwwccco..",
+          "...oooooooooo...",
+          "..owccccccccwo..",
+          ".owccaccaccccwo.",
+          "owcccaccccacccwo",
+          "owccccwwwwccccwo",
+          ".owcccwwwwcccwo.",
+          "..owccccccccwo..",
+          "...occcccccco...",
+          "...occ....cco...",
+          "..owwo....owwo..",
+          "..oooo....oooo.."
         ],
         riptide: [
           "......aa........",
@@ -610,6 +648,8 @@
       let lavaPools = [];
       let lavaStreams = [];
       let vents = [];
+      let icePatches = [];
+      let iceSpikes = [];
       let projectiles = [];
       let particles = [];
       let shake = 0;
@@ -683,6 +723,23 @@
         lavaPools = [];
         lavaStreams = [];
         vents = [];
+        icePatches = [];
+        if (selectedMap === "ice") {
+          bushes = [];
+          icePatches = [
+            { x: 405, y: 170, rx: 155, ry: 75 }, { x: 815, y: 300, rx: 180, ry: 85 },
+            { x: 1200, y: 515, rx: 135, ry: 100 }, { x: 345, y: 610, rx: 155, ry: 95 },
+            { x: 765, y: 760, rx: 170, ry: 75 }, { x: 1130, y: 170, rx: 115, ry: 60 }
+          ];
+          walls = [
+            { x: 220, y: 300, w: 145, h: 48 }, { x: 530, y: 260, w: 65, h: 130 },
+            { x: 960, y: 220, w: 135, h: 48 }, { x: 1230, y: 330, w: 65, h: 130 },
+            { x: 430, y: 450, w: 130, h: 48 }, { x: 920, y: 470, w: 150, h: 48 },
+            { x: 180, y: 720, w: 150, h: 48 }, { x: 630, y: 600, w: 65, h: 120 },
+            { x: 990, y: 710, w: 150, h: 48 }, { x: 1270, y: 680, w: 65, h: 100 }
+          ];
+          return;
+        }
         if (selectedMap === "savanna") {
           bushes = [];
           walls = [
@@ -775,6 +832,7 @@
         projectiles = [];
         particles = [];
         fields = [];
+        iceSpikes = [];
         tidalWaves = [];
         rings = [];
         shake = 0;
@@ -804,6 +862,7 @@
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
           player.burning ? "BURNING!" : "",
           player.zapped ? "PLASMA BURN!" : "",
+          onIce(player) ? "SLIPPERY ICE!" : "",
           player.hidden ? "HIDDEN" : inBush(player) ? "REVEALED" : "",
           player.healing ? "HEALING +12 HP/s" : ""
         ].filter(Boolean).join(" · ") || (player.heroId === "kito" ? "Aim at a wall + E" : player.heroId === "tubbs" ? "Aim where to land + E" : "Stand still to heal");
@@ -843,6 +902,7 @@
         player = null;
         bots = [];
         fields = [];
+        iceSpikes = [];
         tidalWaves = [];
         rings = [];
         hud.hidden = true;
@@ -1073,6 +1133,29 @@
           rings.push({ x: entity.x, y: entity.y, radius: 8, maxRadius: 48, life: .35, maxLife: .35, color: "#fff1b8" });
         }
       }
+      function onIce(entity) {
+        return selectedMap === "ice" && icePatches.some(patch => {
+          const x = (entity.x - patch.x) / patch.rx, y = (entity.y - patch.y) / patch.ry;
+          return x * x + y * y <= 1;
+        });
+      }
+      function moveOnSurface(entity, dx, dy, dt) {
+        if (dt <= 0) return;
+        if (selectedMap !== "ice") {
+          moveEntity(entity, dx, dy);
+          return;
+        }
+        const targetX = dx / dt, targetY = dy / dt;
+        const response = onIce(entity) ? 1 - Math.exp(-2.2 * dt) : 1;
+        entity.slideVX = (entity.slideVX || 0) + (targetX - (entity.slideVX || 0)) * response;
+        entity.slideVY = (entity.slideVY || 0) + (targetY - (entity.slideVY || 0)) * response;
+        if (Math.abs(entity.slideVX) < 1 && targetX === 0) entity.slideVX = 0;
+        if (Math.abs(entity.slideVY) < 1 && targetY === 0) entity.slideVY = 0;
+        const x = entity.x, y = entity.y;
+        moveEntity(entity, entity.slideVX * dt, entity.slideVY * dt);
+        if (entity.x === x) entity.slideVX = 0;
+        if (entity.y === y) entity.slideVY = 0;
+      }
       function updateRingFlights(dt) {
         for (const entity of [player, ...bots]) {
           if (!entity?.ringFlight) continue;
@@ -1113,6 +1196,17 @@
             }
           }
           spawnBurst(player.x, player.y, player.accent, 20);
+        } else if (player.abilityType === "crystals") {
+          const hitTargets = new Set();
+          for (let i = 0; i < 6; i++) {
+            const distance = 55 + i * 55;
+            const x = player.x + Math.cos(player.angle) * distance;
+            const y = player.y + Math.sin(player.angle) * distance;
+            if (x < 25 || y < 25 || x > world.width - 25 || y > world.height - 25 ||
+                walls.some(w => collidesCircleRect(x, y, 16, w))) break;
+            iceSpikes.push({ x, y, delay: .22 + i * .12, life: .65, radius: 40, hitTargets });
+          }
+          spawnBurst(player.x, player.y, player.accent, 12);
         } else if (player.abilityType === "wave") {
           tidalWaves.push({
             x: player.x + Math.cos(player.angle) * 30, y: player.y + Math.sin(player.angle) * 30,
@@ -1186,6 +1280,27 @@
           }
         }
         tidalWaves = tidalWaves.filter(wave => wave.life > 0);
+      }
+      function updateIceSpikes(dt) {
+        for (const spike of iceSpikes) {
+          const waiting = Math.max(0, spike.delay);
+          spike.delay -= dt;
+          if (spike.delay > 0) continue;
+          if (!spike.activated) {
+            spike.activated = true;
+            rings.push({ x: spike.x, y: spike.y, radius: 5, maxRadius: spike.radius, life: .3, maxLife: .3, color: "#b9f4ff" });
+            spawnBurst(spike.x, spike.y, "#c8f7ff", 8);
+            for (const bot of bots) {
+              if (bot.health <= 0 || spike.hitTargets.has(bot) ||
+                  Math.hypot(bot.x - spike.x, bot.y - spike.y) > spike.radius + bot.radius) continue;
+              spike.hitTargets.add(bot);
+              damageBot(bot, 46, "#d5faff");
+              bot.stun = Math.max(bot.stun || 0, .45);
+            }
+          }
+          spike.life -= Math.max(0, dt - waiting);
+        }
+        iceSpikes = iceSpikes.filter(spike => spike.life > 0);
       }
       function hurtPlayer(amount, color = "#ff8c82") {
         if (!player || player.health <= 0 || player.pounce) return;
@@ -1393,7 +1508,7 @@
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
             life: attackType === "claw" ? .6 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "explosive" || attackType === "lava" ? 8 : attackType === "pierce" ? 6 : 5,
+            radius: attackType === "explosive" || attackType === "lava" || attackType === "snowball" ? 8 : attackType === "pierce" ? 6 : 5,
             color: isPlayer ? shooter.accent : "#ff9b87", owner: isPlayer ? "player" : "bot",
             source: isPlayer ? player : shooter.source, attackType, pierce: attackType === "pierce" ? 2 : 0, hitTargets: new Set()
           });
@@ -1487,9 +1602,11 @@
         const magnitude = Math.max(1, Math.hypot(moveX, moveY));
         const wasPouncing = !!player.pounce;
         if (player.pounce) {
+          player.slideVX = 0;
+          player.slideVY = 0;
           updatePounce(dt);
-        } else {
-          moveEntity(player, moveX / magnitude * player.speed * dt, moveY / magnitude * player.speed * dt);
+        } else if (playerAlive) {
+          moveOnSurface(player, moveX / magnitude * player.speed * dt, moveY / magnitude * player.speed * dt, dt);
         }
         followCamera(playerAlive ? player : bots.find(bot => bot.health > 0) || player);
         if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
@@ -1509,6 +1626,7 @@
           if (bot.health <= 0) continue;
           if (bot.stun > 0) {
             bot.stun = Math.max(0, bot.stun - dt);
+            if (selectedMap === "ice") moveOnSurface(bot, 0, 0, dt);
             continue;
           }
           // Free-for-all: chase the nearest visible fighter, player or rival bot.
@@ -1546,7 +1664,7 @@
             vx = bot.x - hotVent.x; vy = bot.y - hotVent.y;
             norm = Math.hypot(vx, vy) || 1;
           }
-          moveEntity(bot, vx / norm * bot.speed * dt, vy / norm * bot.speed * dt);
+          moveOnSurface(bot, vx / norm * bot.speed * dt, vy / norm * bot.speed * dt, dt);
           bot.moving = Math.hypot(vx, vy) > .01;
           bot.fireTimer -= dt;
           if (bot.fireTimer <= 0 && seesPlayer && distance < 620) {
@@ -1614,6 +1732,7 @@
           }
         }
         fields = fields.filter(field => field.life > 0);
+        updateIceSpikes(dt);
         updateTidalWaves(dt);
         updateWave(dt);
         updateLava(dt, playerAlive);
@@ -1642,7 +1761,8 @@
         morrow: { title: "FULL BLOOM!", tagline: "Morrow grows a victory garden", duration: 3.6 },
         ember: { title: "MELTDOWN!", tagline: "Ember erupts in a ring of lava geysers", duration: 3.6 },
         tubbs: { title: "BELLY QUAKE!", tagline: "Tubbs belly-flops the whole arena", duration: 3.6 },
-        riptide: { title: "KING OF THE TIDES!", tagline: "Riptide dances in a whirlpool of sea foam", duration: 3.6 }
+        riptide: { title: "KING OF THE TIDES!", tagline: "Riptide dances in a whirlpool of sea foam", duration: 3.6 },
+        frost: { title: "ICE AGE!", tagline: "Frost raises a crown of glittering crystals", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -1651,6 +1771,7 @@
         touchControls.hidden = true;
         projectiles = [];
         tidalWaves = [];
+        iceSpikes = [];
         bombs = [];
         player.pounce = null;
         for (const entity of [player, ...bots]) entity.ringFlight = null;
@@ -1688,6 +1809,11 @@
           v.tick = .05;
           particles.push({ x: w.x + (Math.random() - .5) * 260, y: w.y + 40, vx: (Math.random() - .5) * 40, vy: -120 - Math.random() * 120, life: 1.2, maxLife: 1.2, color: Math.random() < .5 ? "#ffd34d" : "#ff6a1f", size: 4, star: true });
           if (Math.random() < .12) rings.push({ x: w.x, y: w.y, radius: 10, maxRadius: 130, life: .5, maxLife: .5, color: "#ff8a2a" });
+        } else if (v.heroId === "frost" && v.tick <= 0) {
+          v.tick = .15;
+          const a = v.time * 3;
+          spawnBurst(w.x + Math.cos(a) * 90, w.y + Math.sin(a) * 70, "#d5faff", 6);
+          rings.push({ x: w.x, y: w.y, radius: 10, maxRadius: 115, life: .6, maxLife: .6, color: w.accent });
         } else if (v.heroId === "riptide" && v.tick <= 0) {
           v.tick = .2;
           const a = v.time * 5;
@@ -1767,6 +1893,13 @@
               ctx.fillRect(Math.round(gx - width / 2 + Math.sin(y * .3 + t * 9) * 2), Math.round(gy - y), width, 6);
             }
           }
+        } else if (v.heroId === "frost") {
+          for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4 + t * .3;
+            const growth = Math.min(1, Math.max(0, t * 2 - i * .15));
+            const x = w.x + Math.cos(a) * 90, y = w.y + Math.sin(a) * 65;
+            drawIceCrystal(x, y, 18, 55 * growth);
+          }
         } else if (v.heroId === "tubbs") {
           // Pixel ground cracks spread further with every belly-flop.
           const flops = Math.max(0, Math.floor(t / .9));
@@ -1829,7 +1962,7 @@
       }
       function drawWorld() {
         const { width, height } = screen;
-        ctx.fillStyle = selectedMap === "reef" ? "#1d6f95" : selectedMap === "volcano" ? "#241a1a" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#806b35" : "#71965d";
+        ctx.fillStyle = selectedMap === "reef" ? "#1d6f95" : selectedMap === "volcano" ? "#241a1a" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#806b35" : selectedMap === "ice" ? "#568ba7" : "#71965d";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -1842,6 +1975,7 @@
         else if (selectedMap === "moon") drawMoonFloor();
         else if (selectedMap === "ring") drawBoxingRing();
         else if (selectedMap === "savanna") drawSavannaFloor();
+        else if (selectedMap === "ice") drawIceFloor();
         else {
         const ground = ctx.createLinearGradient(0, 0, world.width, world.height);
         ground.addColorStop(0, "#abc985");
@@ -1915,6 +2049,15 @@
             ctx.fillStyle = "#ff8a2a99";
             ctx.fillRect(-16, -3, 7, 6);
             ctx.fillRect(-22, -2, 4, 4);
+          } else if (p.attackType === "snowball") {
+            ctx.shadowColor = "#b8efff";
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = "#b8e3f2";
+            ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(-3, -5, 6, 5);
+            ctx.fillStyle = "#d5faff99";
+            ctx.fillRect(-15, -2, 6, 4);
           } else if (p.attackType === "claw") {
             ctx.shadowBlur = 0;
             ctx.fillStyle = "#ffe6a7";
@@ -1932,6 +2075,7 @@
         const observer = player && player.health > 0 ? player : bots.find(bot => bot.health > 0);
         const scene = [
           ...walls.map(wall => ({ depth: wall.y + wall.h, draw: () => drawWall(wall) })),
+          ...iceSpikes.map(spike => ({ depth: spike.y, draw: () => drawIceSpike(spike) })),
           ...bushes.map(bush => ({ depth: bush.y + bush.radius * .45, draw: () => drawBush(bush.x, bush.y, bush.radius) })),
           ...bots.filter(bot => bot.health > 0 && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
             .map(bot => ({ depth: bot.y + bot.radius * .7, draw: () => drawFighter(bot, bot.angle, true) }))
@@ -2335,11 +2479,77 @@
           ctx.fillStyle = "#eef0f5"; ctx.fillRect(Math.floor(cx), Math.floor(cy) + 6, 8, 2);
         }
       }
+      function drawIceFloor() {
+        const snow = ctx.createLinearGradient(0, 0, world.width, world.height);
+        snow.addColorStop(0, "#e5f7fb");
+        snow.addColorStop(1, "#b8d9e8");
+        ctx.fillStyle = snow;
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let x = 20; x < world.width; x += 38) for (let y = 20; y < world.height; y += 38) {
+          const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          if (seed > .55) {
+            ctx.fillStyle = seed > .85 ? "#ffffffbb" : "#8abed455";
+            ctx.fillRect(Math.floor(x + seed * 12), Math.floor(y + seed * 9), 4, 4);
+          }
+        }
+        for (const patch of icePatches) {
+          ctx.fillStyle = "#69bfd7";
+          ctx.beginPath(); ctx.ellipse(patch.x, patch.y, patch.rx + 5, patch.ry + 5, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#a3e6f4";
+          ctx.beginPath(); ctx.ellipse(patch.x, patch.y, patch.rx, patch.ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#eaffff99";
+          ctx.lineWidth = 3;
+          for (let i = -1; i <= 1; i++) {
+            const x = patch.x + i * patch.rx * .42, y = patch.y + i * patch.ry * .25;
+            ctx.beginPath(); ctx.moveTo(x - 25, y + 10); ctx.lineTo(x + 25, y - 10); ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = "#79b6cd";
+        ctx.lineWidth = 22;
+        ctx.strokeRect(0, 0, world.width, world.height);
+      }
+      function drawIceCrystal(x, y, width, height) {
+        ctx.fillStyle = "#528faec0";
+        ctx.beginPath(); ctx.ellipse(x, y + 3, width * 1.1, width * .45, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#75cce4";
+        ctx.beginPath(); ctx.moveTo(x - width, y); ctx.lineTo(x - width * .3, y - height * .8);
+        ctx.lineTo(x + width * .15, y - height); ctx.lineTo(x + width, y); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#d9faff";
+        ctx.beginPath(); ctx.moveTo(x - width * .2, y); ctx.lineTo(x + width * .15, y - height);
+        ctx.lineTo(x + width * .42, y); ctx.closePath(); ctx.fill();
+      }
+      function drawIceSpike(spike) {
+        if (spike.delay > 0) {
+          ctx.strokeStyle = "#64bdd6";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 5]);
+          ctx.beginPath(); ctx.arc(spike.x, spike.y, spike.radius, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          return;
+        }
+        const height = 68 * Math.min(1, (0.65 - spike.life) * 9, spike.life * 5);
+        drawIceCrystal(spike.x, spike.y, 22, Math.max(0, height));
+        drawIceCrystal(spike.x - 22, spike.y + 7, 10, Math.max(0, height * .55));
+        drawIceCrystal(spike.x + 23, spike.y + 5, 10, Math.max(0, height * .7));
+      }
+      function drawIceWall(wall) {
+        const lift = 24;
+        roundedRect(wall.x + 6, wall.y + 7, wall.w, wall.h, 9, "#487b9655");
+        roundedRect(wall.x, wall.y - lift, wall.w, wall.h + lift, 9, "#548eaa");
+        roundedRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, wall.h - 4, 7, "#b7e9f4");
+        ctx.fillStyle = "#f4feff";
+        ctx.fillRect(wall.x + 8, wall.y - lift + 5, wall.w - 16, 5);
+        ctx.fillStyle = "#83c7dc";
+        for (let x = wall.x + 25; x < wall.x + wall.w - 12; x += 35) {
+          ctx.fillRect(x, wall.y - lift + 15, 3, Math.max(4, wall.h - 27));
+        }
+      }
       function drawWall(wall) {
         if (wall.volcano) return drawVolcano(wall);
         if (selectedMap === "volcano") return drawBasalt(wall);
         if (selectedMap === "reef") return drawCoral(wall);
         if (selectedMap === "moon") return drawMoonRock(wall);
+        if (selectedMap === "ice") return drawIceWall(wall);
         const lift = 26;
         ctx.fillStyle = "#33423742";
         ctx.beginPath(); ctx.roundRect(wall.x + 7, wall.y + 8, wall.w, wall.h, 10); ctx.fill();
