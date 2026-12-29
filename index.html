@@ -152,7 +152,36 @@
     .panel h2 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.055em; }
     .panel p { margin: 0 auto; max-width: 430px; color: #b4c0d0; font-size: 14px; line-height: 1.55; }
     .picker-tabs { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
-    .picker-tabs[hidden], .fighters[hidden], .maps[hidden] { display: none; }
+    .picker-tabs[hidden], .fighters[hidden], .maps[hidden], .friends-panel[hidden] { display: none; }
+    .friends-panel {
+      display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; margin: 0 0 8px; text-align: left;
+    }
+    .friend-search-row { display: flex; gap: 8px; align-items: center; }
+    .friend-search-input {
+      flex: 1; padding: 9px 12px; border: 1px solid #7188a4; border-radius: 10px;
+      color: #f6f7fb; background: #1a283b; font: 700 13px system-ui, sans-serif; outline: none;
+    }
+    .friend-search-input::placeholder { color: #8fa4be; }
+    .friend-search-input:focus { border-color: #ffd369; box-shadow: 0 0 0 2px #ffd36944; }
+    .friend-results {
+      flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; align-content: start; padding-right: 2px;
+    }
+    .friend-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 8px 12px; border: 1px solid #ffffff20; border-radius: 12px;
+      background: linear-gradient(155deg, #293a52, #1d2b40 70%);
+    }
+    .friend-meta { min-width: 0; }
+    .friend-name { display: block; font-size: 13px; font-weight: 900; color: #f6f7fb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .friend-sub { display: block; font-size: 11px; color: #9fb4cc; margin-top: 2px; }
+    .friend-btn {
+      flex-shrink: 0; padding: 7px 12px; border: 1px solid #ffd369; border-radius: 8px;
+      background: #ffd369; color: #1a2330; font: 900 11px system-ui, sans-serif; letter-spacing: .04em;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .friend-btn.added { border-color: #6bea9a; background: #1c3a2f; color: #7ef7aa; }
+    .friend-empty { grid-column: 1 / -1; text-align: center; color: #9fb4cc; font-size: 13px; padding: 18px 8px; }
     .name-input {
       width: clamp(124px, 24vw, 180px); padding: 7px 11px; border: 1px solid #7188a4; border-radius: 8px;
       color: #f6f7fb; background: #1a283b; font: 800 12px system-ui, sans-serif; outline: none;
@@ -365,6 +394,7 @@
             <input type="text" id="player-name" class="name-input" maxlength="14" placeholder="Your name..." aria-label="Your name" autocomplete="off" spellcheck="false" />
             <button type="button" class="picker-tab" id="fighter-tab" aria-pressed="true" aria-controls="fighters">1. FIGHTER</button>
             <button type="button" class="picker-tab" id="map-tab" aria-pressed="false" aria-controls="maps">2. MAP</button>
+            <button type="button" class="picker-tab" id="friends-tab" aria-pressed="false" aria-controls="friends-panel">3. FRIENDS</button>
           </div>
           <div class="fighters" id="fighters">
             <button class="fighter selected" data-hero="astra">
@@ -452,6 +482,12 @@
             <button class="map-choice" data-map="castle"><span class="map-swatch castle"></span><span><span class="map-name">Shadow Castle</span><span class="map-detail">Dark knights patrol & slash</span></span></button>
             <button class="map-choice" data-map="ironcity"><span class="map-swatch ironcity"></span><span><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
           </div>
+          <div class="friends-panel" id="friends-panel" hidden>
+            <div class="friend-search-row">
+              <input type="search" id="friend-search" class="friend-search-input" maxlength="20" placeholder="Search player name..." aria-label="Search player name" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="friend-results" id="friend-results"></div>
+          </div>
           <div class="menu-actions">
             <button class="primary" id="start-button">ENTER THE ARENA</button>
             <button type="button" class="fullscreen-button refresh-button" id="refresh-button" aria-label="Force refresh" title="Force refresh">
@@ -488,6 +524,116 @@
       const pickerTabs = document.querySelector("#picker-tabs");
       const fighterTab = document.querySelector("#fighter-tab");
       const mapTab = document.querySelector("#map-tab");
+      const friendsTab = document.querySelector("#friends-tab");
+      const friendsPanel = document.querySelector("#friends-panel");
+      const friendSearchInput = document.querySelector("#friend-search");
+      const friendResultsEl = document.querySelector("#friend-results");
+      const playerDirectory = [
+        { name: "StarBlazer", fav: "Astra", trophies: 420 },
+        { name: "TurboClaw", fav: "Kito", trophies: 385 },
+        { name: "MossKnight", fav: "Oakley", trophies: 510 },
+        { name: "LavaKing", fav: "Ember", trophies: 640 },
+        { name: "KungFuPaws", fav: "Tubbs", trophies: 295 },
+        { name: "WaveRider", fav: "Riptide", trophies: 470 },
+        { name: "IceYeti99", fav: "Frost", trophies: 350 },
+        { name: "SkyHawk", fav: "Skye", trophies: 590 },
+        { name: "ShadowNyx", fav: "Nyx", trophies: 715 },
+        { name: "VoltMech", fav: "Ironclad", trophies: 445 },
+        { name: "SlimeLord", fav: "Gloop", trophies: 330 },
+        { name: "PortalNerd", fav: "Tod", trophies: 560 }
+      ];
+      let friendsList = [];
+      try {
+        const savedFriends = JSON.parse(localStorage.getItem("starfall_friends") || "[]");
+        if (Array.isArray(savedFriends)) friendsList = savedFriends.filter(f => typeof f === "string" && f.trim()).slice(0, 50);
+      } catch {}
+      function saveFriends() {
+        try { localStorage.setItem("starfall_friends", JSON.stringify(friendsList)); } catch {}
+        if (friendsTab) friendsTab.textContent = friendsList.length ? `3. FRIENDS (${friendsList.length})` : "3. FRIENDS";
+      }
+      function isFriend(name) {
+        return friendsList.some(f => f.toLowerCase() === name.toLowerCase());
+      }
+      function toggleFriend(name) {
+        const clean = name.trim().slice(0, 14);
+        if (!clean) return;
+        if (isFriend(clean)) friendsList = friendsList.filter(f => f.toLowerCase() !== clean.toLowerCase());
+        else friendsList.unshift(clean);
+        saveFriends();
+        renderFriendResults();
+        if (friendsPanel && !friendsPanel.hidden) updatePickerDescription("friends");
+      }
+      function renderFriendResults() {
+        if (!friendResultsEl) return;
+        const query = (friendSearchInput ? friendSearchInput.value : "").trim();
+        const qLower = query.toLowerCase();
+        const seen = new Set();
+        const entries = [];
+        // Include already-added friends first when matching query.
+        for (const fName of friendsList) {
+          if (qLower && !fName.toLowerCase().includes(qLower)) continue;
+          const dir = playerDirectory.find(p => p.name.toLowerCase() === fName.toLowerCase());
+          seen.add(fName.toLowerCase());
+          entries.push({ name: fName, sub: dir ? `Main: ${dir.fav} · ${dir.trophies} 🏆` : "Added friend · Online" });
+        }
+        // Include directory players matching query.
+        for (const p of playerDirectory) {
+          if (seen.has(p.name.toLowerCase())) continue;
+          if (qLower && !p.name.toLowerCase().includes(qLower) && !p.fav.toLowerCase().includes(qLower)) continue;
+          seen.add(p.name.toLowerCase());
+          entries.push({ name: p.name, sub: `Main: ${p.fav} · ${p.trophies} 🏆` });
+        }
+        // If the user typed a custom player name not already in results, show it so they can add anyone!
+        if (query && !seen.has(qLower) && (!playerName || qLower !== playerName.toLowerCase())) {
+          entries.unshift({ name: query.slice(0, 14), sub: "Arena player · Search match" });
+        }
+        friendResultsEl.innerHTML = "";
+        if (!entries.length) {
+          const empty = document.createElement("div");
+          empty.className = "friend-empty";
+          empty.textContent = "No players found. Type any player name to add them!";
+          friendResultsEl.appendChild(empty);
+          return;
+        }
+        for (const entry of entries) {
+          const row = document.createElement("div");
+          row.className = "friend-row";
+          const meta = document.createElement("div");
+          meta.className = "friend-meta";
+          const nEl = document.createElement("span");
+          nEl.className = "friend-name";
+          nEl.textContent = entry.name;
+          const sEl = document.createElement("span");
+          sEl.className = "friend-sub";
+          sEl.textContent = entry.sub;
+          meta.appendChild(nEl);
+          meta.appendChild(sEl);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const added = isFriend(entry.name);
+          btn.className = "friend-btn" + (added ? " added" : "");
+          btn.dataset.friendName = entry.name;
+          btn.textContent = added ? "✓ FRIENDS" : "+ ADD FRIEND";
+          row.appendChild(meta);
+          row.appendChild(btn);
+          friendResultsEl.appendChild(row);
+        }
+      }
+      if (friendSearchInput) {
+        friendSearchInput.addEventListener("input", renderFriendResults);
+        friendSearchInput.addEventListener("keydown", event => {
+          if (event.key === "Enter") { event.preventDefault(); friendSearchInput.blur(); }
+        });
+      }
+      if (friendResultsEl) {
+        friendResultsEl.addEventListener("click", event => {
+          const btn = event.target.closest("[data-friend-name]");
+          if (!btn) return;
+          toggleFriend(btn.dataset.friendName);
+        });
+      }
+      saveFriends();
+      renderFriendResults();
       const playerNameInput = document.querySelector("#player-name");
       let playerName = "";
       try {
@@ -1434,6 +1580,7 @@
         pickerTabs.hidden = true;
         fightersEl.hidden = true;
         mapsEl.hidden = true;
+        if (friendsPanel) friendsPanel.hidden = true;
         startButton.textContent = "PLAY AGAIN";
         changeChoice.hidden = false;
       }
@@ -1477,21 +1624,31 @@
           const detail = button.querySelector(".fighter-detail");
           const text = Array.from(detail.childNodes, node => node.nodeName === "BR" ? " · " : node.textContent).join("");
           copy.textContent = `${heroTypes[selectedHero].name}: ${text} · ${button.querySelector(".fighter-ability").textContent}`;
-        } else {
+        } else if (which === "map") {
           const button = mapsEl.querySelector(".map-choice.selected");
           copy.textContent = `${button.querySelector(".map-name").textContent}: ${button.querySelector(".map-detail").textContent}`;
+        } else {
+          copy.textContent = friendsList.length
+            ? `You have ${friendsList.length} friend${friendsList.length === 1 ? "" : "s"} added — search any player name below.`
+            : "Search up any player's name and tap + Add Friend.";
         }
       }
       function showPicker(which) {
         const fighter = which === "fighter";
+        const map = which === "map";
+        const friends = which === "friends";
         fightersEl.hidden = !fighter;
-        mapsEl.hidden = fighter;
+        mapsEl.hidden = !map;
+        if (friendsPanel) friendsPanel.hidden = !friends;
         fighterTab.setAttribute("aria-pressed", String(fighter));
-        mapTab.setAttribute("aria-pressed", String(!fighter));
+        mapTab.setAttribute("aria-pressed", String(map));
+        if (friendsTab) friendsTab.setAttribute("aria-pressed", String(friends));
+        if (friends) renderFriendResults();
         updatePickerDescription(which);
       }
       fighterTab.addEventListener("click", () => showPicker("fighter"));
       mapTab.addEventListener("click", () => showPicker("map"));
+      if (friendsTab) friendsTab.addEventListener("click", () => showPicker("friends"));
       mapsEl.addEventListener("click", event => {
         const button = event.target.closest("[data-map]");
         if (!button) return;
@@ -1508,7 +1665,7 @@
       });
       changeChoice.addEventListener("click", beginMenu);
       window.addEventListener("keydown", event => {
-        if (document.activeElement === playerNameInput) return;
+        if (document.activeElement === playerNameInput || document.activeElement === friendSearchInput) return;
         const key = event.key.toLowerCase();
         if (["w", "a", "s", "d", "arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
         keys.add(key);
