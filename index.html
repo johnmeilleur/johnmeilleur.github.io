@@ -392,7 +392,7 @@
             <button class="fighter" data-hero="skye">
               <canvas class="fighter-art" data-portrait="skye" width="64" height="64" aria-hidden="true"></canvas>
               <span class="fighter-name">Skye</span><span class="fighter-role">Sky hawk</span>
-              <span class="fighter-detail">Fires a fan of feathers<br>Flies and drops stun bombs</span>
+              <span class="fighter-detail">Fly for 10s · Tap Super again<br>Drop a stun rock every 3s</span>
               <span class="fighter-ability">E · Sky Barrage</span>
             </button>
           </div>
@@ -454,7 +454,7 @@
                 tubbs: { name: "Tubbs", color: "#f0a04b", accent: "#e8473a", maxHealth: 200, speed: 205, damage: 36, cooldown: .5, projectileSpeed: 0, radius: 23, attackType: "kick", ability: "BELLY SLAM", abilityType: "slam", abilityCooldown: 7 },
         riptide: { name: "Riptide", color: "#249b99", accent: "#9cf4cf", maxHealth: 150, speed: 270, damage: 38, cooldown: .65, projectileSpeed: 0, radius: 20, attackType: "tail", ability: "GROWING WAVE", abilityType: "wave", abilityCooldown: 8 },
         frost: { name: "Frost", color: "#a7e5f4", accent: "#eafcff", maxHealth: 140, speed: 225, damage: 25, cooldown: .62, projectileSpeed: 520, radius: 20, attackType: "snowball", ability: "CRYSTAL SURGE", abilityType: "crystals", abilityCooldown: 8 },
-        skye: { name: "Skye", color: "#b9683a", accent: "#ffe19c", maxHealth: 112, speed: 270, damage: 13, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "SKY BARRAGE", abilityType: "barrage", abilityCooldown: 9 }
+        skye: { name: "Skye", color: "#91422e", accent: "#ffbd32", maxHealth: 112, speed: 270, damage: 13, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "SKY BARRAGE", abilityType: "barrage", abilityCooldown: 9, flightDuration: 10, rockCooldown: 3 }
       };
       const spritePixels = {
         astra: [
@@ -546,26 +546,34 @@
           "...ooo..ooo....."
         ],
         skye: [
-          ".....oooooo.....",
-          "...ooccccccoo...",
-          "..occcccccccco..",
-          ".occcccccccccco.",
-          ".ocweccccceewco.",
-          ".occcccaaccccco.",
-          "..occcayaaccco..",
-          "...occcaaacco...",
-          "...oowwwwwwoo...",
-          "..occcwwwwccco..",
-          ".occcswwwwsccco.",
-          "occcsswwwwssccco",
-          "occssswwwwssscco",
-          ".ocssccwwccssco.",
-          "..ooccwwwwccoo..",
-          "....occcccco....",
-          "...ocoo..oocco..",
-          "...oyyo..oyyo...",
-          "...oooo..oooo...",
-          "................"
+          "............oo......o.......",
+          "............ofroo...owo.....",
+          ".......ooooooffrroo.ohwo....",
+          ".......orrrrrofffrrrohwwo...",
+          "........orrrrhhhhhhhhhwwwo..",
+          ".........orrohwwwwwwwwwwwo..",
+          ".....ooooorhhwwwoooowwwwwo..",
+          ".....orrrrhhwwwwosssooowho..",
+          "......orrrrhhwwwhowyaoooyyo.",
+          ".......oohhhwwwwhowyooyyaayo",
+          "......ohhhwwwwwhhhoooyaaaffo",
+          ".......ooohhhhhhhtttafffffo.",
+          ".........ohttttttsssoooofo..",
+          ".......ooobbbbbbbbbbbdo.o...",
+          "....ooocccoddblllllbbdo.....",
+          "..oofffcccsoddbbbbbbdo......",
+          "oohhffcccsssooddbbaao.......",
+          ".oohhffccsssttoodoyao.......",
+          "oohhhffccssstttsssooo.......",
+          ".oohttcccssssssssscco.......",
+          "...oocccssssssssssso........",
+          "..orrrroossssoossoo.........",
+          ".orrroo..occo..oco..........",
+          ".oooo....ofo...ofo..........",
+          "........oayo...oayo.........",
+          ".......oyayao..oyayao.......",
+          ".......oofooo..oofooo.......",
+          ".........o.......o.........."
         ],
         frost: [
           "...oo......oo...",
@@ -635,15 +643,19 @@
         ]
       };
       function drawPixelSprite(context, heroId, color, accent, frame = 0) {
-        const palette = { o: "#172334", c: color, a: accent, h: "#fff0ce", s: "#7b653f", w: "#fffbe5", e: "#14252c", r: "#c86354", y: "#ffd34d" };
+        const hawk = heroId === "skye";
+        const palette = hawk
+          ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
+          : { o: "#172334", c: color, a: accent, h: "#fff0ce", s: "#7b653f", w: "#fffbe5", e: "#14252c", r: "#c86354", y: "#ffd34d" };
         const pixels = spritePixels[heroId];
+        const size = hawk ? 2 : 3;
         for (let row = 0; row < pixels.length; row++) {
           for (let column = 0; column < pixels[row].length; column++) {
             const pixel = pixels[row][column];
             if (pixel === ".") continue;
             context.fillStyle = palette[pixel];
             const step = row >= pixels.length - 3 ? (column < 8 ? frame : -frame) : 0;
-            context.fillRect(column * 3 - 24, (row - pixels.length + 4) * 3 + step, 3, 3);
+            context.fillRect(column * size - (hawk ? 28 : 24), (row - pixels.length + 4) * size + step, size, size);
           }
         }
       }
@@ -898,11 +910,13 @@
         healthFill.style.width = `${Math.max(0, player.health / player.maxHealth * 100)}%`;
         healthFill.style.background = player.health / player.maxHealth < .3 ? "#ff6e69" : "#6bea9a";
         opponentsLabel.textContent = bots.filter(b => b.health > 0).length;
-        touchAttack.disabled = player.health <= 0;
+        const flight = player.skyFlight;
+        abilityName.textContent = flight ? "DROP ROCK" : player.ability;
+        touchAttack.disabled = player.health <= 0 || !!flight;
         touchSuper.disabled = player.health > 0 && player.abilityTimer > 0;
         touchSuper.classList.toggle("cooldown", touchSuper.disabled);
-        touchSuper.textContent = player.health <= 0 ? "EXIT" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : "SUPER";
-        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : "Use super");
+        touchSuper.textContent = player.health <= 0 ? "EXIT" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : flight ? "ROCK" : "SUPER";
+        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : flight ? "Drop rock" : "Use super");
         fighterStatus.textContent = player.health <= 0 ? "ELIMINATED" : [
           player.pounce ? player.pounce.phase === "perched" ? "PERCHED — BURST INCOMING!" : player.pounce.phase === "slam" ? "BELLY SLAM!" : "POUNCING" : "",
           wave.warning > 0 ? "WAVE INCOMING!" : wave.active > 0 ? "WAVE PUSH ↑" : "",
@@ -911,7 +925,7 @@
           player.zapped ? "PLASMA BURN!" : "",
           onIce(player) ? "SLIPPERY ICE!" : "",
           player.cloudFlight ? "CLOUD BOUNCE!" : "",
-          player.skyFlight ? "SKY BARRAGE — MOVE TO DROP BOMBS!" : "",
+          flight ? `FLIGHT ${Math.ceil(flight.duration - flight.time)}s` : "",
           player.hidden ? "HIDDEN" : inBush(player) ? "REVEALED" : "",
           player.healing ? "HEALING +12 HP/s" : ""
         ].filter(Boolean).join(" · ") || (player.heroId === "kito" ? "Aim at a wall + E" : player.heroId === "tubbs" ? "Aim where to land + E" : "Stand still to heal");
@@ -919,7 +933,7 @@
           abilityKey.textContent = "E READY";
           abilityFill.style.width = "100%";
         } else {
-          const progress = 1 - player.abilityTimer / player.abilityCooldown;
+          const progress = 1 - player.abilityTimer / (flight ? player.rockCooldown : player.abilityCooldown);
           abilityKey.textContent = `E ${player.abilityTimer.toFixed(1)}s`;
           abilityFill.style.width = `${Math.max(0, progress * 100)}%`;
         }
@@ -1252,7 +1266,13 @@
         }
       }
       function activateAbility() {
-        if (!player || player.health <= 0 || player.abilityTimer > 0 || player.skyFlight || player.pounce || player.ringFlight || player.cloudFlight) return;
+        if (!player || player.health <= 0 || player.abilityTimer > 0 || player.pounce || player.ringFlight || player.cloudFlight) return;
+        if (player.skyFlight) {
+          skyDrops.push({ x: player.x, y: player.y, age: 0, duration: .5, height: skyFlightLift(player) });
+          player.abilityTimer = player.rockCooldown;
+          updateHud();
+          return;
+        }
         if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
         player.revealTimer = 1.2;
         player.hidden = false;
@@ -1272,7 +1292,8 @@
           }
           spawnBurst(player.x, player.y, player.accent, 20);
         } else if (player.abilityType === "barrage") {
-          player.skyFlight = { time: 0, duration: 3, dropTimer: .15 };
+          player.skyFlight = { time: 0, duration: player.flightDuration };
+          player.abilityTimer = 0;
           player.slideVX = 0;
           player.slideVY = 0;
           spawnBurst(player.x, player.y, "#e5faff", 20);
@@ -1331,6 +1352,11 @@
       function launchBomb(sx, sy, tx, ty, options) {
         bombs.push({ sx, sy, tx, ty, x: sx, y: sy, time: 0, ...options });
       }
+      function skyFlightLift(entity) {
+        const flight = entity.skyFlight;
+        const clearance = Math.max(0, entity.y - camera.y - 60 / viewTilt);
+        return Math.min(1, flight.time / .2, (flight.duration - flight.time) / .2) * Math.min(95 / viewTilt, clearance);
+      }
       function updateSkyFlight(dt, moveX, moveY) {
         const flight = player.skyFlight;
         if (player.health <= 0) { player.skyFlight = null; return; }
@@ -1338,13 +1364,9 @@
         const magnitude = Math.max(1, Math.hypot(moveX, moveY));
         moveEntity(player, moveX / magnitude * 350 * step, moveY / magnitude * 350 * step);
         flight.time += step;
-        flight.dropTimer -= step;
-        while (flight.dropTimer <= 0) {
-          skyDrops.push({ x: player.x, y: player.y, age: 0, duration: .5 });
-          flight.dropTimer += .3;
-        }
-        if (flight.time >= flight.duration) {
+        if (flight.duration - flight.time < 1e-9) {
           player.skyFlight = null;
+          player.abilityTimer = player.abilityCooldown;
           rings.push({ x: player.x, y: player.y, radius: 8, maxRadius: 48, life: .35, maxLife: .35, color: "#e5faff" });
         }
       }
@@ -1714,6 +1736,7 @@
         if (!playerAlive && (touch.moveId !== null || touch.attackId !== null)) resetTouchControls();
         updateRingFlights(dt);
         player.abilityTimer = Math.max(0, player.abilityTimer - dt);
+        if (player.abilityTimer < 1e-9) player.abilityTimer = 0;
         player.revealTimer = Math.max(0, player.revealTimer - dt);
         const previousX = player.x, previousY = player.y;
         const moveX = playerAlive ? (keys.has("d") || keys.has("arrowright") ? 1 : 0) - (keys.has("a") || keys.has("arrowleft") ? 1 : 0) + touch.x : 0;
@@ -2183,15 +2206,17 @@
           ctx.lineWidth = 2;
           ctx.beginPath(); ctx.arc(drop.x, drop.y, 36 * (1 - progress), 0, Math.PI * 2); ctx.stroke();
           ctx.save();
-          ctx.translate(drop.x, drop.y - 95 / viewTilt * (1 - progress));
+          ctx.translate(drop.x, drop.y - (drop.height + 10) * (1 - progress * progress));
           ctx.scale(1, 1 / viewTilt);
           ctx.rotate(drop.age * 6);
-          ctx.fillStyle = "#78452e";
-          ctx.fillRect(-8, -8, 16, 16);
-          ctx.fillStyle = "#ffe19c";
-          ctx.fillRect(-6, -6, 12, 12);
-          ctx.fillStyle = "#fff9e5";
-          ctx.fillRect(-2, -10, 4, 20); ctx.fillRect(-10, -2, 20, 4);
+          ctx.fillStyle = "#292336";
+          ctx.beginPath(); ctx.moveTo(-13, -5); ctx.lineTo(-6, -13); ctx.lineTo(7, -11);
+          ctx.lineTo(14, 2); ctx.lineTo(7, 12); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#797584";
+          ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-5, -10); ctx.lineTo(6, -8);
+          ctx.lineTo(10, 1); ctx.lineTo(3, 7); ctx.lineTo(-7, 6); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#c6bfbd";
+          ctx.fillRect(-6, -7, 8, 4); ctx.fillRect(-8, -3, 4, 5);
           ctx.restore();
         }
         for (const p of projectiles) {
@@ -2258,7 +2283,7 @@
           ...bots.filter(bot => bot.health > 0 && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
             .map(bot => ({ depth: bot.y + bot.radius * .7, draw: () => drawFighter(bot, bot.angle, true) }))
         ];
-        if (player && (mode === "playing" || mode === "victory") && player.health > 0) scene.push({ depth: player.pounce?.phase === "perched" ? player.pounce.wall.y + player.pounce.wall.h + 1 : player.y + player.radius * .7, draw: () => drawFighter(player, player.angle, false) });
+        if (player && (mode === "playing" || mode === "victory") && player.health > 0) scene.push({ depth: player.skyFlight ? Infinity : player.pounce?.phase === "perched" ? player.pounce.wall.y + player.pounce.wall.h + 1 : player.y + player.radius * .7, draw: () => drawFighter(player, player.angle, false) });
         scene.sort((a, b) => a.depth - b.depth);
         for (const object of scene) object.draw();
         for (const ring of rings) {
@@ -2932,14 +2957,24 @@
         ctx.lineWidth = active ? 4 : 3;
         ctx.translate(0, -22);
         if (entity.heroId === "skye") {
-          const flap = entity.skyFlight ? Math.sin(elapsed * 18) : pulse;
+          const flap = entity.skyFlight ? Math.sin(elapsed * 12) : pulse;
           for (const side of [-1, 1]) {
             ctx.save(); ctx.scale(side, 1);
-            ctx.fillStyle = entity.color;
-            ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(48, -12 - flap * 18);
-            ctx.lineTo(40, 8 - flap * 10); ctx.lineTo(12, 9); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = entity.accent;
-            for (let i = 0; i < 4; i++) ctx.fillRect(22 + i * 6, -4 - flap * 12 + i * 2, 5, 13);
+            ctx.translate(8, 6);
+            ctx.rotate(-.25 - flap * .56);
+            ctx.strokeStyle = "#342039";
+            ctx.lineWidth = 1.5;
+            for (let i = 3; i >= 0; i--) {
+              ctx.fillStyle = i % 2 ? "#ffb761" : "#ffe2ac";
+              ctx.beginPath(); ctx.moveTo(3, 0);
+              ctx.quadraticCurveTo(18, -12 + i * 5, 49 - i * 5, -9 + i * 8);
+              ctx.quadraticCurveTo(35 - i * 4, 5 + i * 6, 3, 6);
+              ctx.closePath(); ctx.fill(); ctx.stroke();
+            }
+            ctx.fillStyle = "#ca5429";
+            ctx.beginPath(); ctx.ellipse(16, 0, 17, 8, -.12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#733126";
+            ctx.beginPath(); ctx.ellipse(8, 2, 14, 8, -.2, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
         } else if (active) {
@@ -3002,7 +3037,7 @@
         const visualX = perch ? perch.x : entity.x;
         const flight = entity.ringFlight || entity.cloudFlight;
         const flightLift = flight ? Math.sin(flight.time / flight.duration * Math.PI) * 100 / viewTilt : 0;
-        const skyLift = entity.skyFlight ? Math.min(1, entity.skyFlight.time / .2, (entity.skyFlight.duration - entity.skyFlight.time) / .2) * 95 / viewTilt : 0;
+        const skyLift = entity.skyFlight ? skyFlightLift(entity) : 0;
         const visualY = (perch ? perch.y : entity.y) - lift - flightLift - skyLift;
         ctx.fillStyle = "#24372850";
         ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
@@ -3012,10 +3047,11 @@
         ctx.globalAlpha = !isBot && entity.hidden ? .38 :
           !isBot && !entity.pounce && entity.invulnerable > 0 && Math.floor(entity.invulnerable * 30) % 2 === 0 ? .45 : 1;
         ctx.imageSmoothingEnabled = false;
-        const step = entity.moving && !entity.pounce ? (Math.floor(elapsed * 10) % 2 ? 2 : -2) : 0;
+        const step = entity.moving && !entity.pounce && !entity.skyFlight ? (Math.floor(elapsed * 10) % 2 ? 2 : -2) : 0;
         const aimX = Math.cos(angle) * 25, aimY = Math.sin(angle) * 14 - 12;
         ctx.fillStyle = entity.accent;
         ctx.fillRect(Math.round(aimX) - 3, Math.round(aimY) - 3, 6, 6);
+        if (entity.heroId === "skye") drawCombatAnimation(entity);
         ctx.save();
         if (Math.cos(angle) < 0) ctx.scale(-1, 1);
         const recoil = Math.sin((1 - (entity.attackAnimation || 0) / .28) * Math.PI) * ((entity.attackAnimation || 0) > 0 ? 4 : 0);
@@ -3023,7 +3059,7 @@
         if (entity.superAnimation > 0) ctx.scale(1 + Math.sin(entity.superAnimation / .8 * Math.PI) * .08, 1);
         drawPixelSprite(ctx, entity.heroId, perch && Math.floor(elapsed * 16) % 2 ? "#fff1b8" : entity.color, entity.accent, step);
         ctx.restore();
-        drawCombatAnimation(entity);
+        if (entity.heroId !== "skye") drawCombatAnimation(entity);
         if (entity.kick > 0 && entity.heroId === "riptide") {
           const a = entity.kickAngle ?? angle;
           const progress = 1 - entity.kick / .22;
