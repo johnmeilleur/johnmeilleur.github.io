@@ -1,65 +1,2438 @@
 <!doctype html>
-<html>
-  <head>
-    <meta charset="utf-8">
-    <meta http-equiv="X-UA-Compatible" content="chrome=1">
-    <title>Welcome by johnmeilleur</title>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Starfall Showdown</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #101927;
+      color: #f7f8fc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(ellipse at 50% 0%, #233750 0, transparent 53%),
+        #101927;
+    }
+    .shell { width: min(1120px, 100%); }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      border: 2px solid #ffd369;
+      border-radius: 13px;
+      color: #ffd369;
+      font-size: 22px;
+      transform: rotate(-7deg);
+      box-shadow: 0 0 22px #ffd36935;
+    }
+    h1 { margin: 0; font-size: clamp(18px, 3vw, 25px); letter-spacing: -.04em; }
+    .subtitle { margin-top: 2px; color: #98a7bb; font-size: 12px; }
+    .top-hint { color: #aeb9ca; font-size: 12px; text-align: right; }
+    .game-frame {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #40516a;
+      border-radius: 18px;
+      background: #182b36;
+      box-shadow: 0 24px 80px #0008, 0 0 0 5px #ffffff08;
+    }
+    canvas { display: block; width: 100%; aspect-ratio: 16 / 9; cursor: crosshair; }
+    .hud {
+      position: absolute;
+      inset: 14px 16px auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      text-shadow: 0 2px 6px #0008;
+    }
+    .hud-card {
+      min-width: 154px;
+      padding: 9px 12px;
+      border: 1px solid #ffffff24;
+      border-radius: 12px;
+      background: #111a2bd9;
+      backdrop-filter: blur(8px);
+    }
+    .hud-label { color: #a8b5c8; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    .hud-value { margin-top: 3px; font-size: 16px; font-weight: 850; }
+    .health-track { width: 135px; height: 6px; margin-top: 7px; overflow: hidden; border-radius: 8px; background: #ffffff24; }
+    .health-fill { height: 100%; width: 100%; border-radius: inherit; background: #6bea9a; transition: width .15s; }
+    .ability-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 9px; }
+    .ability-name { overflow: hidden; color: #dce8f8; font-size: 10px; font-weight: 850; letter-spacing: .06em; text-overflow: ellipsis; white-space: nowrap; }
+    .ability-key { flex: 0 0 auto; padding: 2px 6px; border-radius: 5px; color: #192132; background: #ffd369; font-size: 9px; font-weight: 950; }
+    .ability-track { height: 4px; margin-top: 5px; overflow: hidden; border-radius: 5px; background: #ffffff25; }
+    .ability-fill { height: 100%; width: 100%; border-radius: inherit; background: #ffd369; transition: width .12s; }
+    .fighter-status { margin-top: 7px; color: #b9eaa2; font-size: 10px; font-weight: 800; }
+    .touch-controls { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; }
+    .touch-controls[hidden] { display: none; }
+    .move-zone { position: absolute; inset: 0 50% 0 0; pointer-events: auto; touch-action: none; }
+    .joystick {
+      position: absolute; left: 18px; bottom: 18px; width: 96px; height: 96px;
+      border: 2px solid #ffffff80; border-radius: 50%; background: #142a4080; pointer-events: none;
+    }
+    .joystick-knob {
+      position: absolute; left: 50%; top: 50%; width: 42px; height: 42px;
+      margin: -21px; border: 2px solid #ffffffb0; border-radius: 50%; background: #a9eaff99;
+    }
+    .touch-button {
+      position: absolute; display: grid; place-items: center; padding: 0;
+      border: 2px solid #ffffffaa; border-radius: 50%; color: white; font: 900 12px system-ui, sans-serif;
+      text-shadow: 0 2px 3px #0009; pointer-events: auto; touch-action: none;
+      -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+    }
+    .touch-button:active { filter: brightness(1.25); }
+    .touch-attack { right: 24px; bottom: 22px; width: 88px; height: 88px; background: #d54d50c9; }
+    .touch-super { right: 116px; bottom: 35px; width: 70px; height: 70px; background: #d49a32d9; }
+    .touch-super.cooldown { background: #586777c9; }
+    #game { touch-action: none; }
+    .overlay {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      background: linear-gradient(110deg, #101827d9, #101827a8 65%, #101827c9);
+    }
+    .overlay[hidden], .hud[hidden] { display: none; }
+    .panel {
+      width: min(740px, 100%);
+      max-height: 100%;
+      overflow-y: auto;
+      padding: clamp(20px, 4vw, 34px);
+      border: 1px solid #ffffff26;
+      border-radius: 20px;
+      background: #162235f2;
+      box-shadow: 0 20px 60px #0007;
+      text-align: center;
+    }
+    .eyebrow { color: #ffd369; font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+    .panel h2 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.055em; }
+    .panel p { margin: 0 auto; max-width: 430px; color: #b4c0d0; font-size: 14px; line-height: 1.55; }
+    .fighters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 23px 0 17px; }
+    .fighter {
+      min-width: 0;
+      padding: 14px 10px 13px;
+      border: 1px solid #ffffff20;
+      border-radius: 15px;
+      color: #f6f7fb;
+      background: linear-gradient(155deg, #293a52, #1d2b40 70%);
+      cursor: pointer;
+      transition: transform .16s, border-color .16s, background .16s, box-shadow .16s;
+    }
+    .fighter:hover { transform: translateY(-3px); background: linear-gradient(155deg, #344a67, #22344d 70%); }
+    .fighter.selected { border-color: #ffd369; background: linear-gradient(155deg, #53452e, #302d34); box-shadow: inset 0 0 0 1px #ffd36955, 0 8px 24px #0003; }
+    .fighter-art { display: block; width: 66px; height: 66px; margin: 0 auto 5px; image-rendering: pixelated; cursor: inherit; aspect-ratio: auto; }
+    .fighter-name { display: block; margin-top: 4px; font-size: 15px; font-weight: 900; }
+    .fighter-role { display: block; margin-top: 2px; color: #ffd369; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .fighter-detail { display: block; min-height: 34px; margin-top: 7px; color: #bdc9d8; font-size: 10px; line-height: 1.45; }
+    .fighter-ability { display: block; margin-top: 7px; padding-top: 7px; border-top: 1px solid #ffffff17; color: #e6edfa; font-size: 10px; font-weight: 750; }
+    .maps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: -4px 0 16px; }
+    .map-choice {
+      display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #ffffff20; border-radius: 12px;
+      color: #f6f7fb; background: #1d2b40; font: inherit; text-align: left; cursor: pointer;
+    }
+    .map-choice.selected { border-color: #7fe3ff; background: #1f3b52; box-shadow: inset 0 0 0 1px #7fe3ff55; }
+    .map-swatch { flex: none; width: 34px; height: 26px; border-radius: 6px; image-rendering: pixelated; }
+    .map-swatch.meadow { background: linear-gradient(90deg, #9fbe76 0 40%, #d6bb86 40% 60%, #6e9b55 60%); }
+    .map-swatch.reef { background: linear-gradient(90deg, #2c8fb7 0 35%, #ff7f8f 35% 55%, #39a9cf 55%); }
+    .map-swatch.volcano { background: linear-gradient(90deg, #3a2c2c 0 35%, #ff6a1f 35% 55%, #4a3634 55%); }
+    .map-swatch.moon { background: radial-gradient(circle at 50% 55%, #6ff3ff 0 18%, #5b5f6e 20% 32%, #a9adb8 34%), #a9adb8; }
+    .map-swatch.ring { background: linear-gradient(0deg, #df4c57 0 15%, #dcecf3 15% 30%, #408ac4 30% 85%, #df4c57 85%); }
+    .map-swatch.savanna { background: repeating-linear-gradient(105deg, #a77728 0 4px, #d6b455 4px 8px, #8b792d 8px 11px); }
+    .map-name { display: block; font-size: 13px; font-weight: 900; }
+    .map-detail { display: block; color: #a9bad0; font-size: 10px; }
+    .primary {
+      min-width: 180px;
+      padding: 12px 20px;
+      border: 0;
+      border-radius: 11px;
+      color: #1c2531;
+      background: #ffd369;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #d9a83b;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .primary:hover { transform: translateY(-1px); box-shadow: 0 6px 0 #d9a83b; }
+    .primary:active { transform: translateY(3px); box-shadow: 0 2px 0 #d9a83b; }
+    .change-choice {
+      display: block; margin: 14px auto 0; padding: 8px 14px; border: 1px solid #7188a4;
+      border-radius: 9px; color: #e6eaf1; background: #26354a; font: inherit; cursor: pointer;
+    }
+    .change-choice[hidden] { display: none; }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-top: 15px;
+      color: #94a4b9;
+      font-size: 11px;
+      flex-wrap: wrap;
+    }
+    kbd { padding: 2px 5px; border: 1px solid #53627a; border-radius: 4px; color: #e6eaf1; background: #26354a; font: inherit; }
+    .mobile-note { display: none; }
+    @media (any-pointer: coarse) { .mobile-note { display: block; } }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .top-hint { display: none; }
+      .game-frame { border-radius: 12px; }
+      .hud { inset: 7px 8px auto; }
+      .hud-card { min-width: 0; padding: 6px 8px; }
+      .health-track { width: 92px; }
+      .hud-value { font-size: 13px; }
+      .overlay { padding: 9px; }
+      .panel { padding: 16px 12px; border-radius: 14px; }
+      .fighters { grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 12px; }
+      .fighter { padding: 8px 4px; }
+      .fighter-art { width: 48px; height: 48px; }
+      .fighter-name { font-size: 12px; }
+      .fighter-role, .fighter-detail, .fighter-ability { font-size: 8px; }
+      .fighter-detail { min-height: 28px; }
+      .fighter-ability { margin-top: 5px; padding-top: 5px; }
+      .mobile-note { display: block; }
+      .controls { gap: 8px 12px; margin-top: 11px; font-size: 10px; }
+    }
+    @media (max-width: 1000px) {
+      .panel { padding: 16px; }
+      .panel h2 { font-size: 28px; }
+      .panel p { font-size: 12px; }
+      .fighters { gap: 8px; margin: 14px 0 12px; }
+      .fighter { padding: 9px 7px; }
+      .fighter-art { width: 54px; height: 54px; }
+      .fighter-detail { min-height: 30px; }
+      .controls { margin-top: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div><h1>STARFALL SHOWDOWN</h1><div class="subtitle">A pocket-sized arena brawler</div></div>
+      </div>
+      <div class="top-hint">Pick a fighter. Hold your ground. Be the last one standing.</div>
+    </header>
+    <section class="game-frame" aria-label="Starfall Showdown game">
+      <canvas id="game" aria-label="Top down fighting arena"></canvas>
+      <div class="hud" id="hud" hidden>
+        <div class="hud-card">
+          <div class="hud-label">Your fighter</div>
+          <div class="hud-value" id="hero-name">Astra</div>
+          <div class="health-track"><div class="health-fill" id="health-fill"></div></div>
+          <div class="ability-row"><span class="ability-name" id="ability-name">NOVA PULSE</span><span class="ability-key" id="ability-key">E READY</span></div>
+          <div class="ability-track"><div class="ability-fill" id="ability-fill"></div></div>
+          <div class="fighter-status" id="fighter-status">Stand still to heal</div>
+        </div>
+        <div class="hud-card" style="text-align:right"><div class="hud-label">Opponents left</div><div class="hud-value" id="opponents">3</div></div>
+      </div>
+      <div class="touch-controls" id="touch-controls" hidden>
+        <div class="move-zone" id="move-zone" aria-label="Movement joystick">
+          <div class="joystick" id="joystick"><div class="joystick-knob" id="joystick-knob"></div></div>
+        </div>
+        <button type="button" class="touch-button touch-attack" id="touch-attack" aria-label="Attack: hold to fire, drag to aim">ATTACK</button>
+        <button type="button" class="touch-button touch-super" id="touch-super" aria-label="Use super">SUPER</button>
+      </div>
+      <div class="overlay" id="overlay">
+        <div class="panel">
+          <div class="eyebrow" id="panel-eyebrow">Welcome to the arena</div>
+          <h2 id="panel-title">Ready to rumble?</h2>
+          <p id="panel-copy">Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.</p>
+          <div class="fighters" id="fighters">
+            <button class="fighter selected" data-hero="astra">
+              <canvas class="fighter-art" data-portrait="astra" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Astra</span><span class="fighter-role">Star lancer</span>
+              <span class="fighter-detail">Piercing star bolts<br>Steady range · balanced</span>
+              <span class="fighter-ability">E · Nova Pulse</span>
+            </button>
+            <button class="fighter" data-hero="kito">
+              <canvas class="fighter-art" data-portrait="kito" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Kito</span><span class="fighter-role">Blast cheetah</span>
+              <span class="fighter-detail">Triple claw darts<br>Aim at a wall · leap & burst</span>
+              <span class="fighter-ability">E · Wall Pounce</span>
+            </button>
+            <button class="fighter" data-hero="morrow">
+              <canvas class="fighter-art" data-portrait="morrow" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Morrow</span><span class="fighter-role">Grove keeper</span>
+              <span class="fighter-detail">Explosive seed pods<br>Area damage · sturdy</span>
+              <span class="fighter-ability">E · Healing Grove</span>
+            </button>
+            <button class="fighter" data-hero="ember">
+              <canvas class="fighter-art" data-portrait="ember" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Ember</span><span class="fighter-role">Lava cat</span>
+              <span class="fighter-detail">Molten lava balls<br>Sprays sticky magma</span>
+              <span class="fighter-ability">E · Magma Spray</span>
+            </button>
+            <button class="fighter" data-hero="tubbs">
+              <canvas class="fighter-art" data-portrait="tubbs" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Tubbs</span><span class="fighter-role">Kung fu cat</span>
+              <span class="fighter-detail">Close-range flying kicks<br>Huge health · slow</span>
+              <span class="fighter-ability">E · Belly Slam</span>
+            </button>
+            <button class="fighter" data-hero="riptide">
+              <canvas class="fighter-art" data-portrait="riptide" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Riptide</span><span class="fighter-role">Sea snake</span>
+              <span class="fighter-detail">Short-range tail slam<br>Fast slither · heavy hit</span>
+              <span class="fighter-ability">E · Growing Wave</span>
+            </button>
+          </div>
+          <div class="maps" id="maps">
+            <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
+            <button class="map-choice" data-map="reef"><span class="map-swatch reef"></span><span><span class="map-name">Coral Reef</span><span class="map-detail">Rogue waves · seaweed cover</span></span></button>
+            <button class="map-choice" data-map="volcano"><span class="map-swatch volcano"></span><span><span class="map-name">Magma Peak</span><span class="map-detail">Lava streams · eruptions</span></span></button>
+            <button class="map-choice" data-map="moon"><span class="map-swatch moon"></span><span><span class="map-name">Lunar Base</span><span class="map-detail">Craters erupt plasma</span></span></button>
+            <button class="map-choice" data-map="ring"><span class="map-swatch ring"></span><span><span class="map-name">Boxing Ring</span><span class="map-detail">Ropes launch you to center</span></span></button>
+            <button class="map-choice" data-map="savanna"><span class="map-swatch savanna"></span><span><span class="map-name">Savanna</span><span class="map-detail">Tall grass everywhere · stone walls</span></span></button>
+          </div>
+          <button class="primary" id="start-button">ENTER THE ARENA</button>
+          <button class="change-choice" id="change-choice" type="button" hidden>CHANGE FIGHTER / MAP</button>
+          <div class="controls"><span><kbd>WASD</kbd> or arrow keys move</span><span><kbd>Mouse</kbd> aim & fire</span><span><kbd>E</kbd> use signature ability</span><span>Bushes hide you · Stand still to heal</span><span class="mobile-note">Left thumb moves · Hold attack, drag to aim · Tap super · Tap attack to auto-aim</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      "use strict";
+      const canvas = document.querySelector("#game");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.querySelector("#overlay");
+      const hud = document.querySelector("#hud");
+      const healthFill = document.querySelector("#health-fill");
+      const heroName = document.querySelector("#hero-name");
+      const abilityName = document.querySelector("#ability-name");
+      const abilityKey = document.querySelector("#ability-key");
+      const abilityFill = document.querySelector("#ability-fill");
+      const fighterStatus = document.querySelector("#fighter-status");
+      const opponentsLabel = document.querySelector("#opponents");
+      const fightersEl = document.querySelector("#fighters");
+      const startButton = document.querySelector("#start-button");
+      const changeChoice = document.querySelector("#change-choice");
+      const mapsEl = document.querySelector("#maps");
+      const touchControls = document.querySelector("#touch-controls");
+      const moveZone = document.querySelector("#move-zone");
+      const joystick = document.querySelector("#joystick");
+      const joystickKnob = document.querySelector("#joystick-knob");
+      const touchAttack = document.querySelector("#touch-attack");
+      const touchSuper = document.querySelector("#touch-super");
+      const world = { width: 1500, height: 940 };
+      const viewTilt = .72;
+      const heroTypes = {
+        astra: { name: "Astra", color: "#43cad0", accent: "#b5fff1", maxHealth: 118, speed: 238, damage: 22, cooldown: .57, projectileSpeed: 650, radius: 19, attackType: "pierce", ability: "NOVA PULSE", abilityType: "nova", abilityCooldown: 7.5 },
+        kito: { name: "Kito", color: "#edba4c", accent: "#ffe9a4", maxHealth: 104, speed: 305, damage: 10, cooldown: .54, count: 3, spread: .18, projectileSpeed: 660, radius: 17, attackType: "claw", ability: "WALL POUNCE", abilityType: "pounce", abilityCooldown: 6.5 },
+        morrow: { name: "Morrow", color: "#71bd6f", accent: "#ffc276", maxHealth: 148, speed: 208, damage: 32, cooldown: .82, projectileSpeed: 430, radius: 21, attackType: "explosive", ability: "HEALING GROVE", abilityType: "grove", abilityCooldown: 9 },
+        ember: { name: "Ember", color: "#4a3540", accent: "#ff8a2a", maxHealth: 126, speed: 232, damage: 26, cooldown: .7, projectileSpeed: 480, radius: 19, attackType: "lava",         ability: "MAGMA SPRAY", abilityType: "spray", abilityCooldown: 8 },
+                tubbs: { name: "Tubbs", color: "#f0a04b", accent: "#e8473a", maxHealth: 200, speed: 205, damage: 36, cooldown: .5, projectileSpeed: 0, radius: 23, attackType: "kick", ability: "BELLY SLAM", abilityType: "slam", abilityCooldown: 7 },
+        riptide: { name: "Riptide", color: "#249b99", accent: "#9cf4cf", maxHealth: 150, speed: 270, damage: 38, cooldown: .65, projectileSpeed: 0, radius: 20, attackType: "tail", ability: "GROWING WAVE", abilityType: "wave", abilityCooldown: 8 }
+      };
+      const spritePixels = {
+        astra: [
+          ".......aa.......",
+          "......aaaa......",
+          "...aaaaaaaaaa...",
+          ".....aaaaaa.....",
+          "....ooaaoooo....",
+          "...ohhhhhhhho...",
+          "...ohccccccso...",
+          "...ocewcwecso...",
+          "...occcccccso...",
+          "....ocwwcso.....",
+          "....ooooooo.....",
+          "..oocchhccsoo...",
+          ".ohoccaaccsoho..",
+          ".ococaaaacsoco..",
+          ".osoccaaccsoso..",
+          "..ooocccsooo....",
+          "....osccso......",
+          "....oo..oo......",
+          "...ohs..sho.....",
+          "...ooo..ooo....."
+        ],
+        kito: [
+          "...ooo....ooo...",
+          "..occho..ohcco..",
+          "..occcooocccco..",
+          "...ohhhhhhhho...",
+          "...ococcoccso...",
+          "..occcccccccso..",
+          "..ocewccewcccso.",
+          "..ococwwcocccso.",
+          "...ocwoowccso...",
+          "....ooooooo.....",
+          "..oochhhccsoo...",
+          ".ohococcocsoco..",
+          ".ococcccccsoco..",
+          "..oochhoccsoo...",
+          "oo..occcccso....",
+          "ocooococcsoo....",
+          ".occooooocco....",
+          "..ooo....oo.....",
+          "...ohs..sho.....",
+          "...ooo..ooo....."
+        ],
+        morrow: [
+          "......oooo......",
+          "....oorrrroo....",
+          "...orrrrrrrro...",
+          "..orrwwrrwwrro..",
+          ".orrwwwrrwwrrro.",
+          ".orrrrrrrrrrrro.",
+          "orwwrrrrrrrrwwro",
+          "orwwrrrrwwrrwwro",
+          "orrrrrrrwwrrrrro",
+          ".oaaaaaaaaaaaao.",
+          "..oooooooooooo..",
+          "....ohhhhcso....",
+          "....ocewecso....",
+          "...ochcwccsco...",
+          "..ocochhhcsocho.",
+          "..ococcccsoocso.",
+          "...ooccccsoooo..",
+          "....osccso......",
+          "...ohs..sho.....",
+          "...ooo..ooo....."
+        ],
+        ember: [
+          "...y........y...",
+          "..oao......oao..",
+          "..ocao....oaco..",
+          "..occcooooccco..",
+          ".occcccccccccco.",
+          ".ocewccccccewco.",
+          ".occcaccccaccco.",
+          "..occcwyywccco..",
+          "...ocaccccaco...",
+          "....oooooooo....",
+          "...occacaccco...",
+          "..ocacccccacco..",
+          "..occcaycaccco..",
+          "..ocacccccacco.y",
+          "...occcccccco.ya",
+          "....occcccco.ao.",
+          "....ocaooaco.o..",
+          "....oo....oo....",
+          "...ocs..sco.....",
+          "...ooo..ooo....."
+        ],
+        riptide: [
+          "......aa........",
+          ".....ocao.......",
+          "....occcco......",
+          "...occcccco.....",
+          "...ocweweco.....",
+          "...occcccco.....",
+          "....ocwwco......",
+          ".....occo.......",
+          ".....occo.......",
+          "....ocacco......",
+          "...ocaccsco.....",
+          "..ocaccssco.....",
+          ".ocaccsssco.....",
+          ".occcsscco......",
+          ".ocssccco.......",
+          "..occcco...aa...",
+          "...occcooooaco..",
+          "....occcccacco..",
+          ".....ooooocco...",
+          "..........oo...."
+        ],
+        tubbs: [
+          "..oo........oo..",
+          ".ocao......oaco.",
+          ".occcccccccccco.",
+          "orrrrrrrrrrrrrro",
+          "occcccccccccccco",
+          "occewcccccccewco",
+          "occcccwhhwccccco",
+          ".occcccssccccco.",
+          "..oooooooooooo..",
+          ".occcwwwwwwccco.",
+          "occcwwwwwwwwccco",
+          "occwwwwwwwwwwcco",
+          "orrrrrrrrrrrrrro",
+          "occwwwwwwwwwwcco",
+          "occcwwwwwwwwccco",
+          ".occcwwwwwwccco.",
+          "..occcccccccco..",
+          "..ooo......ooo..",
+          ".occco....occco.",
+          ".ooooo....ooooo."
+        ]
+      };
+      function drawPixelSprite(context, heroId, color, accent, frame = 0) {
+        const palette = { o: "#172334", c: color, a: accent, h: "#fff0ce", s: "#7b653f", w: "#fffbe5", e: "#14252c", r: "#c86354", y: "#ffd34d" };
+        const pixels = spritePixels[heroId];
+        for (let row = 0; row < pixels.length; row++) {
+          for (let column = 0; column < pixels[row].length; column++) {
+            const pixel = pixels[row][column];
+            if (pixel === ".") continue;
+            context.fillStyle = palette[pixel];
+            const step = row >= pixels.length - 3 ? (column < 8 ? frame : -frame) : 0;
+            context.fillRect(column * 3 - 24, (row - pixels.length + 4) * 3 + step, 3, 3);
+          }
+        }
+      }
+      function drawPortraits() {
+        for (const [heroId, hero] of Object.entries(heroTypes)) {
+          const portrait = document.querySelector(`[data-portrait="${heroId}"]`);
+          const portraitCtx = portrait.getContext("2d");
+          portraitCtx.clearRect(0, 0, portrait.width, portrait.height);
+          portraitCtx.save();
+          portraitCtx.translate(32, 48);
+          drawPixelSprite(portraitCtx, heroId, hero.color, hero.accent);
+          portraitCtx.restore();
+        }
+      }
+      const botColors = ["#ee6b65", "#b184f5", "#e7bb55"];
+      let selectedHero = "astra";
+      let player;
+      let bots = [];
+      let walls = [];
+      let selectedMap = "meadow";
+      let wave = { timer: 0, warning: 0, active: 0, duration: 1.8 };
+      const waveSpeed = 270;
+      const meadowBushes = [
+        { x: 740, y: 220, radius: 76 }, { x: 725, y: 775, radius: 70 },
+        { x: 1165, y: 530, radius: 68 }, { x: 335, y: 555, radius: 72 },
+        { x: 875, y: 590, radius: 66 }, { x: 1055, y: 300, radius: 65 },
+        { x: 445, y: 300, radius: 62 }
+      ];
+      let bushes = meadowBushes;
+      const volcano = { x: 665, y: 60, w: 170, h: 110 };
+      const crater = { x: 750, y: 95 };
+      let eruption = { timer: 0, warning: 0, shots: 0, shotTimer: 0 };
+      let bombs = [];
+      let lavaPools = [];
+      let lavaStreams = [];
+      let vents = [];
+      let projectiles = [];
+      let particles = [];
+      let shake = 0;
+      let fields = [];
+      let tidalWaves = [];
+      let rings = [];
+      let keys = new Set();
+      let pointer = { x: 0, y: 0, down: false, active: false };
+      let touchCapable = (window.matchMedia && window.matchMedia("(any-pointer: coarse)").matches) || navigator.maxTouchPoints > 0;
+      const touch = { moveId: null, attackId: null, x: 0, y: 0, originX: 0, originY: 0, attackX: 0, attackY: 0, aimX: 0, aimY: 0, manualAim: false };
+      let camera = { x: 0, y: 0 };
+      let mode = "menu";
+      let lastTime = 0;
+      let elapsed = 0;
+      let screen = { width: 960, height: 540, dpr: 1 };
 
-    <link rel="stylesheet" href="stylesheets/styles.css">
-    <link rel="stylesheet" href="stylesheets/pygment_trac.css">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-    <!--[if lt IE 9]>
-    <script src="//html5shiv.googlecode.com/svn/trunk/html5.js"></script>
-    <![endif]-->
-  </head>
-  <body>
-    <div class="wrapper">
-      <header>
-        <h1>Welcome</h1>
-        <p>meilleur.io</p>
+      function resize() {
+        const rect = canvas.getBoundingClientRect();
+        screen.width = rect.width;
+        screen.height = rect.height;
+        screen.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * screen.dpr);
+        canvas.height = Math.round(rect.height * screen.dpr);
+        ctx.setTransform(screen.dpr, 0, 0, screen.dpr, 0, 0);
+      }
+      window.addEventListener("resize", resize);
+      resize();
 
+      function makeMap() {
+        wave = { timer: 4 + Math.random() * 4, warning: 0, active: 0, duration: 1.8 };
+        eruption = { timer: 5 + Math.random() * 4, warning: 0, shots: 0, shotTimer: 0 };
+        bombs = [];
+        lavaPools = [];
+        lavaStreams = [];
+        vents = [];
+        if (selectedMap === "savanna") {
+          bushes = [];
+          walls = [
+            { x: 290, y: 250, w: 155, h: 48 }, { x: 590, y: 160, w: 65, h: 145 },
+            { x: 930, y: 190, w: 165, h: 48 }, { x: 1190, y: 300, w: 65, h: 145 },
+            { x: 170, y: 495, w: 65, h: 140 }, { x: 420, y: 525, w: 155, h: 48 },
+            { x: 895, y: 325, w: 155, h: 48 }, { x: 310, y: 720, w: 155, h: 48 },
+            { x: 610, y: 640, w: 65, h: 135 }, { x: 900, y: 700, w: 160, h: 48 },
+            { x: 1180, y: 580, w: 65, h: 140 }
+          ];
+          return;
+        }
+        if (selectedMap === "ring") {
+          bushes = [];
+          walls = [];
+          return;
+        }
+        if (selectedMap === "moon") {
+          bushes = [];
+          vents = [
+            [330, 200], [760, 150], [1190, 210], [190, 620], [560, 470],
+            [960, 470], [1330, 640], [470, 800], [1030, 800], [750, 640]
+          ].map(([x, y], i) => ({ x, y, radius: 52, state: "idle", timer: 2 + Math.random() * 8 + i * .3, seed: i * 1.7 }));
+          walls = [
+            { x: 230, y: 330, w: 120, h: 60 }, { x: 560, y: 250, w: 70, h: 120 },
+            { x: 880, y: 250, w: 140, h: 55 }, { x: 1200, y: 360, w: 70, h: 130 },
+            { x: 360, y: 560, w: 70, h: 120 }, { x: 640, y: 380, w: 220, h: 34, lander: true },
+            { x: 1080, y: 600, w: 130, h: 60 }, { x: 250, y: 790, w: 120, h: 50 },
+            { x: 770, y: 790, w: 130, h: 50 }, { x: 1250, y: 850, w: 110, h: 50 }
+          ];
+          return;
+        }
+        if (selectedMap === "volcano") {
+          bushes = [];
+          lavaStreams = [
+            { width: 46, points: [[700, 170], [600, 330], [640, 470], [520, 620], [470, 800], [430, 960]] },
+            { width: 46, points: [[800, 170], [930, 340], [890, 500], [1040, 640], [1100, 960]] },
+            { width: 40, points: [[-20, 570], [200, 525], [340, 600]] },
+            { width: 40, points: [[1520, 390], [1310, 420], [1200, 330]] }
+          ];
+          walls = [
+            { ...volcano, volcano: true },
+            { x: 250, y: 250, w: 140, h: 50 }, { x: 1080, y: 190, w: 62, h: 130 },
+            { x: 300, y: 680, w: 60, h: 140 }, { x: 700, y: 640, w: 120, h: 50 },
+            { x: 1180, y: 600, w: 130, h: 50 }, { x: 170, y: 370, w: 60, h: 120 },
+            { x: 820, y: 830, w: 140, h: 46 }, { x: 380, y: 400, w: 110, h: 46 }
+          ];
+          return;
+        }
+        if (selectedMap === "reef") {
+          bushes = [
+            { x: 820, y: 230, radius: 70 }, { x: 350, y: 600, radius: 68 },
+            { x: 790, y: 580, radius: 66 }, { x: 1110, y: 600, radius: 66 },
+            { x: 470, y: 160, radius: 62 }, { x: 1250, y: 300, radius: 60 },
+            { x: 830, y: 820, radius: 64 }, { x: 160, y: 380, radius: 58 }
+          ];
+          walls = [
+            { x: 250, y: 250, w: 125, h: 48 }, { x: 610, y: 165, w: 72, h: 120 },
+            { x: 1000, y: 230, w: 150, h: 48 }, { x: 180, y: 560, w: 72, h: 140 },
+            { x: 430, y: 430, w: 150, h: 50 }, { x: 905, y: 470, w: 150, h: 50 },
+            { x: 1230, y: 420, w: 72, h: 150 }, { x: 620, y: 640, w: 90, h: 110 },
+            { x: 950, y: 700, w: 160, h: 50 }, { x: 320, y: 780, w: 150, h: 46 }
+          ];
+          return;
+        }
+        bushes = meadowBushes;
+        walls = [
+          { x: 270, y: 190, w: 170, h: 46 }, { x: 490, y: 190, w: 68, h: 145 },
+          { x: 850, y: 185, w: 185, h: 48 }, { x: 1160, y: 210, w: 75, h: 155 },
+          { x: 165, y: 415, w: 90, h: 175 }, { x: 355, y: 390, w: 205, h: 55 },
+          { x: 650, y: 355, w: 190, h: 60 }, { x: 940, y: 405, w: 210, h: 55 },
+          { x: 1260, y: 440, w: 95, h: 185 }, { x: 275, y: 690, w: 190, h: 55 },
+          { x: 565, y: 590, w: 80, h: 165 }, { x: 830, y: 700, w: 200, h: 50 },
+          { x: 1080, y: 625, w: 75, h: 165 }, { x: 700, y: 510, w: 92, h: 75 }
+        ];
+      }
+      function resetGame() {
+        resetTouchControls();
+        makeMap();
+        const stats = heroTypes[selectedHero];
+        player = { x: 750, y: 470, ...stats, heroId: selectedHero, health: stats.maxHealth, angle: -Math.PI / 2, fireTimer: 0, abilityTimer: 0, invulnerable: 0, pounce: null, moving: false, revealTimer: 0, hidden: false, healing: false };
+        const starts = [{ x: 175, y: 140 }, { x: 1320, y: 170 }, { x: 1330, y: 800 }];
+        bots = starts.map((pos, i) => ({
+          x: pos.x, y: pos.y, radius: 18, health: 88, maxHealth: 88, speed: 122 + i * 8,
+          heroId: ["astra", "kito", "morrow"][i], color: botColors[i], accent: ["#ffd681", "#ffe4a3", "#d9ffa0"][i], angle: Math.atan2(player.y - pos.y, player.x - pos.x),
+          fireTimer: .7 + i * .35, strafe: i % 2 ? 1 : -1, wander: Math.random() * 2,
+          lastSeen: { x: player.x, y: player.y }
+        }));
+        projectiles = [];
+        particles = [];
+        fields = [];
+        tidalWaves = [];
+        rings = [];
+        shake = 0;
+        elapsed = 0;
+        mode = "playing";
+        touchControls.hidden = !touchCapable;
+        changeChoice.hidden = true;
+        hud.hidden = false;
+        overlay.hidden = true;
+        heroName.textContent = stats.name;
+        abilityName.textContent = stats.ability;
+        updateHud();
+      }
+      function updateHud() {
+        if (!player) return;
+        healthFill.style.width = `${Math.max(0, player.health / player.maxHealth * 100)}%`;
+        healthFill.style.background = player.health / player.maxHealth < .3 ? "#ff6e69" : "#6bea9a";
+        opponentsLabel.textContent = bots.filter(b => b.health > 0).length;
+        touchAttack.disabled = player.health <= 0;
+        touchSuper.disabled = player.health > 0 && player.abilityTimer > 0;
+        touchSuper.classList.toggle("cooldown", touchSuper.disabled);
+        touchSuper.textContent = player.health <= 0 ? "EXIT" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : "SUPER";
+        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : "Use super");
+        fighterStatus.textContent = player.health <= 0 ? "ELIMINATED" : [
+          player.pounce ? player.pounce.phase === "perched" ? "PERCHED — BURST INCOMING!" : player.pounce.phase === "slam" ? "BELLY SLAM!" : "POUNCING" : "",
+          wave.warning > 0 ? "WAVE INCOMING!" : wave.active > 0 ? "WAVE PUSH ↑" : "",
+          eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
+          player.burning ? "BURNING!" : "",
+          player.zapped ? "PLASMA BURN!" : "",
+          player.hidden ? "HIDDEN" : inBush(player) ? "REVEALED" : "",
+          player.healing ? "HEALING +12 HP/s" : ""
+        ].filter(Boolean).join(" · ") || (player.heroId === "kito" ? "Aim at a wall + E" : player.heroId === "tubbs" ? "Aim where to land + E" : "Stand still to heal");
+        if (player.abilityTimer <= 0) {
+          abilityKey.textContent = "E READY";
+          abilityFill.style.width = "100%";
+        } else {
+          const progress = 1 - player.abilityTimer / player.abilityCooldown;
+          abilityKey.textContent = `E ${player.abilityTimer.toFixed(1)}s`;
+          abilityFill.style.width = `${Math.max(0, progress * 100)}%`;
+        }
+      }
+      function endGame(won) {
+        mode = won ? "won" : "lost";
+        resetTouchControls();
+        touchControls.hidden = true;
+        hud.hidden = true;
+        overlay.hidden = false;
+        document.querySelector("#panel-eyebrow").textContent = won ? "Arena champion" : "Showdown over";
+        document.querySelector("#panel-title").textContent = won ? "You did it!" : "That was a close one";
+        const winner = victory && victory.winner !== player ? `Rival ${heroTypes[victory.heroId].name}` : "A rival";
+        document.querySelector("#panel-copy").textContent = won
+          ? `You outlasted every brawler in ${elapsed.toFixed(1)} seconds. Fancy another round?`
+          : `${winner} took the crown in the free-for-all. Pick your fighter and jump back in.`;
+        victory = null;
+        fightersEl.hidden = true;
+        mapsEl.hidden = true;
+        startButton.textContent = "PLAY AGAIN";
+        changeChoice.hidden = false;
+      }
+      function beginMenu() {
+        mode = "menu";
+        resetTouchControls();
+        touchControls.hidden = true;
+        makeMap();
+        player = null;
+        bots = [];
+        fields = [];
+        tidalWaves = [];
+        rings = [];
+        hud.hidden = true;
+        overlay.hidden = false;
+        fightersEl.hidden = false;
+        mapsEl.hidden = false;
+        document.querySelector("#panel-eyebrow").textContent = "Welcome to the arena";
+        document.querySelector("#panel-title").textContent = "Ready to rumble?";
+        document.querySelector("#panel-copy").textContent = "Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.";
+        startButton.textContent = "ENTER THE ARENA";
+        changeChoice.hidden = true;
+      }
+      fightersEl.addEventListener("click", event => {
+        const button = event.target.closest("[data-hero]");
+        if (!button) return;
+        selectedHero = button.dataset.hero;
+        fightersEl.querySelectorAll(".fighter").forEach(el => el.classList.toggle("selected", el === button));
+      });
+      mapsEl.addEventListener("click", event => {
+        const button = event.target.closest("[data-map]");
+        if (!button) return;
+        selectedMap = button.dataset.map;
+        mapsEl.querySelectorAll(".map-choice").forEach(el => el.classList.toggle("selected", el === button));
+        makeMap();
+      });
+      startButton.addEventListener("click", resetGame);
+      changeChoice.addEventListener("click", beginMenu);
+      window.addEventListener("keydown", event => {
+        const key = event.key.toLowerCase();
+        if (["w", "a", "s", "d", "arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
+        keys.add(key);
+        if (key === "e" && !event.repeat && mode === "playing" && player.health > 0) activateAbility();
+        if (key === "enter" && !event.repeat && mode === "playing" && player && player.health <= 0) endGame(false);
+        else if (key === "enter" && !event.repeat && mode === "victory") endGame(victory.playerWon);
+        else if ((mode === "won" || mode === "lost") && key === "enter") beginMenu();
+      });
+      window.addEventListener("keyup", event => keys.delete(event.key.toLowerCase()));
+      window.addEventListener("blur", () => { keys.clear(); pointer.down = false; resetTouchControls(); });
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { keys.clear(); pointer.down = false; resetTouchControls(); }
+      });
+      function resetTouchControls() {
+        touch.moveId = null;
+        touch.attackId = null;
+        touch.x = 0;
+        touch.y = 0;
+        touch.manualAim = false;
+        joystick.style.left = "";
+        joystick.style.top = "";
+        joystick.style.bottom = "";
+        joystickKnob.style.transform = "";
+      }
+      function updateJoystick(event) {
+        const dx = event.clientX - touch.originX, dy = event.clientY - touch.originY;
+        const distance = Math.hypot(dx, dy), radius = 48;
+        const length = Math.min(1, distance / radius);
+        touch.x = distance > 8 ? dx / distance * length : 0;
+        touch.y = distance > 8 ? dy / distance * length : 0;
+        joystickKnob.style.transform = `translate(${touch.x * radius}px, ${touch.y * radius}px)`;
+      }
+      moveZone.addEventListener("pointerdown", event => {
+        if (event.pointerType === "mouse") {
+          updatePointer(event);
+          pointer.down = true;
+          if (event.isTrusted) moveZone.setPointerCapture(event.pointerId);
+          return;
+        }
+        if (mode !== "playing" || !player || player.health <= 0 || touch.moveId !== null) return;
+        event.preventDefault();
+        pointer.active = false;
+        pointer.down = false;
+        touch.moveId = event.pointerId;
+        touch.originX = event.clientX;
+        touch.originY = event.clientY;
+        const rect = moveZone.getBoundingClientRect();
+        joystick.style.left = `${clamp(event.clientX - rect.left - 48, 0, Math.max(0, rect.width - 96))}px`;
+        joystick.style.top = `${clamp(event.clientY - rect.top - 48, 0, Math.max(0, rect.height - 96))}px`;
+        joystick.style.bottom = "auto";
+        if (event.isTrusted) moveZone.setPointerCapture(event.pointerId);
+        updateJoystick(event);
+      });
+      moveZone.addEventListener("pointermove", event => {
+        if (event.pointerType === "mouse") { updatePointer(event); return; }
+        if (event.pointerId === touch.moveId) { event.preventDefault(); updateJoystick(event); }
+      });
+      function stopMoving(event) {
+        if (event.pointerType === "mouse") { pointer.down = false; return; }
+        if (event.pointerId !== touch.moveId) return;
+        touch.moveId = null;
+        touch.x = 0;
+        touch.y = 0;
+        joystickKnob.style.transform = "";
+      }
+      moveZone.addEventListener("pointerup", stopMoving);
+      moveZone.addEventListener("pointercancel", stopMoving);
+      moveZone.addEventListener("lostpointercapture", stopMoving);
+      function aimTouchAttack(event) {
+        const dx = event.clientX - touch.attackX;
+        const dy = event.clientY - touch.attackY;
+        if (Math.hypot(dx, dy) > 15) {
+          touch.aimX = dx;
+          touch.aimY = dy / viewTilt;
+          touch.manualAim = true;
+        } else touch.manualAim = false;
+      }
+      function applyTouchAim() {
+        if (touch.manualAim) {
+          player.angle = Math.atan2(touch.aimY, touch.aimX);
+          return;
+        }
+        const visible = bots.filter(bot => bot.health > 0 && canSeeSavannaBot(bot, player));
+        let nearest = null, distance = Infinity;
+        for (const bot of visible) {
+          const d = Math.hypot(bot.x - player.x, bot.y - player.y);
+          if (d < distance) { nearest = bot; distance = d; }
+        }
+        if (nearest) player.angle = Math.atan2(nearest.y - player.y, nearest.x - player.x);
+      }
+      touchAttack.addEventListener("pointerdown", event => {
+        if (mode !== "playing" || !player || player.health <= 0 || touch.attackId !== null) return;
+        event.preventDefault();
+        pointer.active = false;
+        pointer.down = false;
+        touch.attackId = event.pointerId;
+        touch.attackX = event.clientX;
+        touch.attackY = event.clientY;
+        touch.manualAim = false;
+        if (event.isTrusted) touchAttack.setPointerCapture(event.pointerId);
+        aimTouchAttack(event);
+        applyTouchAim();
+        if (!player.pounce && !player.ringFlight && player.fireTimer <= 0) {
+          shoot(player, player.angle, true);
+          player.fireTimer = player.cooldown;
+        }
+      });
+      touchAttack.addEventListener("pointermove", event => {
+        if (event.pointerId === touch.attackId) { event.preventDefault(); aimTouchAttack(event); }
+      });
+      function stopAttacking(event) {
+        if (event.pointerId !== touch.attackId) return;
+        touch.attackId = null;
+        touch.manualAim = false;
+      }
+      touchAttack.addEventListener("pointerup", stopAttacking);
+      touchAttack.addEventListener("pointercancel", stopAttacking);
+      touchAttack.addEventListener("lostpointercapture", stopAttacking);
+      touchSuper.addEventListener("pointerdown", event => {
+        if (mode !== "playing" || !player) return;
+        event.preventDefault();
+        if (player.health <= 0) { endGame(false); return; }
+        pointer.active = false;
+        pointer.down = false;
+        applyTouchAim();
+        activateAbility();
+      });
+      function updatePointer(event) {
+        if (event.pointerType === "touch") return;
+        const rect = canvas.getBoundingClientRect();
+        pointer.x = event.clientX - rect.left;
+        pointer.y = event.clientY - rect.top;
+        pointer.active = true;
+      }
+      canvas.addEventListener("pointermove", updatePointer);
+      canvas.addEventListener("pointerdown", event => {
+        if (event.pointerType === "touch") {
+          touchCapable = true;
+          if (mode === "playing") touchControls.hidden = false;
+          return;
+        }
+        updatePointer(event);
+        pointer.down = true;
+        if (event.isTrusted) canvas.setPointerCapture?.(event.pointerId);
+      });
+      canvas.addEventListener("pointerup", () => pointer.down = false);
+      canvas.addEventListener("pointercancel", () => pointer.down = false);
+      canvas.addEventListener("contextmenu", event => event.preventDefault());
 
-        <p class="view"><a href="https://github.com/johnmeilleur">View My GitHub Profile</a></p>
+      const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+      function collidesCircleRect(x, y, radius, rect) {
+        const nx = clamp(x, rect.x, rect.x + rect.w);
+        const ny = clamp(y, rect.y, rect.y + rect.h);
+        const dx = x - nx, dy = y - ny;
+        return dx * dx + dy * dy < radius * radius;
+      }
+      function moveEntity(entity, dx, dy) {
+        if (entity.ringFlight) return;
+        entity.x += dx;
+        for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
+          entity.x -= dx;
+          break;
+        }
+        entity.y += dy;
+        for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
+          entity.y -= dy;
+          break;
+        }
+        entity.x = clamp(entity.x, entity.radius + 22, world.width - entity.radius - 22);
+        entity.y = clamp(entity.y, entity.radius + 22, world.height - entity.radius - 22);
+        if (selectedMap === "ring" && mode === "playing" && entity.health > 0 && !entity.pounce &&
+            (entity.x <= entity.radius + 22 || entity.x >= world.width - entity.radius - 22 ||
+             entity.y <= entity.radius + 22 || entity.y >= world.height - entity.radius - 22)) {
+          entity.ringFlight = { sx: entity.x, sy: entity.y, time: 0, duration: .75 };
+          spawnBurst(entity.x, entity.y, "#fff1b8", 12);
+          rings.push({ x: entity.x, y: entity.y, radius: 8, maxRadius: 48, life: .35, maxLife: .35, color: "#fff1b8" });
+        }
+      }
+      function updateRingFlights(dt) {
+        for (const entity of [player, ...bots]) {
+          if (!entity?.ringFlight) continue;
+          const flight = entity.ringFlight;
+          flight.time = Math.min(flight.duration, flight.time + dt);
+          const t = flight.time / flight.duration;
+          entity.x = flight.sx + (world.width / 2 - flight.sx) * t;
+          entity.y = flight.sy + (world.height / 2 - flight.sy) * t;
+          if (t >= 1) {
+            entity.ringFlight = null;
+            rings.push({ x: entity.x, y: entity.y, radius: 8, maxRadius: 45, life: .3, maxLife: .3, color: "#dcecf3" });
+          }
+        }
+      }
+      function spawnBurst(x, y, color, count = 8) {
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 35 + Math.random() * 130;
+          particles.push({ x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: .22 + Math.random() * .28, maxLife: .5, color, size: 2 + Math.random() * 3 });
+        }
+      }
+      function activateAbility() {
+        if (!player || player.abilityTimer > 0 || player.pounce || player.ringFlight) return;
+        if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
+        player.revealTimer = 1.2;
+        player.hidden = false;
+        player.abilityTimer = player.abilityCooldown;
+        if (player.abilityType === "nova") {
+          rings.push({ x: player.x, y: player.y, radius: 24, maxRadius: 156, life: .48, maxLife: .48, color: player.accent });
+          for (const bot of bots) {
+            const dx = bot.x - player.x, dy = bot.y - player.y;
+            const distance = Math.hypot(dx, dy);
+            if (bot.health > 0 && distance < 156) {
+              bot.health -= 42;
+              bot.stun = .72;
+              if (distance > 0) moveEntity(bot, dx / distance * 27, dy / distance * 27);
+              spawnBurst(bot.x, bot.y, player.accent, 9);
+            }
+          }
+          spawnBurst(player.x, player.y, player.accent, 20);
+        } else if (player.abilityType === "wave") {
+          tidalWaves.push({
+            x: player.x + Math.cos(player.angle) * 30, y: player.y + Math.sin(player.angle) * 30,
+            angle: player.angle, age: 0, radius: 24, life: 1.4, hitTargets: new Set()
+          });
+          spawnBurst(player.x, player.y, player.accent, 12);
+        } else if (player.abilityType === "pounce") {
+          player.pounce = { phase: "leaping", vx: Math.cos(player.angle) * 900, vy: Math.sin(player.angle) * 900, remaining: .4, total: .4 };
+          player.invulnerable = .75;
+          rings.push({ x: player.x, y: player.y, radius: 9, maxRadius: 45, life: .3, maxLife: .3, color: player.accent });
+        } else if (player.abilityType === "grove") {
+          fields.push({ x: player.x, y: player.y, radius: 112, life: 3.5, maxLife: 3.5 });
+          rings.push({ x: player.x, y: player.y, radius: 18, maxRadius: 112, life: .42, maxLife: .42, color: player.accent });
+          spawnBurst(player.x, player.y, player.accent, 16);
+        } else if (player.abilityType === "spray") {
+          // Fling a fan of magma globs that splat into sticky burning pools.
+          for (let i = 0; i < 9; i++) {
+            const a = player.angle + (i - 4) * .12 + (Math.random() - .5) * .06;
+            const reach = 90 + (i % 3) * 70 + Math.random() * 30;
+            launchBomb(player.x, player.y, player.x + Math.cos(a) * reach, player.y + Math.sin(a) * reach,
+              { flight: .32 + i % 3 * .08, height: 45, owner: player, impactDamage: 6, impactRadius: 36, poolRadius: 36, poolLife: 5 });
+          }
+          player.revealTimer = 1.2;
+          spawnBurst(player.x, player.y, player.accent, 14);
+        } else if (player.abilityType === "slam") {
+          // Leap toward the aim point (over walls) and crash down on whoever is below.
+          const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y) : 260;
+          const reach = clamp(aimDistance, 110, 330);
+          let tx = clamp(player.x + Math.cos(player.angle) * reach, player.radius, world.width - player.radius);
+          let ty = clamp(player.y + Math.sin(player.angle) * reach, player.radius, world.height - player.radius);
+          for (let i = 0; i < 40 && walls.some(w => collidesCircleRect(tx, ty, player.radius, w)); i++) {
+            tx -= Math.cos(player.angle) * 10;
+            ty -= Math.sin(player.angle) * 10;
+          }
+          player.pounce = { phase: "slam", sx: player.x, sy: player.y, tx, ty, remaining: .7, total: .7, height: 120 };
+          player.invulnerable = .75;
+          rings.push({ x: player.x, y: player.y, radius: 10, maxRadius: 50, life: .3, maxLife: .3, color: "#fff1b8" });
+          spawnBurst(player.x, player.y, "#d8c3a5", 12);
+        }
+        updateHud();
+      }
+      function launchBomb(sx, sy, tx, ty, options) {
+        bombs.push({ sx, sy, tx, ty, x: sx, y: sy, time: 0, ...options });
+      }
+      function updateTidalWaves(dt) {
+        for (const wave of tidalWaves) {
+          // Small steps keep the growing wave from skipping enemies or thin walls.
+          let remaining = Math.min(dt, wave.life);
+          while (remaining > 0 && wave.life > 0) {
+            const step = Math.min(remaining, .02);
+            remaining -= step;
+            wave.age += step;
+            wave.life -= step;
+            wave.radius = 24 + 96 * Math.min(1, wave.age / 1.4);
+            wave.x += Math.cos(wave.angle) * 300 * step;
+            wave.y += Math.sin(wave.angle) * 300 * step;
+            if (wave.x < 0 || wave.y < 0 || wave.x > world.width || wave.y > world.height ||
+                walls.some(w => collidesCircleRect(wave.x, wave.y, wave.radius, w))) {
+              wave.life = 0;
+              spawnBurst(wave.x, wave.y, "#9cf4cf", 10);
+              break;
+            }
+            for (const bot of bots) {
+              if (bot.health <= 0 || wave.hitTargets.has(bot) ||
+                  Math.hypot(bot.x - wave.x, bot.y - wave.y) > wave.radius + bot.radius) continue;
+              wave.hitTargets.add(bot);
+              damageBot(bot, Math.round(24 + 36 * Math.min(1, wave.age / 1.4)), "#9cf4cf");
+              bot.stun = Math.max(bot.stun || 0, .45);
+              moveEntity(bot, Math.cos(wave.angle) * 42, Math.sin(wave.angle) * 42);
+            }
+          }
+        }
+        tidalWaves = tidalWaves.filter(wave => wave.life > 0);
+      }
+      function hurtPlayer(amount, color = "#ff8c82") {
+        if (!player || player.health <= 0 || player.pounce) return;
+        player.health -= amount;
+        player.revealTimer = 1.2;
+        player.hidden = false;
+        if (player.health <= 0) spawnBurst(player.x, player.y, player.color, 24);
+        else if (Math.random() < .3) spawnBurst(player.x, player.y, color, 2);
+      }
+      function distanceToSegment(px, py, ax, ay, bx, by) {
+        const dx = bx - ax, dy = by - ay;
+        const t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
+        return Math.hypot(px - (ax + dx * t), py - (ay + dy * t));
+      }
+      function onLavaStream(x, y) {
+        return lavaStreams.some(stream => stream.points.some((p, i) => i > 0 &&
+          distanceToSegment(x, y, stream.points[i - 1][0], stream.points[i - 1][1], p[0], p[1]) < stream.width / 2));
+      }
+      function poolsHurting(entity) {
+        return lavaPools.filter(pool => pool.owner !== entity && Math.hypot(entity.x - pool.x, entity.y - pool.y) < pool.radius + entity.radius * .4);
+      }
+      function updateLava(dt, playerAlive) {
+        // Eruptions: rumble warning, then a volley of lava bombs, many aimed near fighters.
+        if (selectedMap === "volcano") {
+          if (eruption.shots > 0) {
+            eruption.shotTimer -= dt;
+            if (eruption.shotTimer <= 0) {
+              eruption.shots--;
+              eruption.shotTimer = .13;
+              const living = [...(playerAlive ? [player] : []), ...bots.filter(b => b.health > 0)];
+              let tx, ty;
+              if (living.length && Math.random() < .55) {
+                const target = living[Math.floor(Math.random() * living.length)];
+                tx = target.x + (Math.random() - .5) * 170; ty = target.y + (Math.random() - .5) * 170;
+              } else {
+                tx = 80 + Math.random() * (world.width - 160); ty = 220 + Math.random() * (world.height - 300);
+              }
+              launchBomb(crater.x, crater.y, clamp(tx, 40, world.width - 40), clamp(ty, 200, world.height - 40),
+                { flight: 1.4, height: 260, owner: null, impactDamage: 30, impactRadius: 68, poolRadius: 40, poolLife: 3.5 });
+              spawnBurst(crater.x, crater.y - 30, "#ffb347", 4);
+            }
+          } else if (eruption.warning > 0) {
+            eruption.warning = Math.max(0, eruption.warning - dt);
+            if (Math.random() < .5) spawnBurst(crater.x + (Math.random() - .5) * 50, crater.y - 20, "#7a6a66", 1);
+            if (eruption.warning <= 0) { eruption.shots = 10; eruption.shotTimer = 0; }
+          } else {
+            eruption.timer -= dt;
+            if (eruption.timer <= 0) { eruption.warning = 1.5; eruption.timer = 7 + Math.random() * 6; }
+          }
+        }
+        for (const bomb of bombs) {
+          bomb.time += dt;
+          const t = Math.min(1, bomb.time / bomb.flight);
+          bomb.x = bomb.sx + (bomb.tx - bomb.sx) * t;
+          bomb.y = bomb.sy + (bomb.ty - bomb.sy) * t;
+          bomb.z = Math.sin(t * Math.PI) * bomb.height;
+          if (t >= 1) {
+            bomb.done = true;
+            rings.push({ x: bomb.tx, y: bomb.ty, radius: 6, maxRadius: bomb.impactRadius, life: .35, maxLife: .35, color: "#ffb347" });
+            spawnBurst(bomb.tx, bomb.ty, "#ff7a1f", bomb.owner ? 5 : 14);
+            if (bomb.owner !== player && playerAlive && Math.hypot(player.x - bomb.tx, player.y - bomb.ty) < bomb.impactRadius + player.radius) hurtPlayer(bomb.impactDamage);
+            for (const bot of bots) if (bot !== bomb.owner && bot.health > 0 && Math.hypot(bot.x - bomb.tx, bot.y - bomb.ty) < bomb.impactRadius + bot.radius) damageBot(bot, bomb.impactDamage, "#ffb347");
+            if (!walls.some(w => collidesCircleRect(bomb.tx, bomb.ty, 4, w))) lavaPools.push({ x: bomb.tx, y: bomb.ty, radius: bomb.poolRadius, life: bomb.poolLife, maxLife: bomb.poolLife, owner: bomb.owner, seed: Math.random() * 10 });
+          }
+        }
+        bombs = bombs.filter(bomb => !bomb.done);
+        for (const pool of lavaPools) pool.life -= dt;
+        lavaPools = lavaPools.filter(pool => pool.life > 0);
+        // Burning: lava streams scorch everyone; pools scorch everyone except their caster.
+        if (playerAlive) {
+          const burn = (onLavaStream(player.x, player.y) ? 16 : 0) + poolsHurting(player).length * 20;
+          player.burning = burn > 0;
+          if (burn) hurtPlayer(Math.min(burn, 36) * dt);
+        }
+        for (const bot of bots) if (bot.health > 0) {
+          const burn = (onLavaStream(bot.x, bot.y) ? 16 : 0) + poolsHurting(bot).length * 20;
+          if (burn) {
+            bot.health -= Math.min(burn, 36) * dt;
+            if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
+          }
+        }
+      }
+      function ventDanger(x, y, margin = 0) {
+        return vents.some(v => v.state !== "idle" && Math.hypot(x - v.x, y - v.y) < v.radius + margin);
+      }
+      function updatePlasma(dt, playerAlive) {
+        // Each crater idles, glows as a warning, then blasts a plasma geyser.
+        player.zapped = false;
+        for (const v of vents) {
+          v.timer -= dt;
+          if (v.state === "idle" && v.timer <= 0) { v.state = "warning"; v.timer = 1.1; }
+          else if (v.state === "warning") {
+            if (Math.random() < .4) spawnBurst(v.x + (Math.random() - .5) * 50, v.y + (Math.random() - .5) * 30, "#9ff6ff", 1);
+            if (v.timer <= 0) {
+              v.state = "active"; v.timer = 1.5;
+              rings.push({ x: v.x, y: v.y, radius: 10, maxRadius: v.radius + 30, life: .4, maxLife: .4, color: "#7ff3ff" });
+              spawnBurst(v.x, v.y, "#e58cff", 16);
+              if (playerAlive && Math.hypot(player.x - v.x, player.y - v.y) < v.radius + player.radius) hurtPlayer(22, "#9ff6ff");
+              for (const bot of bots) if (bot.health > 0 && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + bot.radius) damageBot(bot, 22, "#9ff6ff");
+            }
+          } else if (v.state === "active") {
+            if (Math.random() < .7) particles.push({ x: v.x + (Math.random() - .5) * 30, y: v.y, vx: (Math.random() - .5) * 40, vy: -60 - Math.random() * 80, life: .6, maxLife: .6, color: Math.random() < .5 ? "#7ff3ff" : "#e58cff", size: 4 });
+            if (playerAlive && Math.hypot(player.x - v.x, player.y - v.y) < v.radius + player.radius * .4) {
+              hurtPlayer(30 * dt, "#9ff6ff");
+              player.zapped = true;
+              player.burning = true;
+            }
+            for (const bot of bots) if (bot.health > 0 && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + bot.radius * .4) {
+              bot.health -= 30 * dt;
+              if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
+            }
+            if (v.timer <= 0) { v.state = "idle"; v.timer = 4 + Math.random() * 7; }
+          }
+        }
+      }
+      function updatePounce(dt) {
+        const pounce = player.pounce;
+        if (pounce.phase === "slam") {
+          pounce.remaining = Math.max(0, pounce.remaining - dt);
+          const t = 1 - pounce.remaining / pounce.total;
+          player.x = pounce.sx + (pounce.tx - pounce.sx) * t;
+          player.y = pounce.sy + (pounce.ty - pounce.sy) * t;
+          if (pounce.remaining <= 0) {
+            const { x, y } = player, radius = 125;
+            rings.push({ x, y, radius: 10, maxRadius: radius, life: .5, maxLife: .5, color: "#fff1b8" });
+            rings.push({ x, y, radius: 6, maxRadius: radius * .6, life: .35, maxLife: .35, color: player.accent });
+            spawnBurst(x, y, "#d8c3a5", 30);
+            spawnBurst(x, y, player.color, 14);
+            shake = .35;
+            for (const bot of bots) {
+              const dx = bot.x - x, dy = bot.y - y, distance = Math.hypot(dx, dy);
+              if (bot.health > 0 && distance < radius + bot.radius) {
+                damageBot(bot, distance < 55 ? 70 : 50, "#fff1b8");
+                bot.stun = .9;
+                if (distance > 0) moveEntity(bot, dx / distance * 45, dy / distance * 45);
+              }
+            }
+            player.revealTimer = 1.2;
+            player.pounce = null;
+          }
+          return;
+        }
+        if (pounce.phase === "perched") {
+          pounce.remaining -= dt;
+          if (pounce.remaining <= 0) {
+            const { x, y } = pounce;
+            rings.push({ x, y, radius: 8, maxRadius: 135, life: .48, maxLife: .48, color: "#ffcf69" });
+            rings.push({ x, y, radius: 4, maxRadius: 88, life: .3, maxLife: .3, color: "#fff4ca" });
+            spawnBurst(x, y, "#ffb44f", 32);
+            for (const bot of bots) {
+              const dx = bot.x - x, dy = bot.y - y;
+              const distance = Math.hypot(dx, dy);
+              if (bot.health > 0 && distance < 135 + bot.radius) {
+                damageBot(bot, 48, "#ffe19a");
+                bot.stun = .35;
+                if (distance > 0) moveEntity(bot, dx / distance * 22, dy / distance * 22);
+              }
+            }
+            player.revealTimer = 1.2;
+            player.pounce = null;
+          }
+          return;
+        }
+        const travelTime = Math.min(dt, pounce.remaining);
+        const steps = Math.max(1, Math.ceil(900 * travelTime / 6));
+        for (let i = 0; i < steps; i++) {
+          const nextX = player.x + pounce.vx * travelTime / steps;
+          const nextY = player.y + pounce.vy * travelTime / steps;
+          const wall = walls.find(w => collidesCircleRect(nextX, nextY, player.radius, w));
+          if (wall) {
+            // Keep the collision body beside the wall; only the sprite perches on its roof.
+            player.pounce = {
+              phase: "perched", remaining: .3, total: .3, wall,
+              x: clamp(nextX, wall.x + 8, wall.x + wall.w - 8),
+              y: clamp(nextY, wall.y + 8, wall.y + wall.h - 8)
+            };
+            spawnBurst(player.pounce.x, player.pounce.y, player.accent, 8);
+            return;
+          }
+          const beforeX = player.x, beforeY = player.y;
+          moveEntity(player, nextX - player.x, nextY - player.y);
+          if (player.x === beforeX && player.y === beforeY) {
+            player.pounce = null;
+            return;
+          }
+        }
+        pounce.remaining -= travelTime;
+        if (Math.random() < .8) spawnBurst(player.x, player.y, player.accent, 2);
+        if (pounce.remaining <= 0) player.pounce = null;
+      }
+      function shoot(shooter, angle, isPlayer) {
+        if (shooter.ringFlight) return;
+        if (isPlayer) {
+          player.revealTimer = 1.2;
+          player.hidden = false;
+        }
+        const count = isPlayer ? (shooter.count || 1) : 1;
+        if (isPlayer && shooter.attackType === "kick") return kick(angle);
+        if (isPlayer && shooter.attackType === "tail") return kick(angle, true);
+        for (let i = 0; i < count; i++) {
+          const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
+          const a = angle + offset;
+          const attackType = isPlayer ? shooter.attackType : "normal";
+          projectiles.push({
+            x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
+            vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
+            life: attackType === "claw" ? .6 : 1.5, age: 0, damage: shooter.damage,
+            radius: attackType === "explosive" || attackType === "lava" ? 8 : attackType === "pierce" ? 6 : 5,
+            color: isPlayer ? shooter.accent : "#ff9b87", owner: isPlayer ? "player" : "bot",
+            source: isPlayer ? player : shooter.source, attackType, pierce: attackType === "pierce" ? 2 : 0, hitTargets: new Set()
+          });
+        }
+      }
+      function kick(angle, tail = false) {
+        player.kick = .22;
+        player.kickAngle = angle;
+        player.kickSide = player.kickSide ? 0 : 1;
+        const reach = tail ? 50 : 88;
+        const fx = player.x + Math.cos(angle) * (tail ? 40 : 46), fy = player.y + Math.sin(angle) * (tail ? 40 : 46);
+        rings.push({ x: fx, y: fy, radius: 6, maxRadius: tail ? 24 : 34, life: .18, maxLife: .18, color: tail ? player.accent : "#fff1b8" });
+        let landed = false;
+        for (const bot of bots) {
+          if (bot.health <= 0) continue;
+          const dx = bot.x - player.x, dy = bot.y - player.y, distance = Math.hypot(dx, dy);
+          if (distance > reach + bot.radius) continue;
+          if (distance > 1 && (dx * Math.cos(angle) + dy * Math.sin(angle)) / distance < .35) continue;
+          damageBot(bot, player.damage, player.accent);
+          bot.stun = Math.max(bot.stun || 0, .18);
+          if (distance > 0) moveEntity(bot, dx / distance * 38, dy / distance * 38);
+          landed = true;
+        }
+        spawnBurst(fx, fy, tail ? player.accent : landed ? "#fff1b8" : "#d8c3a5", landed ? 10 : 4);
+      }
+      function damageBot(bot, damage, color) {
+        bot.health -= damage;
+        spawnBurst(bot.x, bot.y, color || bot.color, 5);
+        if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
+      }
+      function explodeSeed(projectile) {
+        const radius = 78;
+        rings.push({ x: projectile.x, y: projectile.y, radius: 8, maxRadius: radius, life: .32, maxLife: .32, color: "#ffc276" });
+        spawnBurst(projectile.x, projectile.y, "#ffc276", 13);
+        for (const bot of bots) {
+          if (bot.health <= 0) continue;
+          const distance = Math.hypot(bot.x - projectile.x, bot.y - projectile.y);
+          if (distance < radius + bot.radius) damageBot(bot, Math.round(projectile.damage * (1 - distance / (radius * 1.8))), "#ffd18a");
+        }
+      }
+      function inBush(entity) {
+        return selectedMap === "savanna" ||
+          bushes.some(bush => Math.hypot(entity.x - bush.x, entity.y - bush.y) < bush.radius - entity.radius * .35);
+      }
+      function canSeePlayer(bot) {
+        const close = Math.hypot(player.x - bot.x, player.y - bot.y) < 85;
+        return selectedMap === "savanna" ? close : !player.hidden || close;
+      }
+      function canSeeSavannaBot(bot, observer) {
+        return selectedMap !== "savanna" ||
+          !!observer && Math.hypot(observer.x - bot.x, observer.y - bot.y) < 85;
+      }
+      function updatePlayerHidden() {
+        player.hidden = inBush(player) && (selectedMap === "savanna" || player.revealTimer <= 0) &&
+          !bots.some(bot => bot.health > 0 && Math.hypot(player.x - bot.x, player.y - bot.y) < 85);
+      }
+      function updateWave(dt) {
+        if (selectedMap !== "reef") return;
+        if (wave.active > 0) {
+          wave.active = Math.max(0, wave.active - dt);
+          const strength = Math.sin(Math.PI * (1 - wave.active / wave.duration)) * .5 + .5;
+          const push = -waveSpeed * strength * dt;
+          if (!player.pounce) moveEntity(player, 0, push);
+          for (const bot of bots) if (bot.health > 0) moveEntity(bot, 0, push);
+          if (Math.random() < .6) spawnBurst(player.x + (Math.random() - .5) * 30, player.y + 10, "#dff8ff", 1);
+          if (wave.active <= 0) wave.timer = 6 + Math.random() * 6;
+        } else if (wave.warning > 0) {
+          wave.warning = Math.max(0, wave.warning - dt);
+          if (wave.warning <= 0) wave.active = wave.duration;
+        } else {
+          wave.timer -= dt;
+          if (wave.timer <= 0) wave.warning = 1.3;
+        }
+      }
+      function followCamera(target) {
+        camera.x = clamp(target.x - screen.width / 2, 0, Math.max(0, world.width - screen.width));
+        camera.y = clamp(target.y - screen.height / (2 * viewTilt), 0, Math.max(0, world.height - screen.height / viewTilt));
+      }
+      function update(dt) {
+        if (mode === "victory") return updateVictory(dt);
+        if (mode !== "playing") return;
+        elapsed += dt;
+        const playerAlive = player.health > 0;
+        if (!playerAlive && (touch.moveId !== null || touch.attackId !== null)) resetTouchControls();
+        updateRingFlights(dt);
+        player.abilityTimer = Math.max(0, player.abilityTimer - dt);
+        player.revealTimer = Math.max(0, player.revealTimer - dt);
+        const previousX = player.x, previousY = player.y;
+        const moveX = playerAlive ? (keys.has("d") || keys.has("arrowright") ? 1 : 0) - (keys.has("a") || keys.has("arrowleft") ? 1 : 0) + touch.x : 0;
+        const moveY = playerAlive ? (keys.has("s") || keys.has("arrowdown") ? 1 : 0) - (keys.has("w") || keys.has("arrowup") ? 1 : 0) + touch.y : 0;
+        const magnitude = Math.max(1, Math.hypot(moveX, moveY));
+        const wasPouncing = !!player.pounce;
+        if (player.pounce) {
+          updatePounce(dt);
+        } else {
+          moveEntity(player, moveX / magnitude * player.speed * dt, moveY / magnitude * player.speed * dt);
+        }
+        followCamera(playerAlive ? player : bots.find(bot => bot.health > 0) || player);
+        if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
+        else if (touch.attackId !== null && playerAlive) applyTouchAim();
+        player.fireTimer -= dt;
+        player.moving = Math.hypot(player.x - previousX, player.y - previousY) > .001;
+        if (playerAlive && !wasPouncing && (pointer.down || keys.has(" ") || touch.attackId !== null) && player.fireTimer <= 0) {
+          shoot(player, player.angle, true);
+          player.fireTimer = player.cooldown;
+        }
+        player.invulnerable = Math.max(0, player.invulnerable - dt);
+        player.kick = Math.max(0, (player.kick || 0) - dt);
+        shake = Math.max(0, shake - dt);
+        updatePlayerHidden();
 
-      </header>
-      <section>
-        <h3>
-<a name="welcome-to-github-pages" class="anchor" href="#welcome-to-github-pages"><span class="octicon octicon-link"></span></a>Welcome to GitHub Pages.</h3>
-
-<p>This automatic page generator is the easiest way to create beautiful pages for all of your projects. Author your page content here using GitHub Flavored Markdown, select a template crafted by a designer, and publish. After your page is generated, you can check out the new branch:</p>
-
-<pre><code>$ cd your_repo_root/repo_name
-$ git fetch origin
-$ git checkout gh-pages
-</code></pre>
-
-<p>If you're using the GitHub for Mac, simply sync your repository and you'll see the new branch.</p>
-
-<h3>
-<a name="designer-templates" class="anchor" href="#designer-templates"><span class="octicon octicon-link"></span></a>Designer Templates</h3>
-
-<p>We've crafted some handsome templates for you to use. Go ahead and continue to layouts to browse through them. You can easily go back to edit your page before publishing. After publishing your page, you can revisit the page generator and switch to another theme. Your Page content will be preserved if it remained markdown format.</p>
-
-<h3>
-<a name="rather-drive-stick" class="anchor" href="#rather-drive-stick"><span class="octicon octicon-link"></span></a>Rather Drive Stick?</h3>
-
-<p>If you prefer to not use the automatic generator, push a branch named <code>gh-pages</code> to your repository to create a page manually. In addition to supporting regular HTML content, GitHub Pages support Jekyll, a simple, blog aware static site generator written by our own Tom Preston-Werner. Jekyll makes it easy to create site-wide headers and footers without having to copy them across every page. It also offers intelligent blog support and other advanced templating features.</p>
-
-<h3>
-<a name="authors-and-contributors" class="anchor" href="#authors-and-contributors"><span class="octicon octicon-link"></span></a>Authors and Contributors</h3>
-
-<p>You can <a href="https://github.com/blog/821" class="user-mention">@mention</a> a GitHub username to generate a link to their profile. The resulting <code>&lt;a&gt;</code> element will link to the contributor's GitHub Profile. For example: In 2007, Chris Wanstrath (<a href="https://github.com/defunkt" class="user-mention">@defunkt</a>), PJ Hyett (<a href="https://github.com/pjhyett" class="user-mention">@pjhyett</a>), and Tom Preston-Werner (<a href="https://github.com/mojombo" class="user-mention">@mojombo</a>) founded GitHub.</p>
-
-<h3>
-<a name="support-or-contact" class="anchor" href="#support-or-contact"><span class="octicon octicon-link"></span></a>Support or Contact</h3>
-
-<p>Having trouble with Pages? Check out the documentation at <a href="http://help.github.com/pages">http://help.github.com/pages</a> or contact <a href="mailto:support@github.com">support@github.com</a> and we’ll help you sort it out.</p>
-      </section>
-      <footer>
-        <p><small>Hosted on GitHub Pages &mdash; Theme by <a href="https://github.com/orderedlist">orderedlist</a></small></p>
-      </footer>
-    </div>
-    <script src="javascripts/scale.fix.js"></script>
-    
-  </body>
+        for (const bot of bots) {
+          if (bot.health <= 0) continue;
+          if (bot.stun > 0) {
+            bot.stun = Math.max(0, bot.stun - dt);
+            continue;
+          }
+          // Free-for-all: chase the nearest visible fighter, player or rival bot.
+          const targets = bots.filter(other => other !== bot && other.health > 0 && canSeeSavannaBot(other, bot));
+          if (playerAlive && canSeePlayer(bot)) targets.push(player);
+          let target = null, best = Infinity;
+          for (const candidate of targets) {
+            const d = Math.hypot(candidate.x - bot.x, candidate.y - bot.y);
+            if (d < best) { best = d; target = candidate; }
+          }
+          const seesPlayer = !!target;
+          if (target === player) bot.lastSeen = { x: player.x, y: player.y };
+          const goal = target || (playerAlive ? bot.lastSeen : { x: 750, y: 470 });
+          const dx = goal.x - bot.x, dy = goal.y - bot.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          bot.angle = Math.atan2(dy, dx);
+          bot.wander -= dt;
+          let vx = 0, vy = 0;
+          if (distance > (seesPlayer ? 285 : 24)) { vx += dx / distance; vy += dy / distance; }
+          else if (seesPlayer && distance < 170) { vx -= dx / distance * .8; vy -= dy / distance * .8; }
+          if (seesPlayer) {
+            vx += Math.cos(bot.angle + Math.PI / 2) * bot.strafe * .45;
+            vy += Math.sin(bot.angle + Math.PI / 2) * bot.strafe * .45;
+          }
+          let norm = Math.hypot(vx, vy) || 1;
+          // Steer around lava streams instead of wading into them.
+          if (lavaStreams.length && !onLavaStream(bot.x, bot.y) && onLavaStream(bot.x + vx / norm * 45, bot.y + vy / norm * 45)) {
+            const side = onLavaStream(bot.x - vy / norm * 45, bot.y + vx / norm * 45) ? -1 : 1;
+            [vx, vy] = [-vy * side, vx * side];
+            norm = Math.hypot(vx, vy) || 1;
+          }
+          // Flee plasma craters that are glowing or erupting.
+          const hotVent = vents.find(v => v.state !== "idle" && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + 45);
+          if (hotVent) {
+            vx = bot.x - hotVent.x; vy = bot.y - hotVent.y;
+            norm = Math.hypot(vx, vy) || 1;
+          }
+          moveEntity(bot, vx / norm * bot.speed * dt, vy / norm * bot.speed * dt);
+          bot.moving = Math.hypot(vx, vy) > .01;
+          bot.fireTimer -= dt;
+          if (bot.fireTimer <= 0 && seesPlayer && distance < 620) {
+            const aim = bot.angle + (Math.random() - .5) * .16;
+            shoot({ ...bot, damage: 10, projectileSpeed: 420, source: bot }, aim, false);
+            bot.fireTimer = 1.05 + Math.random() * .55;
+          }
+        }
+        for (const projectile of projectiles) {
+          projectile.age += dt;
+          projectile.x += projectile.vx * dt;
+          projectile.y += projectile.vy * dt;
+          projectile.life -= dt;
+          const hitWall = walls.some(w => collidesCircleRect(projectile.x, projectile.y, projectile.radius, w));
+          if (hitWall) {
+            if (projectile.attackType === "explosive") {
+              explodeSeed(projectile);
+              projectile.life = 0;
+            } else projectile.life = 0;
+          }
+          if (projectile.life > 0 && projectile.owner === "player") {
+            for (const bot of bots) if (bot.health > 0 && !projectile.hitTargets.has(bot) && Math.hypot(bot.x - projectile.x, bot.y - projectile.y) < bot.radius + projectile.radius) {
+              projectile.hitTargets.add(bot);
+              if (projectile.attackType === "explosive") {
+                explodeSeed(projectile);
+                projectile.life = 0;
+              } else {
+                damageBot(bot, projectile.damage, player.accent);
+                if (projectile.attackType === "pierce") {
+                  if (projectile.pierce > 0) projectile.pierce--;
+                  else projectile.life = 0;
+                } else projectile.life = 0;
+              }
+              if (projectile.life <= 0) break;
+            }
+          } else if (projectile.owner === "bot" && projectile.life > 0) {
+            if (playerAlive && player.invulnerable <= 0 && Math.hypot(player.x - projectile.x, player.y - projectile.y) < player.radius + projectile.radius) {
+              player.health -= projectile.damage;
+              player.revealTimer = 1.2;
+              player.hidden = false;
+              player.invulnerable = .18;
+              projectile.life = 0;
+              spawnBurst(projectile.x, projectile.y, "#ff8c82", 5);
+              if (player.health <= 0) spawnBurst(player.x, player.y, player.color, 24);
+            } else {
+              const victim = bots.find(other => other !== projectile.source && other.health > 0 && Math.hypot(other.x - projectile.x, other.y - projectile.y) < other.radius + projectile.radius);
+              if (victim) {
+                damageBot(victim, projectile.damage, "#ff8c82");
+                projectile.life = 0;
+              }
+            }
+          }
+          if (projectile.age >= 1.25 && projectile.attackType === "explosive" && projectile.life > 0) {
+            explodeSeed(projectile);
+            projectile.life = 0;
+          }
+        }
+        projectiles = projectiles.filter(p => p.life > 0 && p.x > 0 && p.y > 0 && p.x < world.width && p.y < world.height);
+        for (const field of fields) {
+          field.life -= dt;
+          if (playerAlive && Math.hypot(player.x - field.x, player.y - field.y) < field.radius) player.health = Math.min(player.maxHealth, player.health + 12 * dt);
+          for (const bot of bots) if (bot.health > 0 && Math.hypot(bot.x - field.x, bot.y - field.y) < field.radius) {
+            bot.health -= 13 * dt;
+            if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
+          }
+        }
+        fields = fields.filter(field => field.life > 0);
+        updateTidalWaves(dt);
+        updateWave(dt);
+        updateLava(dt, playerAlive);
+        updatePlasma(dt, playerAlive);
+        player.healing = !wasPouncing && !player.ringFlight && !player.burning && player.health > 0 && player.health < player.maxHealth &&
+          Math.hypot(player.x - previousX, player.y - previousY) < .001;
+        if (player.healing) player.health = Math.min(player.maxHealth, player.health + 12 * dt);
+        updatePlayerHidden();
+        for (const ring of rings) {
+          ring.life -= dt;
+          ring.radius += (ring.maxRadius - ring.radius) * Math.min(1, dt * 10);
+        }
+        rings = rings.filter(ring => ring.life > 0);
+        for (const p of particles) {
+          p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .94; p.vy *= .94; p.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+        updateHud();
+        const survivors = [...(player.health > 0 ? [player] : []), ...bots.filter(bot => bot.health > 0)];
+        if (survivors.length === 1) startVictory(survivors[0]);
+        else if (survivors.length === 0) endGame(false);
+      }
+      const victoryInfo = {
+        astra: { title: "STARFALL!", tagline: "Astra calls down a meteor shower", duration: 3.6 },
+        kito: { title: "POUNCE PARTY!", tagline: "Kito leaps through a firework frenzy", duration: 3.6 },
+        morrow: { title: "FULL BLOOM!", tagline: "Morrow grows a victory garden", duration: 3.6 },
+        ember: { title: "MELTDOWN!", tagline: "Ember erupts in a ring of lava geysers", duration: 3.6 },
+        tubbs: { title: "BELLY QUAKE!", tagline: "Tubbs belly-flops the whole arena", duration: 3.6 },
+        riptide: { title: "KING OF THE TIDES!", tagline: "Riptide dances in a whirlpool of sea foam", duration: 3.6 }
+      };
+      let victory = null;
+      function startVictory(winner) {
+        mode = "victory";
+        resetTouchControls();
+        touchControls.hidden = true;
+        projectiles = [];
+        tidalWaves = [];
+        bombs = [];
+        player.pounce = null;
+        for (const entity of [player, ...bots]) entity.ringFlight = null;
+        victory = { winner, heroId: winner.heroId, time: 0, tick: 0, playerWon: winner === player, flowers: [] };
+        winner.stun = 0;
+        winner.moving = false;
+        hud.hidden = true;
+      }
+      function updateVictory(dt) {
+        elapsed += dt;
+        const v = victory, w = v.winner;
+        v.time += dt;
+        v.tick -= dt;
+        shake = Math.max(0, shake - dt);
+        followCamera(w);
+        if (v.heroId === "astra" && v.tick <= 0) {
+          v.tick = .07;
+          const sx = w.x + (Math.random() - .5) * 360, sy = w.y - 260 + Math.random() * 60;
+          particles.push({ x: sx, y: sy, vx: 90, vy: 420, life: .7, maxLife: .7, color: Math.random() < .5 ? w.accent : "#fff8d8", size: 5, star: true });
+          if (Math.random() < .25) rings.push({ x: sx + 60, y: sy + 290, radius: 4, maxRadius: 40, life: .35, maxLife: .35, color: w.accent });
+        } else if (v.heroId === "kito" && v.tick <= 0) {
+          v.tick = .55;
+          rings.push({ x: w.x, y: w.y, radius: 6, maxRadius: 80, life: .4, maxLife: .4, color: "#ffcf69" });
+          for (let i = 0; i < 3; i++) {
+            const fx = w.x + (Math.random() - .5) * 320, fy = w.y - 60 - Math.random() * 180;
+            spawnBurst(fx, fy, ["#ffcf69", "#ff8c5a", "#fff1b8", w.color][Math.floor(Math.random() * 4)], 18);
+            rings.push({ x: fx, y: fy, radius: 3, maxRadius: 46, life: .45, maxLife: .45, color: "#fff1b8" });
+          }
+        } else if (v.heroId === "morrow" && v.tick <= 0) {
+          v.tick = .12;
+          const a = v.flowers.length * 2.4, r = 50 + v.flowers.length * 6;
+          if (v.flowers.length < 26) v.flowers.push({ x: w.x + Math.cos(a) * r, y: w.y + Math.sin(a) * r * .8, born: v.time, color: ["#ffc276", "#ff8fb1", "#fff1a8", "#c9a5ff"][v.flowers.length % 4] });
+          particles.push({ x: w.x + (Math.random() - .5) * 300, y: w.y - 200, vx: (Math.random() - .5) * 60, vy: 70, life: 1.6, maxLife: 1.6, color: "#ffb6c9", size: 4 });
+        } else if (v.heroId === "ember" && v.tick <= 0) {
+          v.tick = .05;
+          particles.push({ x: w.x + (Math.random() - .5) * 260, y: w.y + 40, vx: (Math.random() - .5) * 40, vy: -120 - Math.random() * 120, life: 1.2, maxLife: 1.2, color: Math.random() < .5 ? "#ffd34d" : "#ff6a1f", size: 4, star: true });
+          if (Math.random() < .12) rings.push({ x: w.x, y: w.y, radius: 10, maxRadius: 130, life: .5, maxLife: .5, color: "#ff8a2a" });
+        } else if (v.heroId === "riptide" && v.tick <= 0) {
+          v.tick = .2;
+          const a = v.time * 5;
+          spawnBurst(w.x + Math.cos(a) * 80, w.y + Math.sin(a) * 55, w.accent, 8);
+          rings.push({ x: w.x, y: w.y, radius: 12, maxRadius: 110, life: .65, maxLife: .65, color: w.accent });
+        } else if (v.heroId === "tubbs" && v.tick <= 0) {
+          // One thunderous belly-flop each time Tubbs lands from a hop.
+          v.tick = .9;
+          if (v.time > .5) {
+            rings.push({ x: w.x, y: w.y, radius: 10, maxRadius: 150, life: .55, maxLife: .55, color: "#fff1b8" });
+            rings.push({ x: w.x, y: w.y, radius: 6, maxRadius: 90, life: .4, maxLife: .4, color: w.accent });
+            spawnBurst(w.x, w.y, "#d8c3a5", 26);
+            shake = .3;
+          }
+        }
+        for (const ring of rings) {
+          ring.life -= dt;
+          ring.radius += (ring.maxRadius - ring.radius) * Math.min(1, dt * 10);
+        }
+        rings = rings.filter(ring => ring.life > 0);
+        for (const p of particles) {
+          p.x += p.vx * dt; p.y += p.vy * dt;
+          if (!p.star) { p.vx *= .97; p.vy *= .97; }
+          p.life -= dt;
+        }
+        particles = particles.filter(p => p.life > 0);
+        if (v.time >= victoryInfo[v.heroId].duration) endGame(v.playerWon);
+      }
+      function victoryLift(entity) {
+        if (mode !== "victory" || victory.winner !== entity) return 0;
+        const t = victory.time;
+        if (victory.heroId === "astra") return 18 + Math.sin(t * 4) * 8;
+        if (victory.heroId === "kito") return Math.abs(Math.sin(t * Math.PI / .55)) * 60;
+        if (victory.heroId === "ember") return 6 + Math.abs(Math.sin(t * 5)) * 14 + (Math.random() - .5) * 3;
+        if (victory.heroId === "tubbs") return Math.sin((t % .9) / .9 * Math.PI) * 110;
+        return Math.abs(Math.sin(t * 7)) * 10;
+      }
+      function drawVictoryWorld() {
+        if (mode !== "victory") return;
+        const v = victory, w = v.winner, t = v.time;
+        if (v.heroId === "astra") {
+          ctx.save();
+          ctx.translate(w.x, w.y - 30);
+          ctx.rotate(t * 1.4);
+          ctx.globalAlpha = .35;
+          ctx.fillStyle = w.accent;
+          for (let i = 0; i < 8; i++) {
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(0, -4, 160, 8);
+          }
+          ctx.restore();
+          for (let i = 0; i < 5; i++) {
+            const a = t * 3 + i * Math.PI * 2 / 5;
+            ctx.fillStyle = i % 2 ? "#fff8d8" : w.accent;
+            ctx.fillRect(Math.round(w.x + Math.cos(a) * 46) - 4, Math.round(w.y - 40 + Math.sin(a) * 24) - 4, 8, 8);
+          }
+        } else if (v.heroId === "kito") {
+          for (let i = 0; i < 8; i++) {
+            const a = i * Math.PI / 4 + t * .5, px = w.x + Math.cos(a) * 95, py = w.y + Math.sin(a) * 70;
+            if (t * 3 < i) continue;
+            ctx.fillStyle = "#a57935aa";
+            ctx.fillRect(Math.round(px) - 6, Math.round(py) - 3, 12, 9);
+            for (let toe = -1; toe <= 1; toe++) ctx.fillRect(Math.round(px + toe * 6) - 2, Math.round(py) - 10, 5, 5);
+          }
+        } else if (v.heroId === "ember") {
+          for (let i = 0; i < 6; i++) {
+            const a = i * Math.PI / 3 + t * .4, gx = w.x + Math.cos(a) * 105, gy = w.y + Math.sin(a) * 75;
+            const burst = Math.max(0, Math.sin(t * 4 - i * .9));
+            ctx.fillStyle = "#3a2424";
+            ctx.beginPath(); ctx.ellipse(gx, gy, 20, 10, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#ff6a1f";
+            ctx.beginPath(); ctx.ellipse(gx, gy, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+            const h = Math.round(burst * 90);
+            for (let y = 0; y < h; y += 6) {
+              const width = Math.round(10 - y / 14);
+              ctx.fillStyle = y > h - 12 ? "#fff1a8" : y % 12 ? "#ff8a2a" : "#ffd34d";
+              ctx.fillRect(Math.round(gx - width / 2 + Math.sin(y * .3 + t * 9) * 2), Math.round(gy - y), width, 6);
+            }
+          }
+        } else if (v.heroId === "tubbs") {
+          // Pixel ground cracks spread further with every belly-flop.
+          const flops = Math.max(0, Math.floor(t / .9));
+          ctx.fillStyle = "#2b211dcc";
+          for (let i = 0; i < 10; i++) {
+            const a = i * Math.PI / 5 + .3, len = Math.min(5, flops * 2);
+            for (let s = 1; s <= len; s++) {
+              const jag = (s % 2 ? 1 : -1) * 5;
+              ctx.fillRect(Math.round(w.x + Math.cos(a) * s * 18 - Math.sin(a) * jag) - 3, Math.round(w.y + Math.sin(a) * s * 14 + Math.cos(a) * jag) - 3, 7, 7);
+            }
+          }
+          for (let i = 0; i < 3; i++) {
+            const a = t * 2.2 + i * Math.PI * 2 / 3, lift = victoryLift(w);
+            ctx.fillStyle = i % 2 ? "#fff1b8" : w.accent;
+            ctx.fillRect(Math.round(w.x + Math.cos(a) * 40) - 4, Math.round(w.y - 70 - lift / 1.5 + Math.sin(a) * 10) - 4, 8, 8);
+          }
+        } else {
+          for (const f of v.flowers) {
+            const grow = Math.min(1, (t - f.born) * 3), stem = 18 * grow;
+            ctx.fillStyle = "#4f9a4d";
+            ctx.fillRect(Math.round(f.x) - 1, Math.round(f.y - stem), 3, Math.round(stem));
+            ctx.fillStyle = f.color;
+            const s = Math.round(4 * grow);
+            for (const [ox, oy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) ctx.fillRect(Math.round(f.x + ox * s) - s / 2, Math.round(f.y - stem + oy * s) - s / 2, s, s);
+            ctx.fillStyle = "#fff6c9";
+            ctx.fillRect(Math.round(f.x) - 2, Math.round(f.y - stem) - 2, 4, 4);
+          }
+        }
+      }
+      function drawVictoryBanner() {
+        if (mode !== "victory") return;
+        const v = victory, info = victoryInfo[v.heroId], hero = heroTypes[v.heroId];
+        const name = v.playerWon ? hero.name : `Rival ${hero.name}`;
+        const appear = Math.min(1, v.time * 2.5);
+        const { width, height } = screen;
+        ctx.save();
+        ctx.globalAlpha = appear;
+        ctx.translate(0, height - 138);
+        ctx.fillStyle = "#0c1626cc";
+        ctx.fillRect(0, 26, width, 96);
+        ctx.fillStyle = v.winner.color;
+        ctx.fillRect(0, 26, width, 5);
+        ctx.fillRect(0, 117, width, 5);
+        ctx.textAlign = "center";
+        ctx.font = `900 ${Math.round(34 + (1 - appear) * 30)}px system-ui, sans-serif`;
+        ctx.fillStyle = "#172334";
+        ctx.fillText(`${name.toUpperCase()} WINS!`, width / 2 + 3, 75);
+        ctx.fillStyle = v.winner.accent;
+        ctx.fillText(`${name.toUpperCase()} WINS!`, width / 2, 72);
+        ctx.font = "800 14px system-ui, sans-serif";
+        ctx.fillStyle = "#e9eef8";
+        ctx.fillText(`${info.title}  ·  ${info.tagline}`, width / 2, 104);
+        ctx.restore();
+      }
+      function roundedRect(x, y, width, height, radius, fill) {
+        ctx.fillStyle = fill;
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        ctx.fill();
+      }
+      function drawWorld() {
+        const { width, height } = screen;
+        ctx.fillStyle = selectedMap === "reef" ? "#1d6f95" : selectedMap === "volcano" ? "#241a1a" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#806b35" : "#71965d";
+        ctx.fillRect(0, 0, width, height);
+        if (selectedMap === "moon") drawStarfield(width, height);
+        ctx.save();
+        const shaking = shake > 0 || selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0);
+        if (shaking) ctx.translate((Math.random() - .5) * (shake > 0 ? 14 : 5), (Math.random() - .5) * (shake > 0 ? 10 : 4));
+        ctx.scale(1, viewTilt);
+        ctx.translate(-camera.x, -camera.y);
+        if (selectedMap === "reef") drawReefFloor();
+        else if (selectedMap === "volcano") drawVolcanoFloor();
+        else if (selectedMap === "moon") drawMoonFloor();
+        else if (selectedMap === "ring") drawBoxingRing();
+        else if (selectedMap === "savanna") drawSavannaFloor();
+        else {
+        const ground = ctx.createLinearGradient(0, 0, world.width, world.height);
+        ground.addColorStop(0, "#abc985");
+        ground.addColorStop(.52, "#9fbe76");
+        ground.addColorStop(1, "#8eaf69");
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#6e9a6245";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(750, 470, 114, 0, Math.PI * 2);
+        ctx.arc(750, 470, 99, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#d9d59a55";
+        for (let x = 26; x < world.width; x += 41) for (let y = 24; y < world.height; y += 39) {
+          const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          if (seed > .67) {
+            const tuftX = x + seed * 13, tuftY = y + (1 - seed) * 11;
+            ctx.strokeStyle = seed > .86 ? "#f2e7a477" : "#6f925255";
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.moveTo(tuftX - 3, tuftY + 3);
+            ctx.lineTo(tuftX - 1, tuftY - 2);
+            ctx.lineTo(tuftX + 1, tuftY + 3);
+            ctx.lineTo(tuftX + 4, tuftY - 1);
+            ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = "#75985a";
+        ctx.lineWidth = 22;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        }
+        for (const field of fields) {
+          const pulse = .9 + Math.sin(elapsed * 5) * .06;
+          ctx.fillStyle = "#a9f0752a";
+          ctx.beginPath(); ctx.arc(field.x, field.y, field.radius * pulse, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#d8ff967e";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 7]);
+          ctx.beginPath(); ctx.arc(field.x, field.y, field.radius * pulse, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          for (let i = 0; i < 6; i++) {
+            const a = elapsed * .8 + i * Math.PI / 3;
+            ctx.fillStyle = "#e7f89d";
+            ctx.beginPath(); ctx.arc(field.x + Math.cos(a) * field.radius * .72, field.y + Math.sin(a) * field.radius * .72, 3, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        for (const p of projectiles) {
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(Math.atan2(p.vy, p.vx));
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 12;
+          if (p.attackType === "explosive") {
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.ellipse(0, 0, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#f4ffe0";
+            ctx.beginPath(); ctx.ellipse(-2, -2, 4, 2, -.3, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "#72bd67";
+            ctx.beginPath(); ctx.ellipse(-9, -6, 5, 2.5, -.8, 0, Math.PI * 2); ctx.fill();
+          } else if (p.attackType === "lava") {
+            const flicker = Math.floor(elapsed * 20) % 2;
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = "#ff7a1f";
+            ctx.fillStyle = "#c2361a";
+            ctx.fillRect(-8, -6, 14, 12);
+            ctx.fillStyle = "#ff8a2a";
+            ctx.fillRect(-6, -5, 11, 10);
+            ctx.fillStyle = flicker ? "#ffd34d" : "#fff1a8";
+            ctx.fillRect(-2, -3, 5, 5);
+            ctx.fillStyle = "#ff8a2a99";
+            ctx.fillRect(-16, -3, 7, 6);
+            ctx.fillRect(-22, -2, 4, 4);
+          } else if (p.attackType === "claw") {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#ffe6a7";
+            ctx.fillRect(-8, -2, 14, 4);
+            ctx.fillStyle = "#a57935";
+            ctx.fillRect(-8, -2, 4, 4);
+          } else {
+            ctx.fillStyle = p.color;
+            ctx.beginPath(); ctx.moveTo(10, 0); ctx.lineTo(-3, -5); ctx.lineTo(-1, 0); ctx.lineTo(-3, 5); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#fff8d8";
+            ctx.beginPath(); ctx.arc(1, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+        const observer = player && player.health > 0 ? player : bots.find(bot => bot.health > 0);
+        const scene = [
+          ...walls.map(wall => ({ depth: wall.y + wall.h, draw: () => drawWall(wall) })),
+          ...bushes.map(bush => ({ depth: bush.y + bush.radius * .45, draw: () => drawBush(bush.x, bush.y, bush.radius) })),
+          ...bots.filter(bot => bot.health > 0 && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
+            .map(bot => ({ depth: bot.y + bot.radius * .7, draw: () => drawFighter(bot, bot.angle, true) }))
+        ];
+        if (player && (mode === "playing" || mode === "victory") && player.health > 0) scene.push({ depth: player.pounce?.phase === "perched" ? player.pounce.wall.y + player.pounce.wall.h + 1 : player.y + player.radius * .7, draw: () => drawFighter(player, player.angle, false) });
+        scene.sort((a, b) => a.depth - b.depth);
+        for (const object of scene) object.draw();
+        for (const ring of rings) {
+          ctx.globalAlpha = Math.max(0, ring.life / ring.maxLife) * .8;
+          ctx.strokeStyle = ring.color;
+          ctx.lineWidth = 5 * Math.max(.25, ring.life / ring.maxLife);
+          ctx.beginPath(); ctx.arc(ring.x, ring.y, ring.radius, 0, Math.PI * 2); ctx.stroke();
+        }
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(Math.round(p.x), Math.round(p.y), Math.ceil(p.size), Math.ceil(p.size));
+        }
+        ctx.globalAlpha = 1;
+        drawTidalWaves();
+        if (selectedMap === "reef") drawWaveOverlay();
+        if (selectedMap === "moon") drawPlasmaGeysers();
+        drawBombs();
+        drawVictoryWorld();
+        ctx.restore();
+        drawVictoryBanner();
+        if (selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0)) {
+          ctx.save();
+          ctx.globalAlpha = .7 + Math.sin(elapsed * 18) * .3;
+          ctx.fillStyle = "#3a0f08cc";
+          ctx.fillRect(width / 2 - 140, height - 78, 280, 40);
+          ctx.fillStyle = "#ffb347";
+          ctx.font = "900 18px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("▲ VOLCANO ERUPTING ▲", width / 2, height - 52);
+          ctx.restore();
+        }
+        if (mode === "playing" && player && player.health <= 0) {
+          ctx.save();
+          ctx.fillStyle = "#0c1626cc";
+          ctx.fillRect(width / 2 - 190, 24, 380, 54);
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ff8c82";
+          ctx.font = "900 20px system-ui, sans-serif";
+          ctx.fillText("ELIMINATED — SPECTATING", width / 2, 50);
+          ctx.fillStyle = "#cdd7e6";
+          ctx.font = "700 11px system-ui, sans-serif";
+          ctx.fillText(`${bots.filter(b => b.health > 0).length} rivals still brawling · press Enter to skip`, width / 2, 68);
+          ctx.restore();
+        }
+        if (selectedMap === "reef" && wave.warning > 0 && mode === "playing") {
+          ctx.save();
+          ctx.globalAlpha = .65 + Math.sin(elapsed * 18) * .35;
+          ctx.fillStyle = "#0b3550cc";
+          ctx.fillRect(width / 2 - 130, height - 78, 260, 40);
+          ctx.fillStyle = "#e9fbff";
+          ctx.font = "900 18px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("▲ WAVE INCOMING ▲", width / 2, height - 52);
+          ctx.restore();
+        }
+      }
+      function drawReefFloor() {
+        const water = ctx.createLinearGradient(0, 0, 0, world.height);
+        water.addColorStop(0, "#5fc6df");
+        water.addColorStop(.5, "#349fc6");
+        water.addColorStop(1, "#24799f");
+        ctx.fillStyle = water;
+        ctx.fillRect(0, 0, world.width, world.height);
+        // Pixel-style caustic glints drifting with the current.
+        for (let x = 0; x < world.width; x += 36) for (let y = 0; y < world.height; y += 30) {
+          const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          if (seed < .6) continue;
+          const shimmer = Math.sin(elapsed * 2 + seed * 12);
+          ctx.fillStyle = shimmer > .3 ? "#c9f4ff66" : "#9fe3f533";
+          const px = x + seed * 20 + Math.sin(elapsed + y * .02) * 5;
+          ctx.fillRect(Math.round(px), y + (1 - seed) * 14, 9 + seed * 8, 3);
+        }
+        ctx.strokeStyle = "#e8fbff2a";
+        ctx.lineWidth = 3;
+        for (let y = 40; y < world.height; y += 90) {
+          ctx.beginPath();
+          for (let x = 0; x <= world.width; x += 30) {
+            const wy = y + Math.sin(x * .015 + elapsed * 1.6 + y) * 7;
+            x === 0 ? ctx.moveTo(x, wy) : ctx.lineTo(x, wy);
+          }
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "#e9fbff99";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([12, 10]);
+        ctx.beginPath(); ctx.arc(750, 470, 110, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = "#165a7d";
+        ctx.lineWidth = 22;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        const fighters = [...bots.filter(bot => bot.health > 0), ...(player && player.health > 0 && (mode === "playing" || mode === "victory") ? [player] : [])];
+        for (const entity of fighters) {
+          const ripple = (elapsed * 1.4 + entity.x * .01) % 1;
+          ctx.globalAlpha = 1 - ripple;
+          ctx.strokeStyle = "#effcff";
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 8, entity.radius + ripple * 16, (entity.radius + ripple * 16) * .45, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      function drawWaveOverlay() {
+        if (wave.active <= 0) return;
+        const progress = 1 - wave.active / wave.duration;
+        const crest = world.height * (1.1 - progress * 1.3);
+        const band = ctx.createLinearGradient(0, crest, 0, crest + 220);
+        band.addColorStop(0, "#f4fdffcc");
+        band.addColorStop(.12, "#9fe6fa88");
+        band.addColorStop(1, "#4fb9dd00");
+        ctx.fillStyle = band;
+        ctx.fillRect(0, crest, world.width, 220);
+        ctx.fillStyle = "#ffffff";
+        for (let x = 0; x < world.width; x += 18) {
+          const foamY = crest + Math.sin(x * .05 + elapsed * 9) * 6;
+          ctx.fillRect(x, Math.round(foamY), 12, 5);
+        }
+        ctx.fillStyle = "#e9fbffaa";
+        for (let x = 60; x < world.width; x += 160) {
+          const ay = crest + 70;
+          ctx.beginPath(); ctx.moveTo(x, ay - 20); ctx.lineTo(x - 16, ay); ctx.lineTo(x + 16, ay); ctx.closePath(); ctx.fill();
+          ctx.fillRect(x - 5, ay, 10, 18);
+        }
+      }
+      function drawCoral(wall) {
+        const lift = 22;
+        ctx.fillStyle = "#0e3c5a55";
+        ctx.beginPath(); ctx.roundRect(wall.x + 6, wall.y + 8, wall.w, wall.h, 12); ctx.fill();
+        roundedRect(wall.x, wall.y - lift, wall.w, wall.h + lift, 12, "#a5395a");
+        roundedRect(wall.x + 3, wall.y + wall.h - lift, wall.w - 6, lift - 3, 5, "#c7506c");
+        roundedRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, wall.h - 4, 10, "#ff7f8f");
+        const seedBase = wall.x * 7 + wall.y * 3;
+        // Chunky coral knobs and branches along the top.
+        for (let i = 0; i < Math.floor(wall.w * wall.h / 900); i++) {
+          const s = Math.abs(Math.sin(seedBase + i * 9.1) * 1000) % 1;
+          const t = Math.abs(Math.sin(seedBase + i * 4.7) * 1000) % 1;
+          const kx = wall.x + 8 + s * (wall.w - 16), ky = wall.y - lift + 6 + t * (wall.h - 14);
+          ctx.fillStyle = i % 3 === 0 ? "#ffd0a1" : i % 3 === 1 ? "#ffb0c0" : "#f75f7d";
+          ctx.fillRect(Math.round(kx - 4), Math.round(ky - 4), 8, 8);
+          ctx.fillStyle = "#fff1ea";
+          ctx.fillRect(Math.round(kx - 2), Math.round(ky - 3), 3, 3);
+        }
+        for (let i = 0; i < Math.max(2, Math.floor(wall.w / 30)); i++) {
+          const bx = wall.x + 10 + i * ((wall.w - 20) / Math.max(1, Math.floor(wall.w / 30) - 1 || 1));
+          const sway = Math.sin(elapsed * 2 + i + wall.x) * 2;
+          ctx.fillStyle = i % 2 ? "#ff9a5c" : "#ff6f9a";
+          ctx.fillRect(Math.round(bx - 3 + sway), wall.y - lift - 12, 6, 14);
+          ctx.fillRect(Math.round(bx - 8 + sway), wall.y - lift - 10, 5, 5);
+          ctx.fillRect(Math.round(bx + 3 + sway), wall.y - lift - 15, 5, 5);
+        }
+      }
+      function drawVolcanoFloor() {
+        const rock = ctx.createLinearGradient(0, 0, 0, world.height);
+        rock.addColorStop(0, "#4a3232");
+        rock.addColorStop(.5, "#3c2c2c");
+        rock.addColorStop(1, "#30262a");
+        ctx.fillStyle = rock;
+        ctx.fillRect(0, 0, world.width, world.height);
+        // Pixel ash speckles and glowing cracks.
+        for (let x = 0; x < world.width; x += 34) for (let y = 0; y < world.height; y += 32) {
+          const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          if (seed > .8) {
+            ctx.fillStyle = "#5c4444";
+            ctx.fillRect(x + seed * 14, y + (1 - seed) * 12, 6, 6);
+          } else if (seed < .06) {
+            const glow = .5 + Math.sin(elapsed * 3 + seed * 90) * .5;
+            ctx.fillStyle = `rgba(255, ${100 + glow * 80 | 0}, 40, ${.35 + glow * .4})`;
+            ctx.fillRect(x, y, 12, 3);
+            ctx.fillRect(x + 9, y + 3, 3, 8);
+          }
+        }
+        ctx.strokeStyle = "#1c1414";
+        ctx.lineWidth = 22;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        for (const stream of lavaStreams) {
+          const path = () => {
+            ctx.beginPath();
+            stream.points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+          };
+          path(); ctx.strokeStyle = "#2a1210"; ctx.lineWidth = stream.width + 14; ctx.stroke();
+          path(); ctx.strokeStyle = "#c2361a"; ctx.lineWidth = stream.width; ctx.stroke();
+          path(); ctx.strokeStyle = "#ff7a1f"; ctx.lineWidth = stream.width * .62; ctx.stroke();
+          ctx.setLineDash([14, 22]);
+          ctx.lineDashOffset = -elapsed * 40;
+          path(); ctx.strokeStyle = "#ffd34d"; ctx.lineWidth = stream.width * .22; ctx.stroke();
+          ctx.setLineDash([]);
+        }
+        ctx.lineCap = "butt";
+        ctx.lineJoin = "miter";
+        for (const pool of lavaPools) {
+          const fade = Math.min(1, pool.life / .6);
+          ctx.globalAlpha = fade;
+          const wobble = Math.sin(elapsed * 6 + pool.seed) * 2;
+          ctx.fillStyle = "#7a1d10";
+          ctx.beginPath(); ctx.ellipse(pool.x, pool.y, pool.radius + 4 + wobble, (pool.radius + 4) * .78, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pool.owner === player ? "#ff8a2a" : "#ff5a1f";
+          ctx.beginPath(); ctx.ellipse(pool.x, pool.y, pool.radius + wobble, pool.radius * .74, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffd34d";
+          ctx.fillRect(Math.round(pool.x - 8 + wobble), Math.round(pool.y - 4), 7, 4);
+          ctx.fillRect(Math.round(pool.x + 6), Math.round(pool.y + 5 - wobble), 5, 3);
+        }
+        ctx.globalAlpha = 1;
+      }
+      function drawBombs() {
+        const slam = player?.pounce?.phase === "slam" ? player.pounce : null;
+        if (slam) {
+          const t = 1 - slam.remaining / slam.total;
+          ctx.strokeStyle = `rgba(255, 241, 184, ${.4 + t * .5})`;
+          ctx.lineWidth = 3;
+          ctx.setLineDash([8, 6]);
+          ctx.beginPath(); ctx.ellipse(slam.tx, slam.ty, 125, 125 * .78, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = `rgba(232, 71, 58, ${t * .22})`;
+          ctx.beginPath(); ctx.ellipse(slam.tx, slam.ty, 125 * t, 125 * .78 * t, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        for (const bomb of bombs) {
+          const t = Math.min(1, bomb.time / bomb.flight);
+          if (!bomb.owner) {
+            ctx.strokeStyle = `rgba(255, 90, 40, ${.35 + t * .5})`;
+            ctx.lineWidth = 3;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath(); ctx.ellipse(bomb.tx, bomb.ty, bomb.impactRadius, bomb.impactRadius * .78, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = `rgba(255, 70, 30, ${t * .25})`;
+            ctx.beginPath(); ctx.ellipse(bomb.tx, bomb.ty, bomb.impactRadius * t, bomb.impactRadius * .78 * t, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.fillStyle = "#00000044";
+          ctx.beginPath(); ctx.ellipse(bomb.x, bomb.y, 9, 5, 0, 0, Math.PI * 2); ctx.fill();
+          const size = bomb.owner ? 8 : 14, by = bomb.y - bomb.z / viewTilt;
+          ctx.fillStyle = "#c2361a";
+          ctx.fillRect(Math.round(bomb.x - size / 2), Math.round(by - size / 2), size, size);
+          ctx.fillStyle = "#ffd34d";
+          ctx.fillRect(Math.round(bomb.x - size / 4), Math.round(by - size / 4), size / 2, size / 2);
+          if (Math.random() < .3) particles.push({ x: bomb.x, y: by, vx: 0, vy: 0, life: .3, maxLife: .3, color: "#ff8a2a", size: 3 });
+        }
+      }
+      function drawVolcano(wall) {
+        const cx = wall.x + wall.w / 2, base = wall.y + wall.h;
+        const glow = eruption.warning > 0 || eruption.shots > 0 ? 1 : .35 + Math.sin(elapsed * 2) * .15;
+        ctx.fillStyle = "#00000055";
+        ctx.beginPath(); ctx.ellipse(cx + 8, base - 4, wall.w * .62, 26, 0, 0, Math.PI * 2); ctx.fill();
+        // Stepped pixel cone.
+        const steps = 9;
+        for (let i = 0; i < steps; i++) {
+          const f = i / steps;
+          const w = wall.w * (1.15 - f * .75), h = 15;
+          ctx.fillStyle = i % 2 ? "#4b3533" : "#5a403c";
+          ctx.fillRect(Math.round(cx - w / 2), Math.round(base - i * h - h), Math.round(w), h);
+          ctx.fillStyle = "#6e504a";
+          ctx.fillRect(Math.round(cx - w / 2), Math.round(base - i * h - h), Math.round(w), 3);
+        }
+        const top = base - steps * 15;
+        ctx.fillStyle = "#2a1210";
+        ctx.fillRect(cx - 30, top - 6, 60, 10);
+        ctx.fillStyle = `rgba(255, ${120 + glow * 90 | 0}, 40, ${.6 + glow * .4})`;
+        ctx.fillRect(cx - 24, top - 4, 48, 6);
+        for (let i = 0; i < 3; i++) {
+          const dx = [-30, 6, 26][i], len = 40 + i * 16;
+          ctx.fillStyle = "#ff6a1f";
+          ctx.fillRect(Math.round(cx + dx * (1 - .3)), top + 4, 6, len);
+          ctx.fillStyle = "#ffd34d";
+          ctx.fillRect(Math.round(cx + dx * (1 - .3)) + 2, top + 4, 2, len - 6);
+        }
+        if (glow > .9) {
+          ctx.fillStyle = "#ffd34d";
+          for (let i = 0; i < 4; i++) ctx.fillRect(cx - 20 + Math.random() * 40, top - 10 - Math.random() * 30, 5, 5);
+        }
+      }
+      function drawBasalt(wall) {
+        const lift = 24;
+        ctx.fillStyle = "#00000050";
+        ctx.beginPath(); ctx.roundRect(wall.x + 6, wall.y + 8, wall.w, wall.h, 6); ctx.fill();
+        roundedRect(wall.x, wall.y - lift, wall.w, wall.h + lift, 6, "#221a1c");
+        roundedRect(wall.x + 3, wall.y + wall.h - lift, wall.w - 6, lift - 3, 3, "#352a2c");
+        roundedRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, wall.h - 4, 5, "#4d3e40");
+        const columns = Math.max(2, Math.floor(wall.w / 22));
+        for (let i = 0; i < columns; i++) {
+          const cx = wall.x + 6 + i * (wall.w - 12) / columns;
+          ctx.fillStyle = i % 2 ? "#5e4c4e" : "#564547";
+          ctx.fillRect(Math.round(cx), wall.y - lift + 6, Math.round((wall.w - 12) / columns) - 2, wall.h - 14);
+        }
+        ctx.fillStyle = "#ff7a1f";
+        ctx.fillRect(wall.x + wall.w * .3, wall.y + wall.h - lift + 6, wall.w * .25, 3);
+      }
+      function drawStarfield(width, height) {
+        const t = performance.now() / 1000;
+        for (let i = 0; i < 140; i++) {
+          const sx = (Math.abs(Math.sin(i * 91.7) * 9973) % 1) * width;
+          const sy = (Math.abs(Math.sin(i * 37.3) * 7919) % 1) * height;
+          const tw = .5 + .5 * Math.sin(t * 2 + i);
+          ctx.fillStyle = `rgba(230,240,255,${.3 + tw * .6})`;
+          const s = i % 9 === 0 ? 3 : 2;
+          ctx.fillRect(Math.floor(sx), Math.floor(sy), s, s);
+        }
+        // Earth hanging in the sky.
+        const ex = width - 90, ey = 80;
+        ctx.fillStyle = "#2c6fd6"; ctx.beginPath(); ctx.arc(ex, ey, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#4caf5a";
+        ctx.fillRect(ex - 18, ey - 14, 14, 10); ctx.fillRect(ex + 4, ey + 2, 16, 12); ctx.fillRect(ex - 8, ey + 14, 10, 6);
+        ctx.fillStyle = "#ffffffaa"; ctx.fillRect(ex - 26, ey - 4, 18, 4); ctx.fillRect(ex + 8, ey - 20, 14, 4);
+        ctx.fillStyle = "#0008"; ctx.beginPath(); ctx.arc(ex + 14, ey + 6, 34, 0, Math.PI * 2); ctx.fill();
+      }
+      function drawMoonFloor() {
+        const ground = ctx.createLinearGradient(0, 0, world.width, world.height);
+        ground.addColorStop(0, "#b9bcc6");
+        ground.addColorStop(.5, "#a4a8b4");
+        ground.addColorStop(1, "#8f93a1");
+        ctx.fillStyle = ground;
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let x = 0; x < world.width; x += 12) for (let y = 0; y < world.height; y += 12) {
+          const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+          if (seed > .82) { ctx.fillStyle = seed > .94 ? "#d6d9e2" : "#7d8191"; ctx.fillRect(x + seed * 6, y, 4, 4); }
+        }
+        // Decorative dusty craters.
+        for (let i = 0; i < 18; i++) {
+          const cx = (Math.abs(Math.sin(i * 51.3) * 3571) % 1) * world.width;
+          const cy = (Math.abs(Math.sin(i * 17.9) * 6421) % 1) * world.height;
+          const r = 14 + (i * 7) % 26;
+          if (vents.some(v => Math.hypot(v.x - cx, v.y - cy) < v.radius + r + 10)) continue;
+          ctx.fillStyle = "#7b7f8e"; ctx.beginPath(); ctx.ellipse(cx, cy, r, r * .8, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#cfd2db"; ctx.beginPath(); ctx.ellipse(cx + 2, cy + 3, r * .8, r * .62, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#969aa8"; ctx.beginPath(); ctx.ellipse(cx - 1, cy - 1, r * .78, r * .58, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        // Astronaut footprints and a flag near spawn.
+        ctx.fillStyle = "#8a8e9c";
+        for (let i = 0; i < 9; i++) ctx.fillRect(660 + i * 22, 560 + (i % 2) * 12, 8, 6);
+        ctx.fillStyle = "#555"; ctx.fillRect(700, 470, 3, 60);
+        ctx.fillStyle = "#e8473a"; ctx.fillRect(703, 470, 26, 16);
+        ctx.fillStyle = "#fff"; ctx.fillRect(703, 474, 26, 4); ctx.fillStyle = "#2c56c7"; ctx.fillRect(703, 470, 9, 8);
+        const t = performance.now() / 1000;
+        for (const v of vents) {
+          const r = v.radius;
+          ctx.fillStyle = "#6c707e"; ctx.beginPath(); ctx.ellipse(v.x, v.y, r + 12, r + 9, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#c9ccd6"; ctx.beginPath(); ctx.ellipse(v.x, v.y + 3, r + 6, r + 3, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#2a2c3a"; ctx.beginPath(); ctx.ellipse(v.x, v.y, r, r * .85, 0, 0, Math.PI * 2); ctx.fill();
+          const glow = v.state === "idle" ? .25 + .1 * Math.sin(t * 2 + v.seed) : v.state === "warning" ? .55 + .45 * Math.sin(t * 22) : 1;
+          const g = ctx.createRadialGradient(v.x, v.y, 2, v.x, v.y, r);
+          g.addColorStop(0, `rgba(160,250,255,${glow})`);
+          g.addColorStop(.5, `rgba(200,110,255,${glow * .7})`);
+          g.addColorStop(1, "rgba(60,20,90,0)");
+          ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(v.x, v.y, r * .9, r * .75, 0, 0, Math.PI * 2); ctx.fill();
+          if (v.state === "warning") {
+            ctx.strokeStyle = `rgba(127,243,255,${.5 + .5 * Math.sin(t * 22)})`;
+            ctx.lineWidth = 4; ctx.setLineDash([10, 8]);
+            ctx.beginPath(); ctx.ellipse(v.x, v.y, r + 16, r + 13, t * 2, 0, Math.PI * 2); ctx.stroke();
+            ctx.setLineDash([]);
+          }
+        }
+      }
+      function drawPlasmaGeysers() {
+        const t = performance.now() / 1000;
+        for (const v of vents) {
+          if (v.state !== "active") continue;
+          const k = clamp(v.timer / 1.5, 0, 1);
+          const h = 170 * Math.sin(Math.min(1, (1 - k) * 4) * Math.PI / 2) * (k < .2 ? k / .2 : 1);
+          const w = v.radius * 1.1;
+          ctx.save();
+          ctx.globalCompositeOperation = "lighter";
+          for (let y = 0; y < h; y += 8) {
+            const wob = Math.sin(t * 18 + y * .12 + v.seed) * 6;
+            const taper = 1 - y / (h + 40) * .6;
+            ctx.fillStyle = y % 16 ? "#b45cff88" : "#5fe8ff99";
+            ctx.fillRect(Math.floor(v.x - w / 2 * taper + wob), Math.floor(v.y - y - 8), Math.floor(w * taper), 8);
+            ctx.fillStyle = "#eaffff";
+            ctx.fillRect(Math.floor(v.x - w / 6 * taper + wob), Math.floor(v.y - y - 8), Math.floor(w / 3 * taper), 8);
+          }
+          ctx.fillStyle = "#7ff3ff55";
+          ctx.beginPath(); ctx.ellipse(v.x, v.y, v.radius + 6, v.radius * .85, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        }
+      }
+      function drawMoonRock(wall) {
+        const lift = 24;
+        ctx.fillStyle = "#1a1c2a55";
+        ctx.beginPath(); ctx.roundRect(wall.x + 8, wall.y + 8, wall.w, wall.h, 10); ctx.fill();
+        if (wall.lander) {
+          roundedRect(wall.x, wall.y - lift, wall.w, wall.h + lift, 6, "#4b5160");
+          roundedRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, wall.h - 4, 5, "#d8dce4");
+          ctx.fillStyle = "#e5b93a"; ctx.fillRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, 6);
+          const blink = Math.sin(performance.now() / 250) > 0;
+          for (let x = wall.x + 18; x < wall.x + wall.w - 10; x += 34) {
+            ctx.fillStyle = "#3a8fd8"; ctx.fillRect(x, wall.y - lift + 14, 14, 8);
+            ctx.fillStyle = blink ? "#ff4d5e" : "#5b2028"; ctx.fillRect(x + 20, wall.y - lift + 16, 4, 4);
+          }
+          return;
+        }
+        roundedRect(wall.x, wall.y - lift, wall.w, wall.h + lift, 12, "#5c606e");
+        const rock = ctx.createLinearGradient(wall.x, wall.y - lift, wall.x, wall.y + wall.h - lift);
+        rock.addColorStop(0, "#d3d6de"); rock.addColorStop(1, "#9a9eac");
+        roundedRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, wall.h - 4, 10, rock);
+        for (let i = 0; i < Math.max(2, wall.w * wall.h / 2500); i++) {
+          const s = Math.abs(Math.sin((wall.x + i * 31) * 3.7 + wall.y) * 999) % 1;
+          const cx = wall.x + 10 + s * (wall.w - 20), cy = wall.y - lift + 8 + ((s * 7) % 1) * (wall.h - 20);
+          ctx.fillStyle = "#8a8e9c"; ctx.fillRect(Math.floor(cx), Math.floor(cy), 8, 6);
+          ctx.fillStyle = "#eef0f5"; ctx.fillRect(Math.floor(cx), Math.floor(cy) + 6, 8, 2);
+        }
+      }
+      function drawWall(wall) {
+        if (wall.volcano) return drawVolcano(wall);
+        if (selectedMap === "volcano") return drawBasalt(wall);
+        if (selectedMap === "reef") return drawCoral(wall);
+        if (selectedMap === "moon") return drawMoonRock(wall);
+        const lift = 26;
+        ctx.fillStyle = "#33423742";
+        ctx.beginPath(); ctx.roundRect(wall.x + 7, wall.y + 8, wall.w, wall.h, 10); ctx.fill();
+        roundedRect(wall.x, wall.y - lift, wall.w, wall.h + lift, 10, "#665846");
+        roundedRect(wall.x + 3, wall.y + wall.h - lift, wall.w - 6, lift - 3, 4, "#887051");
+        const stone = ctx.createLinearGradient(wall.x, wall.y - lift, wall.x, wall.y + wall.h - lift);
+        stone.addColorStop(0, "#e0c38c");
+        stone.addColorStop(1, "#b69a6d");
+        roundedRect(wall.x + 3, wall.y - lift + 2, wall.w - 6, wall.h - 4, 8, stone);
+        ctx.strokeStyle = "#f0d9a3";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(wall.x + 9, wall.y - lift + 8, wall.w - 18, wall.h - 16);
+        const columns = Math.max(1, Math.floor(wall.w / 42));
+        for (let i = 1; i < columns; i++) {
+          const seamX = wall.x + wall.w / columns * i;
+          ctx.strokeStyle = "#705b4580";
+          ctx.beginPath();
+          ctx.moveTo(seamX, wall.y - lift + 10);
+          ctx.lineTo(seamX, wall.y + wall.h - 4);
+          ctx.stroke();
+        }
+      }
+      function drawSavannaFloor() {
+        ctx.fillStyle = "#b69a48";
+        ctx.fillRect(0, 0, world.width, world.height);
+        const colors = ["#806e2e", "#967d31", "#d0ad4a", "#e0c168", "#a58b37"];
+        for (let y = 8; y < world.height; y += 18) {
+          for (let x = 6; x < world.width; x += 16) {
+            const seed = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+            const px = Math.floor(x + seed * 6), py = Math.floor(y + seed * 5);
+            ctx.fillStyle = colors[Math.floor(seed * colors.length)];
+            ctx.fillRect(px, py - 9, 3, 10);
+            ctx.fillRect(px - 4, py - 7, 3, 7);
+            ctx.fillRect(px + 4, py - 11, 3, 11);
+            ctx.fillRect(px - 6, py - 10, 3, 4);
+            ctx.fillRect(px + 7, py - 14, 3, 5);
+          }
+        }
+        ctx.strokeStyle = "#806b35";
+        ctx.lineWidth = 22;
+        ctx.strokeRect(0, 0, world.width, world.height);
+      }
+      function drawBoxingRing() {
+        ctx.fillStyle = "#263852";
+        ctx.fillRect(0, 0, world.width, world.height);
+        ctx.fillStyle = "#458eb5";
+        ctx.fillRect(22, 22, world.width - 44, world.height - 44);
+        ctx.strokeStyle = "#ffffff18";
+        ctx.lineWidth = 2;
+        for (let x = 60; x < world.width; x += 60) {
+          ctx.beginPath(); ctx.moveTo(x, 22); ctx.lineTo(x, world.height - 22); ctx.stroke();
+        }
+        ctx.strokeStyle = "#dcecf3";
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.arc(world.width / 2, world.height / 2, 100, 0, Math.PI * 2); ctx.stroke();
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#dcecf3";
+        ctx.font = "bold 30px monospace";
+        ctx.fillText("SHOWDOWN", world.width / 2, world.height / 2 + 10);
+        ctx.restore();
+        for (let i = 0; i < 3; i++) {
+          ctx.strokeStyle = ["#df4c57", "#e9f4fa", "#285bb4"][i];
+          ctx.lineWidth = 5;
+          ctx.strokeRect(22, 22 - i * 8, world.width - 44, world.height - 44);
+        }
+        for (const [x, y] of [[22, 22], [world.width - 22, 22], [22, world.height - 22], [world.width - 22, world.height - 22]]) {
+          ctx.fillStyle = x < world.width / 2 ? "#df4c57" : "#285bb4";
+          ctx.fillRect(x - 10, y - 32, 20, 48);
+          ctx.fillStyle = "#fff1b8";
+          ctx.fillRect(x - 8, y - 34, 16, 6);
+        }
+      }
+      function drawTidalWaves() {
+        for (const wave of tidalWaves) {
+          ctx.save();
+          ctx.translate(wave.x, wave.y);
+          ctx.rotate(wave.angle);
+          ctx.globalAlpha = Math.min(1, wave.life / .2);
+          ctx.fillStyle = "#258dc7bb";
+          ctx.beginPath();
+          ctx.arc(0, 0, wave.radius, -Math.PI / 2, Math.PI / 2);
+          ctx.ellipse(0, 0, wave.radius * .55, wave.radius, 0, Math.PI / 2, -Math.PI / 2, true);
+          ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = "#64e7e9";
+          ctx.lineWidth = Math.min(10, wave.radius * .18);
+          ctx.beginPath(); ctx.arc(0, 0, wave.radius, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+          for (let y = -wave.radius + 8; y < wave.radius; y += 8) {
+            const x = Math.sqrt(Math.max(0, wave.radius * wave.radius - y * y));
+            ctx.fillStyle = Math.floor(y / 8) % 2 ? "#e8fff5" : "#9cf4cf";
+            ctx.fillRect(Math.round(x) - 6, Math.round(y) - 3, 8, 6);
+          }
+          ctx.restore();
+        }
+      }
+      function drawSeaweed(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .55 : 1;
+        ctx.fillStyle = "#0a3d5455";
+        ctx.beginPath(); ctx.ellipse(x + 4, y + 9, radius * .95, radius * .62, 0, 0, Math.PI * 2); ctx.fill();
+        const t = performance.now() / 1000;
+        const colors = ["#1f6e4a", "#2f8f58", "#46a85f", "#6cc46a"];
+        // Swaying pixel kelp fronds, back rows first.
+        for (let i = 0; i < 14; i++) {
+          const s = Math.abs(Math.sin((x + i * 13.1) * 7.7 + y)) % 1;
+          const bx = x + (i / 13 - .5) * radius * 1.6 + (s - .5) * 12;
+          const by = y + (Math.sin(i * 2.3) * .5) * radius * .55 + 6;
+          const h = radius * (.8 + s * .6);
+          const c = colors[i % colors.length];
+          for (let k = 0; k < h; k += 6) {
+            const sway = Math.sin(t * 2 + i + k * .05) * (k / h) * 10;
+            const wdt = Math.max(4, 10 * (1 - k / h) + 3);
+            ctx.fillStyle = k % 18 < 6 ? c : colors[(i + 1) % colors.length];
+            ctx.fillRect(Math.floor(bx + sway - wdt / 2), Math.floor(by - k), Math.ceil(wdt), 6);
+          }
+          ctx.fillStyle = "#b8f08a";
+          ctx.fillRect(Math.floor(bx + Math.sin(t * 2 + i + h * .05) * 10 - 2), Math.floor(by - h), 4, 4);
+        }
+        ctx.restore();
+      }
+      function drawBush(x, y, radius) {
+        if (selectedMap === "reef") return drawSeaweed(x, y, radius);
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .55 : 1;
+        ctx.fillStyle = "#3f633c55";
+        ctx.beginPath(); ctx.ellipse(x + 4, y + 9, radius * .9, radius * .6, 0, 0, Math.PI * 2); ctx.fill();
+        y -= 10;
+        ctx.fillStyle = "#587d48";
+        for (let i = 0; i < 7; i++) {
+          const a = i / 7 * Math.PI * 2;
+          ctx.beginPath(); ctx.arc(x + Math.cos(a) * radius * .55, y + Math.sin(a) * radius * .45 + 4, radius * .47, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = "#6e9b55";
+        ctx.beginPath(); ctx.arc(x, y, radius * .5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#a6ce70";
+        ctx.beginPath(); ctx.arc(x - radius * .17, y - radius * .2, radius * .29, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+      function drawFighter(entity, angle, isBot) {
+        const perch = entity.pounce?.phase === "perched" ? entity.pounce : null;
+        const lift = (perch ? 26 : entity.pounce ? Math.sin((1 - entity.pounce.remaining / entity.pounce.total) * Math.PI) * (entity.pounce.height || 44) / viewTilt : 0) + victoryLift(entity);
+        const visualX = perch ? perch.x : entity.x;
+        const flightLift = entity.ringFlight ? Math.sin(entity.ringFlight.time / entity.ringFlight.duration * Math.PI) * 100 / viewTilt : 0;
+        const visualY = (perch ? perch.y : entity.y) - lift - flightLift;
+        ctx.fillStyle = "#24372850";
+        ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.save();
+        ctx.translate(Math.round(visualX - camera.x) + camera.x, Math.round((visualY - camera.y) * viewTilt) / viewTilt + camera.y);
+        ctx.scale(1, 1 / viewTilt);
+        ctx.globalAlpha = !isBot && entity.hidden ? .38 :
+          !isBot && !entity.pounce && entity.invulnerable > 0 && Math.floor(entity.invulnerable * 30) % 2 === 0 ? .45 : 1;
+        ctx.imageSmoothingEnabled = false;
+        const step = entity.moving && !entity.pounce ? (Math.floor(elapsed * 10) % 2 ? 2 : -2) : 0;
+        const aimX = Math.cos(angle) * 25, aimY = Math.sin(angle) * 14 - 12;
+        ctx.fillStyle = entity.accent;
+        ctx.fillRect(Math.round(aimX) - 3, Math.round(aimY) - 3, 6, 6);
+        ctx.save();
+        if (Math.cos(angle) < 0) ctx.scale(-1, 1);
+        drawPixelSprite(ctx, entity.heroId, perch && Math.floor(elapsed * 16) % 2 ? "#fff1b8" : entity.color, entity.accent, step);
+        ctx.restore();
+        if (entity.kick > 0 && entity.heroId === "riptide") {
+          const a = entity.kickAngle ?? angle;
+          const progress = 1 - entity.kick / .22;
+          const lift = Math.sin(progress * Math.PI) * 22;
+          for (let i = 0; i < 9; i++) {
+            const d = i * 5;
+            ctx.fillStyle = i % 3 ? entity.color : entity.accent;
+            ctx.fillRect(Math.round(Math.cos(a) * d) - 4, Math.round(Math.sin(a) * d * .6 - lift * i / 8) - 8, 8, 8);
+          }
+        }
+        if (entity.kick > 0 && entity.heroId !== "riptide") {
+          // Pixel leg shooting out toward the aim, with a white swoosh.
+          const reachOut = Math.sin((1 - entity.kick / .22) * Math.PI);
+          const lx = Math.cos(angle), ly = Math.sin(angle) * .6;
+          const hipY = entity.kickSide ? -6 : -18;
+          for (let i = 0; i <= 5; i++) {
+            const d = 12 + i * 7 * reachOut;
+            ctx.fillStyle = i === 5 ? "#fff0ce" : i % 2 ? entity.color : "#c97a33";
+            ctx.fillRect(Math.round(lx * d) - 5, Math.round(hipY + ly * d) - 5, 10, 10);
+          }
+          ctx.strokeStyle = `rgba(255, 248, 220, ${reachOut * .9})`;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(0, hipY, 52, angle - .8, angle + .8);
+          ctx.stroke();
+        }
+        if (entity.pounce?.phase === "slam" && entity.pounce.remaining < .2) {
+          ctx.fillStyle = "#fff1b8";
+          ctx.fillRect(-22, 10, 6, 14); ctx.fillRect(16, 10, 6, 14); ctx.fillRect(-3, 14, 6, 14);
+        }
+        if (perch) {
+          ctx.fillStyle = Math.floor(elapsed * 16) % 2 ? "#ffbf53" : "#fff1b8";
+          ctx.fillRect(-25, -54, 50 * Math.max(0, 1 - perch.remaining / perch.total), 3);
+        }
+        ctx.restore();
+        if (!isBot && entity.healing) {
+          ctx.fillStyle = "#e2ffbc";
+          const healY = entity.y - entity.radius - 26 - Math.sin(elapsed * 4) * 4;
+          ctx.fillRect(entity.x - 5, healY - 2, 10, 4);
+          ctx.fillRect(entity.x - 2, healY - 5, 4, 10);
+        }
+        if (entity.stun > 0) {
+          ctx.fillStyle = "#ffe58b";
+          for (let i = 0; i < 3; i++) {
+            const a = elapsed * 8 + i * Math.PI * 2 / 3;
+            ctx.beginPath(); ctx.arc(entity.x + Math.cos(a) * 17, entity.y - 26 + Math.sin(a) * 5, 2.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        if (isBot || entity.health < entity.maxHealth) {
+          const w = isBot ? 40 : 48, y = visualY - 56 / viewTilt;
+          ctx.fillStyle = "#17202bcc";
+          ctx.fillRect(visualX - w / 2, y, w, 5 / viewTilt);
+          ctx.fillStyle = entity.health / entity.maxHealth < .35 ? "#fb7169" : "#70e69b";
+          ctx.fillRect(visualX - w / 2, y, w * Math.max(0, entity.health / entity.maxHealth), 5 / viewTilt);
+        }
+      }
+      function drawMenuBackdrop() {
+        camera.x = 0; camera.y = 0;
+        drawWorld();
+        ctx.save();
+        ctx.fillStyle = "#ffd369";
+        for (const [x, y, r] of [[.16, .28, 4], [.82, .22, 3], [.24, .76, 3], [.78, .77, 4], [.53, .15, 2]]) {
+          ctx.beginPath(); ctx.arc(screen.width * x, screen.height * y, r, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      }
+      function frame(time) {
+        const dt = Math.min((time - lastTime) / 1000 || 0, .04);
+        lastTime = time;
+        update(dt);
+        if (mode === "menu") drawMenuBackdrop();
+        else drawWorld();
+        requestAnimationFrame(frame);
+      }
+      drawPortraits();
+      beginMenu();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
 </html>
