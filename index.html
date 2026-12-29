@@ -194,6 +194,7 @@
     .map-swatch.ring { background: linear-gradient(0deg, #df4c57 0 15%, #dcecf3 15% 30%, #408ac4 30% 85%, #df4c57 85%); }
     .map-swatch.savanna { background: repeating-linear-gradient(105deg, #a77728 0 4px, #d6b455 4px 8px, #8b792d 8px 11px); }
     .map-swatch.ice { background: linear-gradient(135deg, #eafaff 0 35%, #79d5ed 35% 65%, #b8edfa 65%); }
+    .map-swatch.sky { background: radial-gradient(ellipse at 50% 60%, #fff 0 30%, transparent 32%), #79cffa; }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .primary {
@@ -289,9 +290,10 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters, .maps { grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters, .maps { grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
-      .fighter-name, .map-name { font-size: 9px; }
+      .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
       .map-name { font-size: 8px; overflow-wrap: anywhere; }
       .map-swatch { display: none; }
       .map-choice { text-align: center; }
@@ -387,6 +389,12 @@
               <span class="fighter-detail">Throws snowballs<br>Spikes erupt from the ground</span>
               <span class="fighter-ability">E · Crystal Surge</span>
             </button>
+            <button class="fighter" data-hero="skye">
+              <canvas class="fighter-art" data-portrait="skye" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Skye</span><span class="fighter-role">Sky hawk</span>
+              <span class="fighter-detail">Fires a fan of feathers<br>Fast and nimble</span>
+              <span class="fighter-ability">E · Wing Gust</span>
+            </button>
           </div>
           <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
@@ -396,6 +404,7 @@
             <button class="map-choice" data-map="ring"><span class="map-swatch ring"></span><span><span class="map-name">Boxing Ring</span><span class="map-detail">Ropes launch you to center</span></span></button>
             <button class="map-choice" data-map="savanna"><span class="map-swatch savanna"></span><span><span class="map-name">Savanna</span><span class="map-detail">Tall grass everywhere · stone walls</span></span></button>
             <button class="map-choice" data-map="ice"><span class="map-swatch ice"></span><span><span class="map-name">Frostbite Fields</span><span class="map-detail">Slippery ice · frozen walls</span></span></button>
+            <button class="map-choice" data-map="sky"><span class="map-swatch sky"></span><span><span class="map-name">Cloudtop Sky</span><span class="map-detail">Clouds bounce you around</span></span></button>
           </div>
           <button class="primary" id="start-button">ENTER THE ARENA</button>
           <button class="change-choice" id="change-choice" type="button" hidden>CHANGE FIGHTER / MAP</button>
@@ -444,7 +453,8 @@
         ember: { name: "Ember", color: "#4a3540", accent: "#ff8a2a", maxHealth: 126, speed: 232, damage: 26, cooldown: .7, projectileSpeed: 480, radius: 19, attackType: "lava",         ability: "MAGMA SPRAY", abilityType: "spray", abilityCooldown: 8 },
                 tubbs: { name: "Tubbs", color: "#f0a04b", accent: "#e8473a", maxHealth: 200, speed: 205, damage: 36, cooldown: .5, projectileSpeed: 0, radius: 23, attackType: "kick", ability: "BELLY SLAM", abilityType: "slam", abilityCooldown: 7 },
         riptide: { name: "Riptide", color: "#249b99", accent: "#9cf4cf", maxHealth: 150, speed: 270, damage: 38, cooldown: .65, projectileSpeed: 0, radius: 20, attackType: "tail", ability: "GROWING WAVE", abilityType: "wave", abilityCooldown: 8 },
-        frost: { name: "Frost", color: "#a7e5f4", accent: "#eafcff", maxHealth: 140, speed: 225, damage: 25, cooldown: .62, projectileSpeed: 520, radius: 20, attackType: "snowball", ability: "CRYSTAL SURGE", abilityType: "crystals", abilityCooldown: 8 }
+        frost: { name: "Frost", color: "#a7e5f4", accent: "#eafcff", maxHealth: 140, speed: 225, damage: 25, cooldown: .62, projectileSpeed: 520, radius: 20, attackType: "snowball", ability: "CRYSTAL SURGE", abilityType: "crystals", abilityCooldown: 8 },
+        skye: { name: "Skye", color: "#b9683a", accent: "#ffe19c", maxHealth: 112, speed: 270, damage: 13, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "WING GUST", abilityType: "gust", abilityCooldown: 7.5 }
       };
       const spritePixels = {
         astra: [
@@ -534,6 +544,28 @@
           "....oo....oo....",
           "...ocs..sco.....",
           "...ooo..ooo....."
+        ],
+        skye: [
+          ".....oooooo.....",
+          "...ooccccccoo...",
+          "..occcccccccco..",
+          ".occcccccccccco.",
+          ".ocweccccceewco.",
+          ".occcccaaccccco.",
+          "..occcayaaccco..",
+          "...occcaaacco...",
+          "...oowwwwwwoo...",
+          "..occcwwwwccco..",
+          ".occcswwwwsccco.",
+          "occcsswwwwssccco",
+          "occssswwwwssscco",
+          ".ocssccwwccssco.",
+          "..ooccwwwwccoo..",
+          "....occcccco....",
+          "...ocoo..oocco..",
+          "...oyyo..oyyo...",
+          "...oooo..oooo...",
+          "................"
         ],
         frost: [
           "...oo......oo...",
@@ -650,6 +682,7 @@
       let vents = [];
       let icePatches = [];
       let iceSpikes = [];
+      let clouds = [];
       let projectiles = [];
       let particles = [];
       let shake = 0;
@@ -724,6 +757,18 @@
         lavaStreams = [];
         vents = [];
         icePatches = [];
+        clouds = [];
+        if (selectedMap === "sky") {
+          bushes = [];
+          walls = [];
+          clouds = [
+            { x: 400, y: 180, rx: 85, ry: 47 }, { x: 810, y: 180, rx: 90, ry: 48 },
+            { x: 1160, y: 310, rx: 85, ry: 47 }, { x: 300, y: 475, rx: 85, ry: 48 },
+            { x: 700, y: 650, rx: 90, ry: 48 }, { x: 1060, y: 615, rx: 85, ry: 47 },
+            { x: 420, y: 800, rx: 85, ry: 47 }, { x: 1230, y: 800, rx: 75, ry: 42 }
+          ];
+          return;
+        }
         if (selectedMap === "ice") {
           bushes = [];
           icePatches = [
@@ -863,6 +908,7 @@
           player.burning ? "BURNING!" : "",
           player.zapped ? "PLASMA BURN!" : "",
           onIce(player) ? "SLIPPERY ICE!" : "",
+          player.cloudFlight ? "CLOUD BOUNCE!" : "",
           player.hidden ? "HIDDEN" : inBush(player) ? "REVEALED" : "",
           player.healing ? "HEALING +12 HP/s" : ""
         ].filter(Boolean).join(" · ") || (player.heroId === "kito" ? "Aim at a wall + E" : player.heroId === "tubbs" ? "Aim where to land + E" : "Stand still to heal");
@@ -1169,7 +1215,31 @@
             rings.push({ x: entity.x, y: entity.y, radius: 8, maxRadius: 45, life: .3, maxLife: .3, color: "#dcecf3" });
           }
         }
-      }
+        }
+        function updateCloudFlight(entity, dt) {
+          const flight = entity.cloudFlight;
+          const step = Math.min(dt, flight.duration - flight.time);
+          moveEntity(entity, flight.vx * step, flight.vy * step);
+          flight.time += step;
+          if (flight.time >= flight.duration) entity.cloudFlight = null;
+        }
+        function updateCloudContacts() {
+          if (selectedMap !== "sky") return;
+          for (const entity of [player, ...bots]) {
+            if (!entity || entity.health <= 0 || entity.cloudFlight || entity.pounce || entity.ringFlight) continue;
+            const previous = entity.cloudContacts || new Set();
+            const current = clouds.filter(cloud => {
+              const x = (entity.x - cloud.x) / cloud.rx, y = (entity.y - cloud.y) / cloud.ry;
+              return x * x + y * y <= 1;
+            });
+            entity.cloudContacts = new Set(current);
+            if (!current.some(cloud => !previous.has(cloud))) continue;
+            const angle = Math.random() * Math.PI * 2;
+            entity.cloudFlight = { vx: Math.cos(angle) * 360, vy: Math.sin(angle) * 360, time: 0, duration: .65 };
+            rings.push({ x: entity.x, y: entity.y, radius: 8, maxRadius: 58, life: .35, maxLife: .35, color: "#ffffff" });
+            spawnBurst(entity.x, entity.y, "#e5faff", 12);
+          }
+        }
       function spawnBurst(x, y, color, count = 8) {
         for (let i = 0; i < count; i++) {
           const angle = Math.random() * Math.PI * 2;
@@ -1178,7 +1248,7 @@
         }
       }
       function activateAbility() {
-        if (!player || player.abilityTimer > 0 || player.pounce || player.ringFlight) return;
+        if (!player || player.abilityTimer > 0 || player.pounce || player.ringFlight || player.cloudFlight) return;
         if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
         player.revealTimer = 1.2;
         player.hidden = false;
@@ -1196,6 +1266,17 @@
             }
           }
           spawnBurst(player.x, player.y, player.accent, 20);
+        } else if (player.abilityType === "gust") {
+          rings.push({ x: player.x, y: player.y, radius: 15, maxRadius: 145, life: .5, maxLife: .5, color: "#e5faff" });
+          for (const bot of bots) {
+            const dx = bot.x - player.x, dy = bot.y - player.y;
+            const distance = Math.hypot(dx, dy);
+            if (bot.health <= 0 || distance >= 145 + bot.radius) continue;
+            damageBot(bot, 32, player.accent);
+            bot.stun = Math.max(bot.stun || 0, .35);
+            if (distance > 0) moveEntity(bot, dx / distance * 100, dy / distance * 100);
+          }
+          spawnBurst(player.x, player.y, "#e5faff", 20);
         } else if (player.abilityType === "crystals") {
           const hitTargets = new Set();
           for (let i = 0; i < 6; i++) {
@@ -1507,7 +1588,7 @@
           projectiles.push({
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
-            life: attackType === "claw" ? .6 : 1.5, age: 0, damage: shooter.damage,
+            life: attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
             radius: attackType === "explosive" || attackType === "lava" || attackType === "snowball" ? 8 : attackType === "pierce" ? 6 : 5,
             color: isPlayer ? shooter.accent : "#ff9b87", owner: isPlayer ? "player" : "bot",
             source: isPlayer ? player : shooter.source, attackType, pierce: attackType === "pierce" ? 2 : 0, hitTargets: new Set()
@@ -1601,7 +1682,10 @@
         const moveY = playerAlive ? (keys.has("s") || keys.has("arrowdown") ? 1 : 0) - (keys.has("w") || keys.has("arrowup") ? 1 : 0) + touch.y : 0;
         const magnitude = Math.max(1, Math.hypot(moveX, moveY));
         const wasPouncing = !!player.pounce;
-        if (player.pounce) {
+        const wasCloudFlying = !!player.cloudFlight;
+        if (wasCloudFlying) {
+          updateCloudFlight(player, dt);
+        } else if (player.pounce) {
           player.slideVX = 0;
           player.slideVY = 0;
           updatePounce(dt);
@@ -1624,6 +1708,10 @@
 
         for (const bot of bots) {
           if (bot.health <= 0) continue;
+          if (bot.cloudFlight) {
+            updateCloudFlight(bot, dt);
+            continue;
+          }
           if (bot.stun > 0) {
             bot.stun = Math.max(0, bot.stun - dt);
             if (selectedMap === "ice") moveOnSurface(bot, 0, 0, dt);
@@ -1737,7 +1825,8 @@
         updateWave(dt);
         updateLava(dt, playerAlive);
         updatePlasma(dt, playerAlive);
-        player.healing = !wasPouncing && !player.ringFlight && !player.burning && player.health > 0 && player.health < player.maxHealth &&
+        updateCloudContacts();
+        player.healing = !wasPouncing && !wasCloudFlying && !player.cloudFlight && !player.ringFlight && !player.burning && player.health > 0 && player.health < player.maxHealth &&
           Math.hypot(player.x - previousX, player.y - previousY) < .001;
         if (player.healing) player.health = Math.min(player.maxHealth, player.health + 12 * dt);
         updatePlayerHidden();
@@ -1762,7 +1851,8 @@
         ember: { title: "MELTDOWN!", tagline: "Ember erupts in a ring of lava geysers", duration: 3.6 },
         tubbs: { title: "BELLY QUAKE!", tagline: "Tubbs belly-flops the whole arena", duration: 3.6 },
         riptide: { title: "KING OF THE TIDES!", tagline: "Riptide dances in a whirlpool of sea foam", duration: 3.6 },
-        frost: { title: "ICE AGE!", tagline: "Frost raises a crown of glittering crystals", duration: 3.6 }
+        frost: { title: "ICE AGE!", tagline: "Frost raises a crown of glittering crystals", duration: 3.6 },
+        skye: { title: "SKY HIGH!", tagline: "Skye soars through a feather whirlwind", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -1774,7 +1864,7 @@
         iceSpikes = [];
         bombs = [];
         player.pounce = null;
-        for (const entity of [player, ...bots]) entity.ringFlight = null;
+        for (const entity of [player, ...bots]) { entity.ringFlight = null; entity.cloudFlight = null; }
         victory = { winner, heroId: winner.heroId, time: 0, tick: 0, playerWon: winner === player, flowers: [] };
         winner.stun = 0;
         winner.moving = false;
@@ -1809,6 +1899,11 @@
           v.tick = .05;
           particles.push({ x: w.x + (Math.random() - .5) * 260, y: w.y + 40, vx: (Math.random() - .5) * 40, vy: -120 - Math.random() * 120, life: 1.2, maxLife: 1.2, color: Math.random() < .5 ? "#ffd34d" : "#ff6a1f", size: 4, star: true });
           if (Math.random() < .12) rings.push({ x: w.x, y: w.y, radius: 10, maxRadius: 130, life: .5, maxLife: .5, color: "#ff8a2a" });
+        } else if (v.heroId === "skye" && v.tick <= 0) {
+          v.tick = .12;
+          const a = v.time * 4;
+          spawnBurst(w.x + Math.cos(a) * 90, w.y + Math.sin(a) * 60, w.accent, 6);
+          rings.push({ x: w.x, y: w.y, radius: 8, maxRadius: 125, life: .65, maxLife: .65, color: "#e5faff" });
         } else if (v.heroId === "frost" && v.tick <= 0) {
           v.tick = .15;
           const a = v.time * 3;
@@ -1849,6 +1944,7 @@
         if (victory.heroId === "kito") return Math.abs(Math.sin(t * Math.PI / .55)) * 60;
         if (victory.heroId === "ember") return 6 + Math.abs(Math.sin(t * 5)) * 14 + (Math.random() - .5) * 3;
         if (victory.heroId === "tubbs") return Math.sin((t % .9) / .9 * Math.PI) * 110;
+        if (victory.heroId === "skye") return 35 + Math.sin(t * 5) * 14;
         return Math.abs(Math.sin(t * 7)) * 10;
       }
       function drawVictoryWorld() {
@@ -1892,6 +1988,17 @@
               ctx.fillStyle = y > h - 12 ? "#fff1a8" : y % 12 ? "#ff8a2a" : "#ffd34d";
               ctx.fillRect(Math.round(gx - width / 2 + Math.sin(y * .3 + t * 9) * 2), Math.round(gy - y), width, 6);
             }
+          }
+        } else if (v.heroId === "skye") {
+          for (let i = 0; i < 10; i++) {
+            const a = t * 3 + i * Math.PI / 5;
+            const x = w.x + Math.cos(a) * 90, y = w.y - 35 + Math.sin(a) * 55;
+            ctx.save();
+            ctx.translate(x, y); ctx.rotate(a + Math.PI / 2);
+            ctx.fillStyle = i % 2 ? "#e5faff" : w.accent;
+            ctx.fillRect(-3, -10, 6, 20);
+            ctx.fillRect(-6, -6, 12, 10);
+            ctx.restore();
           }
         } else if (v.heroId === "frost") {
           for (let i = 0; i < 8; i++) {
@@ -1962,7 +2069,7 @@
       }
       function drawWorld() {
         const { width, height } = screen;
-        ctx.fillStyle = selectedMap === "reef" ? "#1d6f95" : selectedMap === "volcano" ? "#241a1a" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#806b35" : selectedMap === "ice" ? "#568ba7" : "#71965d";
+        ctx.fillStyle = selectedMap === "reef" ? "#1d6f95" : selectedMap === "volcano" ? "#241a1a" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#806b35" : selectedMap === "ice" ? "#568ba7" : selectedMap === "sky" ? "#539dcc" : "#71965d";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -1976,6 +2083,7 @@
         else if (selectedMap === "ring") drawBoxingRing();
         else if (selectedMap === "savanna") drawSavannaFloor();
         else if (selectedMap === "ice") drawIceFloor();
+        else if (selectedMap === "sky") drawSkyFloor();
         else {
         const ground = ctx.createLinearGradient(0, 0, world.width, world.height);
         ground.addColorStop(0, "#abc985");
@@ -2049,6 +2157,13 @@
             ctx.fillStyle = "#ff8a2a99";
             ctx.fillRect(-16, -3, 7, 6);
             ctx.fillRect(-22, -2, 4, 4);
+          } else if (p.attackType === "feather") {
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = "#fff2cb";
+            ctx.fillRect(-9, -3, 17, 6);
+            ctx.fillRect(-5, -6, 8, 12);
+            ctx.fillStyle = "#b9683a";
+            ctx.fillRect(-9, -1, 16, 2);
           } else if (p.attackType === "snowball") {
             ctx.shadowColor = "#b8efff";
             ctx.shadowBlur = 10;
@@ -2479,6 +2594,35 @@
           ctx.fillStyle = "#eef0f5"; ctx.fillRect(Math.floor(cx), Math.floor(cy) + 6, 8, 2);
         }
       }
+      function drawSkyFloor() {
+        const sky = ctx.createLinearGradient(0, 0, world.width, world.height);
+        sky.addColorStop(0, "#88dcff");
+        sky.addColorStop(1, "#777acb");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, world.width, world.height);
+        ctx.fillStyle = "#ffffff18";
+        for (let i = 0; i < 30; i++) {
+          const x = (i * 197 + 45) % world.width, y = (i * 337 + 70) % world.height;
+          ctx.fillRect(x, y, 35 + (i % 3) * 18, 5);
+          ctx.fillRect(x + 12, y - 5, 28, 5);
+        }
+        for (const cloud of clouds) {
+          const { x, y, rx, ry } = cloud;
+          ctx.fillStyle = "#5179ad77";
+          ctx.beginPath(); ctx.ellipse(x + 5, y + 9, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#d4edff";
+          ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath(); ctx.ellipse(x - rx * .42, y - ry * .18, rx * .38, ry * .42, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x, y - ry * .3, rx * .42, ry * .46, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(x + rx * .42, y - ry * .14, rx * .35, ry * .38, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#a9d8f8";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([9, 8]);
+          ctx.beginPath(); ctx.ellipse(x, y, rx - 8, ry - 8, 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.setLineDash([]);
+        }
+      }
       function drawIceFloor() {
         const snow = ctx.createLinearGradient(0, 0, world.width, world.height);
         snow.addColorStop(0, "#e5f7fb");
@@ -2695,7 +2839,8 @@
         const perch = entity.pounce?.phase === "perched" ? entity.pounce : null;
         const lift = (perch ? 26 : entity.pounce ? Math.sin((1 - entity.pounce.remaining / entity.pounce.total) * Math.PI) * (entity.pounce.height || 44) / viewTilt : 0) + victoryLift(entity);
         const visualX = perch ? perch.x : entity.x;
-        const flightLift = entity.ringFlight ? Math.sin(entity.ringFlight.time / entity.ringFlight.duration * Math.PI) * 100 / viewTilt : 0;
+        const flight = entity.ringFlight || entity.cloudFlight;
+        const flightLift = flight ? Math.sin(flight.time / flight.duration * Math.PI) * 100 / viewTilt : 0;
         const visualY = (perch ? perch.y : entity.y) - lift - flightLift;
         ctx.fillStyle = "#24372850";
         ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
