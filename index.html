@@ -158,7 +158,7 @@
       background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
     }
     .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
-    .fighters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
+    .fighters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
     .fighter {
       display: flex;
       flex-direction: column;
@@ -302,7 +302,8 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters, .maps { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters { grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .maps { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
@@ -419,6 +420,12 @@
               <span class="fighter-detail">Power hammer toss<br>Radiates electro shield</span>
               <span class="fighter-ability">E · Electro Shield</span>
             </button>
+            <button class="fighter" data-hero="gloop">
+              <canvas class="fighter-art" data-portrait="gloop" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Gloop</span><span class="fighter-role">Toxic blob</span>
+              <span class="fighter-detail">Lobs poison blobs over walls<br>Swallows & spits enemies</span>
+              <span class="fighter-ability">E · Gulp & Spit</span>
+            </button>
           </div>
           <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
@@ -490,7 +497,8 @@
         frost: { name: "Frost", color: "#a7e5f4", accent: "#eafcff", maxHealth: 140, speed: 225, damage: 25, cooldown: .62, projectileSpeed: 520, radius: 20, attackType: "snowball", ability: "CRYSTAL SURGE", abilityType: "crystals", abilityCooldown: 8 },
         skye: { name: "Skye", color: "#91422e", accent: "#ffbd32", maxHealth: 112, speed: 270, damage: 13, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "SKY BARRAGE", abilityType: "barrage", abilityCooldown: 9, flightDuration: 10, rockCooldown: 3 },
         nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 34, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 },
-        ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 34, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 }
+        ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 34, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 },
+        gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 26, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 }
       };
       const spritePixels = {
         astra: [
@@ -792,6 +800,36 @@
           ".......olllldo.odlllo...........",
           "......oddddddo.odddddo..........",
           "......oooooooo.ooooooo.........."
+        ],
+        gloop: [
+          "..........ooo...................",
+          ".........olhlo.......oo.........",
+          "..........ooo.......olho........",
+          "............oooooo...oo.........",
+          "..........oolllllloo............",
+          "........oolhhlhllllloo..........",
+          ".......olhhwllhllllggoo.........",
+          "......olhhlhllllllgggggo........",
+          ".....olhhlllllllmpggggggo.......",
+          ".....ollllllllpmppggggggo.......",
+          "....olllloooolllppggoooolo......",
+          "....ollloyywyollllloyywyoo......",
+          "....ollloyyoyollllloyyoyoo......",
+          "....ollllooooolllllloooogo......",
+          "...olllllllgggggggggglgggoo.....",
+          "...olllgooooooooooooooggggo.....",
+          "...ollgovvvvyvvvvyvvvvogggo.....",
+          "..olllgovvvvvvvvvvvvvvogggdo....",
+          "..olllgovvppvvvvvvvppvogggdo....",
+          "..olllggooooooooooooooggggdo....",
+          "..ollmpggggggggggggggggggddo....",
+          "..olpmppggggggggggggmpppggdo....",
+          "..ollppgggggggggggggppggggdo....",
+          "...olggggggggddggggggggggddo....",
+          "..oolggddggdddddggddggggdddoo...",
+          ".olllgddddddddddddddddddddgllo..",
+          ".ooddddddddddddddddddddddddoo...",
+          "..oooooooooooooooooooooooooo...."
         ]
       };
       const emberPalette = {
@@ -827,11 +865,15 @@
         o: "#151822", d: "#3a404f", m: "#6b7385", l: "#a5b0c2", s: "#cfd8e6",
         a: "#ff8c1a", y: "#ffdf4a"
       };
+      const gloopPalette = {
+        o: "#132914", d: "#276926", g: "#46b832", l: "#7ef03c", h: "#d4ff70",
+        p: "#8c3ce6", m: "#d67dff", y: "#fff36b", w: "#ffffff", v: "#240d33"
+      };
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null) {
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -937,6 +979,24 @@
           const puff = (elapsed * 2.4) % 1;
           context.fillStyle = puff < .5 ? "#dce6f5" : "#9aa7bd";
           context.fillRect(Math.round(10 + puff * 6), Math.round(-48 - puff * 12), 4, 4);
+        } else if (heroId === "gloop" && pose) {
+          // Rising toxic slime bubbles & bloated belly pulse when swallowing an opponent!
+          const bub = (elapsed * 2.6) % 1;
+          context.fillStyle = "#132914";
+          context.fillRect(Math.round(-12 + Math.sin(elapsed * 4) * 3), Math.round(-42 - bub * 14), 6, 6);
+          context.fillStyle = bub < .5 ? "#c4ff4d" : "#b85cff";
+          context.fillRect(Math.round(-11 + Math.sin(elapsed * 4) * 3), Math.round(-41 - bub * 14), 4, 4);
+          if (pose.gulp?.phase === "swallowed") {
+            const wiggle = Math.round(Math.sin(elapsed * 22) * 2);
+            context.fillStyle = "#132914";
+            context.fillRect(-16 + wiggle, -24, 32, 18);
+            context.fillStyle = "#7ef03c";
+            context.fillRect(-14 + wiggle, -22, 28, 14);
+            context.fillStyle = "#b85cff";
+            context.fillRect(-8 + wiggle, -18, 16, 8);
+            context.fillStyle = "#fff36b";
+            context.fillRect(-4 + wiggle, -16, 8, 4);
+          }
         } else if (heroId === "frost") {
           context.save();
           context.translate(5, -9);
@@ -998,6 +1058,8 @@
       let ironDrones = [];
       let droneLasers = [];
       let droneLaserTimer = 0;
+      let poisonBlobs = [];
+      let poisonPools = [];
       let critTexts = [];
       let rings = [];
       let keys = new Set();
@@ -1234,6 +1296,8 @@
         iceSpikes = [];
         tidalWaves = [];
         shadowBeams = [];
+        poisonBlobs = [];
+        poisonPools = [];
         critTexts = [];
         rings = [];
         shake = 0;
@@ -1253,13 +1317,15 @@
         healthFill.style.background = player.health / player.maxHealth < .3 ? "#ff6e69" : "#6bea9a";
         opponentsLabel.textContent = bots.filter(b => b.health > 0).length;
         const flight = player.skyFlight;
-        abilityName.textContent = flight ? "DROP ROCK" : player.ability;
+        const holding = player.gulp?.phase === "swallowed";
+        abilityName.textContent = flight ? "DROP ROCK" : holding ? "SPIT OUT!" : player.ability;
         touchAttack.disabled = player.health <= 0 || !!flight;
-        touchSuper.disabled = player.health > 0 && player.abilityTimer > 0;
+        touchSuper.disabled = player.health > 0 && !holding && player.abilityTimer > 0;
         touchSuper.classList.toggle("cooldown", touchSuper.disabled);
-        touchSuper.textContent = player.health <= 0 ? "EXIT" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : flight ? "ROCK" : "SUPER";
-        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : flight ? "Drop rock" : "Use super");
+        touchSuper.textContent = player.health <= 0 ? "EXIT" : holding ? "SPIT" : player.abilityTimer > 0 ? `${player.abilityTimer.toFixed(1)}s` : flight ? "ROCK" : "SUPER";
+        touchSuper.setAttribute("aria-label", player.health <= 0 ? "Exit match" : holding ? "Spit enemy" : flight ? "Drop rock" : "Use super");
         fighterStatus.textContent = player.health <= 0 ? "ELIMINATED" : [
+          holding ? "SWALLOWED! AIM + E TO SPIT" : "",
           player.pounce ? player.pounce.phase === "perched" ? "PERCHED — BURST INCOMING!" : player.pounce.phase === "slam" ? "BELLY SLAM!" : "POUNCING" : "",
           wave.warning > 0 ? "WAVE INCOMING!" : wave.active > 0 ? "WAVE PUSH ↑" : "",
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
@@ -1310,6 +1376,8 @@
         iceSpikes = [];
         skyDrops = [];
         tidalWaves = [];
+        poisonBlobs = [];
+        poisonPools = [];
         rings = [];
         hud.hidden = true;
         overlay.hidden = false;
@@ -1613,7 +1681,14 @@
         }
       }
       function activateAbility() {
-        if (!player || player.health <= 0 || player.abilityTimer > 0 || player.pounce || player.ringFlight || player.cloudFlight) return;
+        if (!player || player.health <= 0 || player.pounce || player.ringFlight || player.cloudFlight) return;
+        if (player.gulp?.phase === "swallowed") {
+          if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
+          spitSwallowedBot();
+          updateHud();
+          return;
+        }
+        if (player.abilityTimer > 0 || player.gulp) return;
         if (player.skyFlight) {
           skyDrops.push({ x: player.x, y: player.y, age: 0, duration: .5, height: skyFlightLift(player) });
           player.abilityTimer = player.rockCooldown;
@@ -1693,6 +1768,19 @@
           player.electroShield = { time: 4.5, maxTime: 4.5, radius: 116, tick: 0 };
           rings.push({ x: player.x, y: player.y, radius: 22, maxRadius: 124, life: .45, maxLife: .45, color: "#ffdf4a" });
           rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 96, life: .35, maxLife: .35, color: "#58e8ff" });
+        } else if (player.abilityType === "gulpSpit") {
+          // Lunge forward with wide toxic jaws to swallow an opponent whole, then spit them out!
+          player.gulp = {
+            phase: "lunge",
+            vx: Math.cos(player.angle) * 640,
+            vy: Math.sin(player.angle) * 640,
+            remaining: .3,
+            total: .3,
+            target: null
+          };
+          player.invulnerable = .35;
+          rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 72, life: .32, maxLife: .32, color: "#9dff4d" });
+          spawnBurst(player.x, player.y, "#7ef03c", 14);
           spawnBurst(player.x, player.y, "#ffdf4a", 20);
           spawnBurst(player.x, player.y, "#58e8ff", 10);
         } else if (player.abilityType === "slam") {
@@ -1926,6 +2014,190 @@
           }
         }
         if (s.time <= 0) player.electroShield = null;
+      }
+      function lobPoisonBlob(sx, sy, tx, ty, opts = {}) {
+        const dist = Math.hypot(tx - sx, ty - sy);
+        poisonBlobs.push({
+          sx, sy, x: sx, y: sy, tx, ty, z: 0, time: 0,
+          flight: opts.flight || (.46 + dist / 1050),
+          height: opts.height || (120 + dist * .22),
+          radius: opts.radius || 48,
+          damage: opts.damage || 26,
+          poolRadius: opts.poolRadius || 56,
+          poolLife: opts.poolLife || 3.6,
+          big: !!opts.big
+        });
+      }
+      function spitSwallowedBot() {
+        const g = player?.gulp;
+        if (!g || g.phase !== "swallowed") return;
+        const bot = g.target;
+        player.gulp = null;
+        if (!bot || bot.health <= 0) return;
+        bot.swallowed = false;
+        const a = player.angle;
+        const reach = 340;
+        let tx = clamp(player.x + Math.cos(a) * reach, 50, world.width - 50);
+        let ty = clamp(player.y + Math.sin(a) * reach, 50, world.height - 50);
+        // Nudge landing point out of a wall if needed so the spat bot never gets stuck inside geometry.
+        for (let step = 0; step < 8 && walls.some(w => collidesCircleRect(tx, ty, bot.radius + 2, w)); step++) {
+          tx = clamp(tx - Math.cos(a) * 32, 50, world.width - 50);
+          ty = clamp(ty - Math.sin(a) * 32, 50, world.height - 50);
+        }
+        bot.x = player.x + Math.cos(a) * 24;
+        bot.y = player.y + Math.sin(a) * 24;
+        bot.spitFlight = { sx: bot.x, sy: bot.y, tx, ty, time: 0, duration: .46, height: 96 };
+        bot.stun = 1.1;
+        player.superAnimation = .55;
+        rings.push({ x: player.x + Math.cos(a) * 28, y: player.y + Math.sin(a) * 28, radius: 10, maxRadius: 64, life: .32, maxLife: .32, color: "#c4ff4d" });
+        spawnBurst(player.x + Math.cos(a) * 28, player.y + Math.sin(a) * 28, "#7ef03c", 16);
+        spawnBurst(player.x + Math.cos(a) * 28, player.y + Math.sin(a) * 28, "#b85cff", 8);
+      }
+      function updateGulp(dt, playerAlive) {
+        // 1) Update any bots currently flying through the air after being spat out.
+        for (const bot of bots) {
+          if (!bot.spitFlight) continue;
+          const f = bot.spitFlight;
+          f.time = Math.min(f.duration, f.time + dt);
+          const t = f.time / f.duration;
+          bot.x = f.sx + (f.tx - f.sx) * t;
+          bot.y = f.sy + (f.ty - f.sy) * t;
+          if (Math.random() < .55) particles.push({ x: bot.x, y: bot.y - Math.sin(t * Math.PI) * f.height, vx: (Math.random() - .5) * 40, vy: (Math.random() - .5) * 40, life: .26, maxLife: .26, color: Math.random() < .5 ? "#7ef03c" : "#b85cff", size: 4 });
+          if (t >= 1) {
+            bot.spitFlight = null;
+            if (bot.health > 0) {
+              damageBot(bot, 46, "#c4ff4d");
+              bot.stun = Math.max(bot.stun || 0, .9);
+              bot.poison = Math.max(bot.poison || 0, 3.0);
+              critTexts.push({ x: bot.x, y: bot.y - 46, life: .95, maxLife: .95, text: "SPIT! -46", color: "#c4ff4d" });
+            }
+            rings.push({ x: bot.x, y: bot.y, radius: 12, maxRadius: 88, life: .42, maxLife: .42, color: "#7ef03c" });
+            spawnBurst(bot.x, bot.y, "#7ef03c", 20);
+            spawnBurst(bot.x, bot.y, "#b85cff", 10);
+            shake = Math.max(shake, .28);
+            poisonPools.push({ x: bot.x, y: bot.y, radius: 70, life: 4.0, maxLife: 4.0, seed: Math.random() * 10 });
+            for (const other of bots) {
+              if (other === bot || other.health <= 0 || other.swallowed) continue;
+              const dx = other.x - bot.x, dy = other.y - bot.y, dist = Math.hypot(dx, dy);
+              if (dist < 82 + other.radius) {
+                damageBot(other, 28, "#c4ff4d");
+                other.poison = Math.max(other.poison || 0, 2.5);
+                if (dist > 0) moveEntity(other, dx / dist * 34, dy / dist * 34);
+              }
+            }
+          }
+        }
+        // 2) Update Gloop's active swallow state (lunge -> swallowed -> spit).
+        if (!player?.gulp) return;
+        const g = player.gulp;
+        if (!playerAlive) {
+          if (g.target) { g.target.swallowed = false; g.target.x = player.x; g.target.y = player.y; }
+          player.gulp = null;
+          return;
+        }
+        if (g.phase === "lunge") {
+          const step = Math.min(dt, g.remaining);
+          moveEntity(player, g.vx * step, g.vy * step);
+          g.remaining -= step;
+          if (Math.random() < .6) spawnBurst(player.x, player.y, "#7ef03c", 2);
+          // Check if any living bot is within gulp jaws!
+          let caught = null, best = Infinity;
+          for (const bot of bots) {
+            if (bot.health <= 0 || bot.swallowed || bot.spitFlight) continue;
+            const d = Math.hypot(bot.x - player.x, bot.y - player.y);
+            if (d < player.radius + bot.radius + 44 && d < best) { best = d; caught = bot; }
+          }
+          if (caught) {
+            caught.swallowed = true;
+            caught.stun = 1.4;
+            caught.x = player.x;
+            caught.y = player.y;
+            player.gulp = { phase: "swallowed", target: caught, remaining: 1.15, total: 1.15 };
+            rings.push({ x: player.x, y: player.y, radius: 10, maxRadius: 68, life: .35, maxLife: .35, color: "#c4ff4d" });
+            spawnBurst(player.x, player.y, "#b85cff", 14);
+            critTexts.push({ x: player.x, y: player.y - 46, life: .85, maxLife: .85, text: "GULP!", color: "#c4ff4d" });
+            return;
+          }
+          if (g.remaining <= 0) {
+            // Nobody caught in jaws -> spit a 3-blob mega toxic fan over walls so the super always pays off!
+            player.gulp = null;
+            for (let i = -1; i <= 1; i++) {
+              const a = player.angle + i * .26;
+              const reach = 240 + (i === 0 ? 50 : 0);
+              const tx = clamp(player.x + Math.cos(a) * reach, 44, world.width - 44);
+              const ty = clamp(player.y + Math.sin(a) * reach, 44, world.height - 44);
+              lobPoisonBlob(player.x, player.y, tx, ty, { damage: 30, radius: 58, poolRadius: 66, poolLife: 4.2, height: 145, big: true });
+            }
+            spawnBurst(player.x, player.y, "#c4ff4d", 16);
+          }
+        } else if (g.phase === "swallowed") {
+          const bot = g.target;
+          g.remaining -= dt;
+          if (!bot || bot.health <= 0) {
+            if (bot) bot.swallowed = false;
+            player.gulp = null;
+            rings.push({ x: player.x, y: player.y, radius: 10, maxRadius: 72, life: .35, maxLife: .35, color: "#c4ff4d" });
+            spawnBurst(player.x, player.y, "#7ef03c", 18);
+            return;
+          }
+          bot.x = player.x;
+          bot.y = player.y;
+          bot.health -= 14 * dt;
+          if (bot.health <= 0) {
+            bot.swallowed = false;
+            player.gulp = null;
+            spawnBurst(player.x, player.y, "#7ef03c", 22);
+            critTexts.push({ x: player.x, y: player.y - 46, life: .9, maxLife: .9, text: "DIGESTED!", color: "#c4ff4d" });
+            return;
+          }
+          if (g.remaining <= 0) spitSwallowedBot();
+        }
+      }
+      function updatePoisonBlobs(dt) {
+        for (const blob of poisonBlobs) {
+          blob.time += dt;
+          const t = Math.min(1, blob.time / blob.flight);
+          blob.x = blob.sx + (blob.tx - blob.sx) * t;
+          blob.y = blob.sy + (blob.ty - blob.sy) * t;
+          blob.z = Math.sin(t * Math.PI) * blob.height;
+          if (t >= 1) {
+            blob.done = true;
+            rings.push({ x: blob.tx, y: blob.ty, radius: 8, maxRadius: blob.radius, life: .35, maxLife: .35, color: "#9dff4d" });
+            spawnBurst(blob.tx, blob.ty, "#7ef03c", blob.big ? 16 : 10);
+            spawnBurst(blob.tx, blob.ty, "#b85cff", blob.big ? 8 : 4);
+            for (const bot of bots) {
+              if (bot.health <= 0 || bot.swallowed) continue;
+              if (Math.hypot(bot.x - blob.tx, bot.y - blob.ty) < blob.radius + bot.radius) {
+                damageBot(bot, blob.damage, "#c4ff4d");
+                bot.poison = Math.max(bot.poison || 0, 2.6);
+              }
+            }
+            if (!walls.some(w => collidesCircleRect(blob.tx, blob.ty, 6, w))) {
+              poisonPools.push({ x: blob.tx, y: blob.ty, radius: blob.poolRadius, life: blob.poolLife, maxLife: blob.poolLife, seed: Math.random() * 10 });
+            }
+          }
+        }
+        poisonBlobs = poisonBlobs.filter(b => !b.done);
+        for (const pool of poisonPools) {
+          pool.life -= dt;
+          for (const bot of bots) {
+            if (bot.health <= 0 || bot.swallowed || bot.spitFlight) continue;
+            if (Math.hypot(bot.x - pool.x, bot.y - pool.y) < pool.radius + bot.radius * .5) {
+              bot.health -= 18 * dt;
+              bot.poison = Math.max(bot.poison || 0, .6);
+              if (bot.health <= 0) spawnBurst(bot.x, bot.y, "#7ef03c", 17);
+            }
+          }
+        }
+        poisonPools = poisonPools.filter(p => p.life > 0);
+        // Lingering poison DoT on poisoned bots.
+        for (const bot of bots) {
+          if (bot.health <= 0 || bot.swallowed || !(bot.poison > 0)) continue;
+          bot.poison = Math.max(0, bot.poison - dt);
+          bot.health -= 8 * dt;
+          if (Math.random() < .18) particles.push({ x: bot.x + (Math.random() - .5) * 16, y: bot.y - 16, vx: 0, vy: -34, life: .35, maxLife: .35, color: "#9dff4d", size: 4 });
+          if (bot.health <= 0) spawnBurst(bot.x, bot.y, "#7ef03c", 17);
+        }
       }
       function updateIronDrones(dt, playerAlive) {
         if (selectedMap !== "ironcity") return;
@@ -2169,6 +2441,24 @@
         if (isPlayer && shooter.attackType === "kick") return kick(angle);
         if (isPlayer && shooter.attackType === "tail") return kick(angle, true);
         if (isPlayer && shooter.attackType === "dagger") return daggerSlash(angle);
+        if (isPlayer && shooter.attackType === "poisonLob") {
+          let reach = 235;
+          if (pointer.active) {
+            reach = clamp(Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y), 80, 360);
+          } else {
+            let bestDist = Infinity;
+            for (const bot of bots) {
+              if (bot.health <= 0 || bot.swallowed) continue;
+              const d = Math.hypot(bot.x - player.x, bot.y - player.y);
+              if (d < 360 && d < bestDist) { bestDist = d; reach = clamp(d, 80, 360); }
+            }
+          }
+          const tx = clamp(player.x + Math.cos(angle) * reach, 44, world.width - 44);
+          const ty = clamp(player.y + Math.sin(angle) * reach, 44, world.height - 44);
+          lobPoisonBlob(player.x, player.y, tx, ty, { damage: shooter.damage, radius: 48, poolRadius: 56, poolLife: 3.6, height: 125 + reach * .2 });
+          spawnBurst(player.x + Math.cos(angle) * 20, player.y + Math.sin(angle) * 20, "#9dff4d", 6);
+          return;
+        }
         for (let i = 0; i < count; i++) {
           const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
           const a = angle + offset;
@@ -2304,8 +2594,12 @@
           player.slideVX = 0;
           player.slideVY = 0;
           updatePounce(dt);
+        } else if (player.gulp?.phase === "lunge") {
+          player.slideVX = 0;
+          player.slideVY = 0;
         } else if (playerAlive) {
-          moveOnSurface(player, moveX / magnitude * player.speed * dt, moveY / magnitude * player.speed * dt, dt);
+          const speedScale = player.gulp?.phase === "swallowed" ? .82 : 1;
+          moveOnSurface(player, moveX / magnitude * player.speed * speedScale * dt, moveY / magnitude * player.speed * speedScale * dt, dt);
         }
         followCamera(playerAlive ? player : bots.find(bot => bot.health > 0) || player);
         if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
@@ -2325,7 +2619,7 @@
         updatePlayerHidden();
 
         for (const bot of bots) {
-          if (bot.health <= 0) continue;
+          if (bot.health <= 0 || bot.swallowed || bot.spitFlight) continue;
           if (bot.cloudFlight) {
             updateCloudFlight(bot, dt);
             continue;
@@ -2442,6 +2736,8 @@
         updateShadowBeams(dt);
         updateDarkKnights(dt, playerAlive);
         updateElectroShield(dt, playerAlive);
+        updateGulp(dt, playerAlive);
+        updatePoisonBlobs(dt);
         updateIronDrones(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
@@ -2477,7 +2773,8 @@
         frost: { title: "ICE AGE!", tagline: "Frost raises a crown of glittering crystals", duration: 3.6 },
         skye: { title: "SKY HIGH!", tagline: "Skye soars through a feather whirlwind", duration: 3.6 },
         nyx: { title: "SHADOW ECLIPSE!", tagline: "Nyx summons pillars of dark shadow", duration: 3.6 },
-        ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 }
+        ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 },
+        gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -2489,6 +2786,8 @@
         shadowBeams = [];
         darkKnights = [];
         droneLasers = [];
+        poisonBlobs = [];
+        poisonPools = [];
         critTexts = [];
         iceSpikes = [];
         bombs = [];
@@ -2541,6 +2840,11 @@
           rings.push({ x: w.x, y: w.y, radius: 18, maxRadius: 126, life: .48, maxLife: .48, color: Math.random() < .6 ? "#ffdf4a" : "#58e8ff" });
           const a = Math.random() * Math.PI * 2;
           particles.push({ x: w.x + Math.cos(a) * 90, y: w.y - 30 + Math.sin(a) * 60, vx: Math.cos(a) * 60, vy: -80, life: .55, maxLife: .55, color: Math.random() < .5 ? "#ffdf4a" : "#58e8ff", size: 5, star: true });
+        } else if (v.heroId === "gloop" && v.tick <= 0) {
+          v.tick = .15;
+          const a = Math.random() * Math.PI * 2;
+          rings.push({ x: w.x, y: w.y, radius: 16, maxRadius: 120, life: .48, maxLife: .48, color: Math.random() < .6 ? "#9dff4d" : "#b85cff" });
+          particles.push({ x: w.x + Math.cos(a) * 84, y: w.y + Math.sin(a) * 52, vx: Math.cos(a) * 45, vy: -115, life: .7, maxLife: .7, color: Math.random() < .5 ? "#c4ff4d" : "#b85cff", size: 6, star: Math.random() < .4 });
         } else if (v.heroId === "nyx" && v.tick <= 0) {
           v.tick = .14;
           const a = v.time * 3.2;
@@ -2600,6 +2904,7 @@
         if (victory.heroId === "tubbs") return Math.sin((t % .9) / .9 * Math.PI) * 110;
         if (victory.heroId === "skye") return 35 + Math.sin(t * 5) * 14;
         if (victory.heroId === "riptide") return 10 + Math.abs(Math.sin(t * 5.5)) * 18;
+        if (victory.heroId === "gloop") return Math.abs(Math.sin(t * 6)) * 28;
         return Math.abs(Math.sin(t * 7)) * 10;
       }
       function drawVictoryWorld() {
@@ -2731,6 +3036,19 @@
           for (let i = 0; i < 6; i++) {
             const a = t * 4.2 + i * Math.PI / 3;
             pixelStar(w.x + Math.cos(a) * pulse * .9, w.y - 24 + Math.sin(a) * pulse * .55, 7, i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1526", 2);
+          }
+        } else if (v.heroId === "gloop") {
+          // Bubbling 8-bit toxic slime pool + orbiting acid globs.
+          pixelEllipse(w.x, w.y + 4, 114, 76, "#132914", 4);
+          pixelEllipse(w.x, w.y + 4, 108, 70, "#276926", 4);
+          pixelEllipse(w.x, w.y + 4, 88, 56, "#46b832", 4);
+          pixelRing(w.x, w.y + 4, 96, 62, "#c4ff4d", 4, 4);
+          for (let i = 0; i < 8; i++) {
+            const a = t * 3 + i * Math.PI / 4;
+            const bx = px(w.x + Math.cos(a) * 86, 2), by = px(w.y - 18 + Math.sin(a) * 48 - Math.abs(Math.sin(t * 5 + i)) * 22, 2);
+            ctx.fillStyle = "#132914"; ctx.fillRect(bx - 8, by - 8, 16, 16);
+            ctx.fillStyle = i % 2 ? "#7ef03c" : "#9c42f5"; ctx.fillRect(bx - 6, by - 6, 12, 12);
+            ctx.fillStyle = "#eaff9c"; ctx.fillRect(bx - 4, by - 4, 4, 4);
           }
         } else if (v.heroId === "nyx") {
           // Glowing purple runic spell circle + 6 rising 8-bit dark shadow beam pillars.
@@ -2941,6 +3259,7 @@
         ctx.strokeRect(10, 10, world.width - 20, world.height - 20);
         }
         for (const beam of shadowBeams) drawShadowBeamGround(beam);
+        drawPoisonPools();
         for (const field of fields) {
           const pulse = .92 + Math.sin(elapsed * 5) * .05;
           const r = field.radius * pulse;
@@ -3113,8 +3432,8 @@
           ...iceSpikes.map(spike => ({ depth: spike.y, draw: () => drawIceSpike(spike) })),
           ...bushes.map(bush => ({ depth: bush.y + bush.radius * .45, draw: () => drawBush(bush.x, bush.y, bush.radius) })),
           ...darkKnights.map(k => ({ depth: k.y + k.radius * .7, draw: () => drawDarkKnight(k) })),
-          ...bots.filter(bot => bot.health > 0 && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
-            .map(bot => ({ depth: bot.y + bot.radius * .7, draw: () => drawFighter(bot, bot.angle, true) }))
+          ...bots.filter(bot => bot.health > 0 && !bot.swallowed && (mode !== "playing" || bot === observer || canSeeSavannaBot(bot, observer)))
+            .map(bot => ({ depth: bot.spitFlight ? Infinity : bot.y + bot.radius * .7, draw: () => drawFighter(bot, bot.angle, true) }))
         ];
         if (player && (mode === "playing" || mode === "victory") && player.health > 0) scene.push({ depth: player.skyFlight ? Infinity : player.pounce?.phase === "perched" ? player.pounce.wall.y + player.pounce.wall.h + 1 : player.y + player.radius * .7, draw: () => drawFighter(player, player.angle, false) });
         scene.sort((a, b) => a.depth - b.depth);
@@ -3147,6 +3466,7 @@
         if (selectedMap === "reef") drawWaveOverlay();
         if (selectedMap === "moon") drawPlasmaGeysers();
         drawBombs();
+        drawPoisonBlobs();
         drawVictoryWorld();
         ctx.restore();
         drawVictoryBanner();
@@ -3406,6 +3726,52 @@
           ctx.fillStyle = "#ffed56";
           ctx.fillRect(bx - size / 4, by - size / 4, Math.max(4, size / 2), Math.max(4, size / 2));
           if (Math.random() < .32) particles.push({ x: bomb.x, y: by, vx: 0, vy: 0, life: .28, maxLife: .28, color: "#ff8a2a", size: 4 });
+        }
+      }
+      function drawPoisonPools() {
+        for (const pool of poisonPools) {
+          const fade = Math.min(1, pool.life / .6);
+          const r = pool.radius;
+          ctx.save();
+          ctx.globalAlpha = fade * .92;
+          pixelEllipse(pool.x, pool.y, r + 3, r * .72 + 3, "#132914", 4);
+          pixelEllipse(pool.x, pool.y, r, r * .72, "#2e8a2c", 4);
+          pixelEllipse(pool.x, pool.y, r * .78, r * .54, "#5be038", 4);
+          for (let i = 0; i < 4; i++) {
+            const phase = (elapsed * 1.9 + pool.seed + i * .37) % 1;
+            const bx = px(pool.x + Math.cos(pool.seed + i * 2.1) * r * .52, 2);
+            const by = px(pool.y + Math.sin(pool.seed + i * 2.1) * r * .34 - phase * 10, 2);
+            const bs = phase < .7 ? 6 : 4;
+            ctx.fillStyle = "#132914"; ctx.fillRect(bx - bs / 2 - 2, by - bs / 2 - 2, bs + 4, bs + 4);
+            ctx.fillStyle = i % 2 ? "#c4ff4d" : "#b85cff"; ctx.fillRect(bx - bs / 2, by - bs / 2, bs, bs);
+          }
+          ctx.restore();
+        }
+      }
+      function drawPoisonBlobs() {
+        for (const blob of poisonBlobs) {
+          const t = Math.min(1, blob.time / blob.flight);
+          // Landing telegraph ring on the ground.
+          pixelEllipse(blob.tx, blob.ty, blob.radius * t, blob.radius * .72 * t, "rgba(126, 240, 60, .2)", 4);
+          pixelRing(blob.tx, blob.ty, blob.radius, blob.radius * .72, "#132914", 4, 4);
+          pixelRing(blob.tx, blob.ty, blob.radius, blob.radius * .72, "#9dff4d", 2, 4);
+          // Ground shadow directly beneath the airborne blob.
+          pixelEllipse(blob.x, blob.y, blob.big ? 16 : 12, blob.big ? 9 : 7, "#0c1f0e66", 2);
+          // Arcing dark-outlined 8-bit toxic poison blob flying over walls!
+          const size = blob.big ? 20 : 14;
+          const bx = px(blob.x, 2), by = px(blob.y - blob.z / viewTilt, 2);
+          ctx.fillStyle = "#132914";
+          ctx.fillRect(bx - size / 2 - 2, by - size / 2 - 2, size + 4, size + 4);
+          ctx.fillRect(bx - size / 2 + 2, by - size / 2 - 4, size - 4, size + 8);
+          ctx.fillStyle = "#46b832";
+          ctx.fillRect(bx - size / 2, by - size / 2, size, size);
+          ctx.fillStyle = "#9dff4d";
+          ctx.fillRect(bx - size / 2 + 2, by - size / 2 + 2, size - 4, size - 6);
+          ctx.fillStyle = "#b85cff";
+          ctx.fillRect(bx + 1, by, 4, 4);
+          ctx.fillStyle = "#eaffb5";
+          ctx.fillRect(bx - size / 2 + 2, by - size / 2 + 2, 4, 4);
+          if (Math.random() < .38) particles.push({ x: blob.x, y: by, vx: (Math.random() - .5) * 20, vy: 15, life: .25, maxLife: .25, color: Math.random() < .6 ? "#7ef03c" : "#b85cff", size: 4 });
         }
       }
       function drawVolcano(wall) {
@@ -4087,7 +4453,7 @@
           ctx.font = '900 18px "Courier New", monospace';
           ctx.fillStyle = "#12061f";
           ctx.fillText(c.text, px(c.x, 2) + 2, px(c.y, 2) + 2);
-          ctx.fillStyle = "#ff9eff";
+          ctx.fillStyle = c.color || "#ff9eff";
           ctx.fillText(c.text, px(c.x, 2), px(c.y, 2));
           ctx.restore();
         }
@@ -4539,6 +4905,12 @@
             ctx.fillStyle = "#151822"; ctx.fillRect(16, -6, tip - 12, 12);
             ctx.fillStyle = "#ff991c"; ctx.fillRect(18, -4, tip - 16, 8);
             pixelStar(tip, 0, 9, "#ffdf4a", "#ffffff", "#151822", 2);
+          } else if (entity.heroId === "gloop") {
+            const tip = px(30 + pulse * 14, 2);
+            ctx.fillStyle = "#132914"; ctx.fillRect(14, -8, tip - 10, 16);
+            ctx.fillStyle = "#7ef03c"; ctx.fillRect(16, -6, tip - 14, 12);
+            ctx.fillStyle = "#b85cff"; ctx.fillRect(tip - 8, -4, 6, 8);
+            ctx.fillStyle = "#eaff9c"; ctx.fillRect(tip - 4, -2, 4, 4);
           } else if (entity.heroId === "ember") {
             const tip = px(44 + pulse * 14, 2);
             ctx.fillStyle = "#261012"; ctx.fillRect(16, -10, tip - 14, 20);
@@ -4574,10 +4946,11 @@
         const visualX = perch ? perch.x : entity.x;
         const flight = entity.ringFlight || entity.cloudFlight;
         const flightLift = flight ? Math.sin(flight.time / flight.duration * Math.PI) * 100 / viewTilt : 0;
+        const spitLift = entity.spitFlight ? Math.sin(entity.spitFlight.time / entity.spitFlight.duration * Math.PI) * entity.spitFlight.height / viewTilt : 0;
         const skyLift = entity.skyFlight ? skyFlightLift(entity) : 0;
         const frostJump = entity.heroId === "frost" && entity.superAnimation > .58
           ? Math.sin((.8 - entity.superAnimation) / .22 * Math.PI) * 24 / viewTilt : 0;
-        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - skyLift - frostJump;
+        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump;
         ctx.fillStyle = "#24372850";
         ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
         ctx.save();
@@ -4621,11 +4994,18 @@
           ctx.translate(0, -20);
           ctx.rotate((1 - entity.pounce.remaining / entity.pounce.total) * Math.PI * 2);
           ctx.translate(0, 20);
+        } else if (entity.spitFlight) {
+          ctx.translate(0, -20);
+          ctx.rotate(entity.spitFlight.time * 16);
+          ctx.translate(0, 20);
         } else if (entity.heroId === "tubbs" && step) {
           ctx.rotate(step * .04);
         }
         ctx.translate(-recoil, -recoil * .4);
-        if (entity.superAnimation > 0) ctx.scale(1 + Math.sin(entity.superAnimation / .8 * Math.PI) * .08, 1);
+        if (entity.gulp?.phase === "swallowed") {
+          const wobble = Math.sin(elapsed * 20) * .06;
+          ctx.scale(1.26 + wobble, 1.16 - wobble);
+        } else if (entity.superAnimation > 0) ctx.scale(1 + Math.sin(entity.superAnimation / .8 * Math.PI) * .08, 1);
         drawPixelSprite(ctx, entity.heroId, perch && Math.floor(elapsed * 16) % 2 ? "#fff1b8" : entity.color, entity.accent, step, entity);
         ctx.restore();
         if (entity.heroId !== "skye") drawCombatAnimation(entity);
