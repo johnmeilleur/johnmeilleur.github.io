@@ -158,7 +158,7 @@
       background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
     }
     .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
-    .fighters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
+    .fighters { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
     .fighter {
       display: flex;
       flex-direction: column;
@@ -176,17 +176,17 @@
     }
     .fighter:hover { transform: translateY(-3px); background: linear-gradient(155deg, #344a67, #22344d 70%); }
     .fighter.selected { border-color: #ffd369; background: linear-gradient(155deg, #53452e, #302d34); box-shadow: inset 0 0 0 1px #ffd36955, 0 8px 24px #0003; }
-    .fighter-art { display: block; width: 42px; height: 42px; margin: 0 auto 1px; image-rendering: pixelated; cursor: inherit; aspect-ratio: auto; }
-    .fighter-name { display: block; margin-top: 2px; font-size: 14px; font-weight: 900; }
-    .fighter-role { display: block; margin-top: 1px; color: #ffd369; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .fighter-art { display: block; width: 44px; height: 44px; margin: 0 auto 2px; image-rendering: pixelated; cursor: inherit; aspect-ratio: auto; }
+    .fighter-name { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; }
+    .fighter-role { display: block; margin-top: 1px; color: #ffd369; font-size: 8.5px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
     .fighter-detail, .fighter-ability { display: none; }
-    .maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
+    .maps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
     .map-choice {
-      display: flex; align-items: center; justify-content: center; min-width: 0; gap: 10px; padding: 7px 10px; border: 1px solid #ffffff20; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; min-width: 0; gap: 8px; padding: 7px 8px; border: 1px solid #ffffff20; border-radius: 12px;
       color: #f6f7fb; background: #1d2b40; font: inherit; text-align: left; cursor: pointer;
     }
     .map-choice.selected { border-color: #7fe3ff; background: #1f3b52; box-shadow: inset 0 0 0 1px #7fe3ff55; }
-    .map-swatch { flex: none; width: 34px; height: 26px; border-radius: 6px; image-rendering: pixelated; }
+    .map-swatch { flex: none; width: 32px; height: 24px; border-radius: 6px; image-rendering: pixelated; }
     .map-swatch.meadow { background: linear-gradient(90deg, #9fbe76 0 40%, #d6bb86 40% 60%, #6e9b55 60%); }
     .map-swatch.reef { background: linear-gradient(90deg, #2c8fb7 0 35%, #ff7f8f 35% 55%, #39a9cf 55%); }
     .map-swatch.volcano { background: linear-gradient(90deg, #3a2c2c 0 35%, #ff6a1f 35% 55%, #4a3634 55%); }
@@ -196,6 +196,7 @@
     .map-swatch.ice { background: linear-gradient(135deg, #eafaff 0 35%, #79d5ed 35% 65%, #b8edfa 65%); }
     .map-swatch.sky { background: radial-gradient(ellipse at 50% 60%, #fff 0 30%, transparent 32%), #79cffa; }
     .map-swatch.castle { background: radial-gradient(circle at 50% 55%, #d65cff 0 18%, #342952 22% 45%, #1c182c 47%); }
+    .map-swatch.ironcity { background: linear-gradient(135deg, #4b4e61 0 42%, #ff4747 44% 56%, #ffcf4a 58% 66%, #393c4d 68%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .menu-actions { position: relative; }
@@ -301,7 +302,7 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters, .maps { grid-template-columns: repeat(9, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters, .maps { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
@@ -412,6 +413,12 @@
               <span class="fighter-detail">Dark dagger slashes<br>Ground spell · crit beam</span>
               <span class="fighter-ability">E · Shadow Beam</span>
             </button>
+            <button class="fighter" data-hero="ironclad">
+              <canvas class="fighter-art" data-portrait="ironclad" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Ironclad</span><span class="fighter-role">Heavy mech</span>
+              <span class="fighter-detail">Power hammer toss<br>Radiates electro shield</span>
+              <span class="fighter-ability">E · Electro Shield</span>
+            </button>
           </div>
           <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
@@ -423,6 +430,7 @@
             <button class="map-choice" data-map="ice"><span class="map-swatch ice"></span><span><span class="map-name">Frostbite Fields</span><span class="map-detail">Slippery ice · frozen walls</span></span></button>
             <button class="map-choice" data-map="sky"><span class="map-swatch sky"></span><span><span class="map-name">Cloudtop Sky</span><span class="map-detail">Clouds bounce you around</span></span></button>
             <button class="map-choice" data-map="castle"><span class="map-swatch castle"></span><span><span class="map-name">Shadow Castle</span><span class="map-detail">Dark knights patrol & slash</span></span></button>
+            <button class="map-choice" data-map="ironcity"><span class="map-swatch ironcity"></span><span><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
           </div>
           <div class="menu-actions">
             <button class="primary" id="start-button">ENTER THE ARENA</button>
@@ -481,7 +489,8 @@
         riptide: { name: "Riptide", color: "#249b99", accent: "#9cf4cf", maxHealth: 150, speed: 270, damage: 38, cooldown: .65, projectileSpeed: 0, radius: 20, attackType: "tail", ability: "GROWING WAVE", abilityType: "wave", abilityCooldown: 8 },
         frost: { name: "Frost", color: "#a7e5f4", accent: "#eafcff", maxHealth: 140, speed: 225, damage: 25, cooldown: .62, projectileSpeed: 520, radius: 20, attackType: "snowball", ability: "CRYSTAL SURGE", abilityType: "crystals", abilityCooldown: 8 },
         skye: { name: "Skye", color: "#91422e", accent: "#ffbd32", maxHealth: 112, speed: 270, damage: 13, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "SKY BARRAGE", abilityType: "barrage", abilityCooldown: 9, flightDuration: 10, rockCooldown: 3 },
-        nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 34, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 }
+        nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 34, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 },
+        ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 34, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 }
       };
       const spritePixels = {
         astra: [
@@ -753,6 +762,36 @@
           "......oddo......oddo............",
           ".....odddo.....odddo............",
           ".....ooooo.....ooooo............"
+        ],
+        ironclad: [
+          "............oooooo..............",
+          "...........ollllmdo.............",
+          "..........olllmmmdo..ooo........",
+          ".........olmdoooomdo.osdo.......",
+          "........olmdoayyaomdoosdo.......",
+          "........olmdoayyaomdoosdo.......",
+          ".....oooolmddooooomdlooo........",
+          "...ooolllmmmmmmmmmmllllooo......",
+          "..oollmmmlmmmmmmmmmlmmmlloo.....",
+          ".oolmmammlmllllllmmlmmammloo....",
+          ".olmdmmmllmllmmlllmmllmmdmlo....",
+          ".olmdmmmllmlyyyyllmmllmmdmlo....",
+          ".olmmmmmllmmlyylmmmmlmmmmlo.....",
+          ".oodddmmllmmmllmmmmllmdddoo.....",
+          "..oodmmmlmmddddddmmlmmmdoo......",
+          "..ooommmlmmdyyyyddmmlmmmoo......",
+          ".oooommmllmdaaaaddmllmmmooo.....",
+          "olllomdmllmmddddmmlmmdmollo.....",
+          "olamoooommmmmmmmmmmmooomalo.....",
+          "olamoo..oomdmmmmmdoo..omalo.....",
+          "ollloo..odddoooooodo..olllo.....",
+          ".oooo...olmmmo.ommlo...ooo......",
+          "........olmmmo.ommlo............",
+          "........oddddo.odddo............",
+          ".......olmmmdo.odmmlo...........",
+          ".......olllldo.odlllo...........",
+          "......oddddddo.odddddo..........",
+          "......oooooooo.ooooooo.........."
         ]
       };
       const emberPalette = {
@@ -784,11 +823,15 @@
         o: "#0e0a17", v: "#07050c", d: "#211a33", c: "#3a2f57", h: "#61538a",
         p: "#b845ff", m: "#ff9eff", s: "#6e769e", b: "#bcc6eb"
       };
+      const ironcladPalette = {
+        o: "#151822", d: "#3a404f", m: "#6b7385", l: "#a5b0c2", s: "#cfd8e6",
+        a: "#ff8c1a", y: "#ffdf4a"
+      };
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null) {
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -887,6 +930,13 @@
               context.fillRect(Math.round(-16 - phase * 14), Math.round(-10 - i * 8 + Math.sin(phase * 6) * 3), 4, 4);
             }
           }
+        } else if (heroId === "ironclad" && pose) {
+          // Glowing amber optic eye & rhythmic shoulder smokestack steam puffs.
+          context.fillStyle = "#ffdf4a";
+          context.fillRect(-3, -44, 6, 4);
+          const puff = (elapsed * 2.4) % 1;
+          context.fillStyle = puff < .5 ? "#dce6f5" : "#9aa7bd";
+          context.fillRect(Math.round(10 + puff * 6), Math.round(-48 - puff * 12), 4, 4);
         } else if (heroId === "frost") {
           context.save();
           context.translate(5, -9);
@@ -945,6 +995,9 @@
       let shadowBeams = [];
       let darkKnights = [];
       let knightTimer = 0;
+      let ironDrones = [];
+      let droneLasers = [];
+      let droneLaserTimer = 0;
       let critTexts = [];
       let rings = [];
       let keys = new Set();
@@ -1018,6 +1071,29 @@
         clouds = [];
         darkKnights = [];
         knightTimer = 2.0;
+        ironDrones = [];
+        droneLasers = [];
+        droneLaserTimer = 1.6;
+        if (selectedMap === "ironcity") {
+          // Iron City: riveted steel factory yard with 4 patrolling drones that randomly connect lasers.
+          ironDrones = [
+            { x: 320, y: 210, vx: 112, vy: 64, phase: 0 },
+            { x: 1180, y: 230, vx: -98, vy: 82, phase: 1.6 },
+            { x: 360, y: 730, vx: 94, vy: -78, phase: 3.1 },
+            { x: 1140, y: 710, vx: -116, vy: -62, phase: 4.7 }
+          ];
+          bushes = [
+            { x: 750, y: 210, radius: 58 }, { x: 750, y: 730, radius: 58 },
+            { x: 315, y: 470, radius: 60 }, { x: 1185, y: 470, radius: 60 }
+          ];
+          walls = [
+            { x: 240, y: 185, w: 155, h: 48 }, { x: 1105, y: 185, w: 155, h: 48 },
+            { x: 520, y: 280, w: 72, h: 115 }, { x: 908, y: 280, w: 72, h: 115 },
+            { x: 520, y: 545, w: 72, h: 115 }, { x: 908, y: 545, w: 72, h: 115 },
+            { x: 240, y: 707, w: 155, h: 48 }, { x: 1105, y: 707, w: 155, h: 48 }
+          ];
+          return;
+        }
         if (selectedMap === "castle") {
           // Shadow Castle: symmetrical moonlit stone battlements with open corridors for patrolling Dark Knights.
           bushes = [
@@ -1612,6 +1688,13 @@
           shadowBeams.push({ x: tx, y: ty, radius: 74, delay: .52, maxDelay: .52, life: .65, maxLife: .65, activated: false, owner: player });
           rings.push({ x: tx, y: ty, radius: 14, maxRadius: 74, life: .45, maxLife: .45, color: "#d65cff" });
           spawnBurst(player.x, player.y, "#c85aff", 12);
+        } else if (player.abilityType === "electroShield") {
+          // Radiate a massive golden-amber & electric-cyan Electro Shield dome around Ironclad.
+          player.electroShield = { time: 4.5, maxTime: 4.5, radius: 116, tick: 0 };
+          rings.push({ x: player.x, y: player.y, radius: 22, maxRadius: 124, life: .45, maxLife: .45, color: "#ffdf4a" });
+          rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 96, life: .35, maxLife: .35, color: "#58e8ff" });
+          spawnBurst(player.x, player.y, "#ffdf4a", 20);
+          spawnBurst(player.x, player.y, "#58e8ff", 10);
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
           const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y) : 260;
@@ -1808,11 +1891,88 @@
       }
       function hurtPlayer(amount, color = "#ff8c82") {
         if (!player || player.health <= 0 || player.pounce) return;
-        player.health -= amount;
+        const reduced = player.electroShield ? amount * .3 : amount;
+        player.health -= reduced;
         player.revealTimer = 1.2;
         player.hidden = false;
         if (player.health <= 0) spawnBurst(player.x, player.y, player.color, 24);
-        else if (Math.random() < .3) spawnBurst(player.x, player.y, color, 2);
+        else if (Math.random() < .3) spawnBurst(player.x, player.y, player.electroShield ? "#ffdf4a" : color, 2);
+      }
+      function updateElectroShield(dt, playerAlive) {
+        if (!playerAlive || !player.electroShield) { if (player) player.electroShield = null; return; }
+        const s = player.electroShield;
+        s.time -= dt;
+        s.tick -= dt;
+        // Intercept enemy projectiles touching the electro shield dome!
+        for (const p of projectiles) {
+          if (p.owner === "bot" && p.life > 0 && Math.hypot(p.x - player.x, p.y - player.y) < s.radius + p.radius) {
+            p.life = 0;
+            spawnBurst(p.x, p.y, "#ffdf4a", 6);
+          }
+        }
+        // Radiate electric shockwave pulses that zap & push back nearby bots.
+        if (s.tick <= 0) {
+          s.tick = .42;
+          rings.push({ x: player.x, y: player.y, radius: 24, maxRadius: s.radius, life: .28, maxLife: .28, color: "#ffdf4a" });
+          for (const bot of bots) {
+            if (bot.health <= 0) continue;
+            const dx = bot.x - player.x, dy = bot.y - player.y, dist = Math.hypot(dx, dy);
+            if (dist < s.radius + bot.radius) {
+              damageBot(bot, 18, "#ffdf4a");
+              bot.stun = Math.max(bot.stun || 0, .2);
+              if (dist > 0) moveEntity(bot, dx / dist * 26, dy / dist * 26);
+              spawnBurst(bot.x, bot.y, "#58e8ff", 5);
+            }
+          }
+        }
+        if (s.time <= 0) player.electroShield = null;
+      }
+      function updateIronDrones(dt, playerAlive) {
+        if (selectedMap !== "ironcity") return;
+        for (const d of ironDrones) {
+          d.phase += dt * 3;
+          d.x += d.vx * dt;
+          d.y += d.vy * dt;
+          if (d.x < 75 || d.x > world.width - 75) { d.vx = -d.vx; d.x = clamp(d.x, 75, world.width - 75); }
+          if (d.y < 75 || d.y > world.height - 75) { d.vy = -d.vy; d.y = clamp(d.y, 75, world.height - 75); }
+          // Gentle random course drift so the 4 drones weave dynamically across Iron City.
+          d.vx = clamp(d.vx + Math.sin(d.phase * .7) * 18 * dt, -145, 145);
+          d.vy = clamp(d.vy + Math.cos(d.phase * .6) * 18 * dt, -145, 145);
+        }
+        droneLaserTimer -= dt;
+        if (droneLaserTimer <= 0 && ironDrones.length === 4) {
+          droneLaserTimer = 2.0 + Math.random() * 1.4;
+          const allPairs = [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]];
+          const count = 1 + Math.floor(Math.random() * 3); // 1 to 3 random laser links
+          for (let i = 0; i < count && allPairs.length; i++) {
+            const idx = Math.floor(Math.random() * allPairs.length);
+            const [a, b] = allPairs.splice(idx, 1)[0];
+            if (!droneLasers.some(l => (l.a === a && l.b === b) || (l.a === b && l.b === a))) {
+              droneLasers.push({ a, b, warn: .65, life: 1.55 });
+            }
+          }
+        }
+        const fighters = [...(playerAlive ? [player] : []), ...bots.filter(b => b.health > 0)];
+        for (const l of droneLasers) {
+          if (l.warn > 0) {
+            l.warn -= dt;
+          } else {
+            l.life -= dt;
+            const d1 = ironDrones[l.a], d2 = ironDrones[l.b];
+            for (const f of fighters) {
+              if (f.skyFlight || f.pounce || f.ringFlight) continue;
+              if (distanceToSegment(f.x, f.y, d1.x, d1.y, d2.x, d2.y) < f.radius + 7) {
+                if (f === player) hurtPlayer(34 * dt, "#ff5c47");
+                else {
+                  f.health -= 34 * dt;
+                  if (Math.random() < .25) spawnBurst(f.x, f.y, "#ff5c47", 2);
+                  if (f.health <= 0) spawnBurst(f.x, f.y, f.color, 17);
+                }
+              }
+            }
+          }
+        }
+        droneLasers = droneLasers.filter(l => l.warn > 0 || l.life > 0);
       }
       function distanceToSegment(px, py, ax, ay, bx, by) {
         const dx = bx - ax, dy = by - ay;
@@ -2017,7 +2177,7 @@
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
             life: attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "explosive" || attackType === "lava" || attackType === "snowball" ? 8 : attackType === "pierce" ? 6 : 5,
+            radius: attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
             color: isPlayer ? shooter.accent : "#ff9b87", owner: isPlayer ? "player" : "bot",
             source: isPlayer ? player : shooter.source, attackType, pierce: attackType === "pierce" ? 2 : 0, hitTargets: new Set()
           });
@@ -2281,6 +2441,8 @@
         updateIceSpikes(dt);
         updateShadowBeams(dt);
         updateDarkKnights(dt, playerAlive);
+        updateElectroShield(dt, playerAlive);
+        updateIronDrones(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
         updateWave(dt);
@@ -2314,7 +2476,8 @@
         riptide: { title: "KING OF THE TIDES!", tagline: "Riptide dances in a whirlpool of sea foam", duration: 3.6 },
         frost: { title: "ICE AGE!", tagline: "Frost raises a crown of glittering crystals", duration: 3.6 },
         skye: { title: "SKY HIGH!", tagline: "Skye soars through a feather whirlwind", duration: 3.6 },
-        nyx: { title: "SHADOW ECLIPSE!", tagline: "Nyx summons pillars of dark shadow", duration: 3.6 }
+        nyx: { title: "SHADOW ECLIPSE!", tagline: "Nyx summons pillars of dark shadow", duration: 3.6 },
+        ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -2325,11 +2488,13 @@
         tidalWaves = [];
         shadowBeams = [];
         darkKnights = [];
+        droneLasers = [];
         critTexts = [];
         iceSpikes = [];
         bombs = [];
         skyDrops = [];
         player.skyFlight = null;
+        player.electroShield = null;
         player.pounce = null;
         for (const entity of [player, ...bots]) { entity.ringFlight = null; entity.cloudFlight = null; }
         victory = { winner, heroId: winner.heroId, time: 0, tick: 0, playerWon: winner === player, flowers: [] };
@@ -2371,6 +2536,11 @@
           v.tick = .05;
           particles.push({ x: w.x + (Math.random() - .5) * 260, y: w.y + 40, vx: (Math.random() - .5) * 45, vy: -120 - Math.random() * 130, life: 1.2, maxLife: 1.2, color: Math.random() < .5 ? "#ffed56" : "#ff6a1f", size: 6, star: true });
           if (Math.random() < .14) rings.push({ x: w.x, y: w.y, radius: 12, maxRadius: 135, life: .5, maxLife: .5, color: "#ff8a2a" });
+        } else if (v.heroId === "ironclad" && v.tick <= 0) {
+          v.tick = .16;
+          rings.push({ x: w.x, y: w.y, radius: 18, maxRadius: 126, life: .48, maxLife: .48, color: Math.random() < .6 ? "#ffdf4a" : "#58e8ff" });
+          const a = Math.random() * Math.PI * 2;
+          particles.push({ x: w.x + Math.cos(a) * 90, y: w.y - 30 + Math.sin(a) * 60, vx: Math.cos(a) * 60, vy: -80, life: .55, maxLife: .55, color: Math.random() < .5 ? "#ffdf4a" : "#58e8ff", size: 5, star: true });
         } else if (v.heroId === "nyx" && v.tick <= 0) {
           v.tick = .14;
           const a = v.time * 3.2;
@@ -2551,6 +2721,17 @@
             ctx.fillStyle = "#ffffff";
             ctx.fillRect(wx - 6, wy - crest - 2, 10, 4);
           }
+        } else if (v.heroId === "ironclad") {
+          // Massive crackling 8-bit golden-amber & electric-cyan electro shield dome.
+          const pulse = 104 + Math.sin(t * 10) * 6;
+          pixelEllipse(w.x, w.y, pulse, pulse * .68, "#ffcf4a33", 4);
+          pixelRing(w.x, w.y, pulse, pulse * .68, "#291808", 8, 4);
+          pixelRing(w.x, w.y, pulse, pulse * .68, "#ffdf4a", 4, 4);
+          pixelRing(w.x, w.y - 26, pulse * .85, pulse * .62, "#ff991c", 4, 4);
+          for (let i = 0; i < 6; i++) {
+            const a = t * 4.2 + i * Math.PI / 3;
+            pixelStar(w.x + Math.cos(a) * pulse * .9, w.y - 24 + Math.sin(a) * pulse * .55, 7, i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1526", 2);
+          }
         } else if (v.heroId === "nyx") {
           // Glowing purple runic spell circle + 6 rising 8-bit dark shadow beam pillars.
           pixelEllipse(w.x, w.y, 102, 70, "#42156e44", 4);
@@ -2695,7 +2876,7 @@
       function drawWorld() {
         const { width, height } = screen;
         ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : "#5e854c";
+        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : "#5e854c";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -2711,6 +2892,7 @@
         else if (selectedMap === "ice") drawIceFloor();
         else if (selectedMap === "sky") drawSkyFloor();
         else if (selectedMap === "castle") drawCastleFloor();
+        else if (selectedMap === "ironcity") drawIronCityFloor();
         else {
         // Sunny Meadow: tiled 8-bit grass patches, wildflowers, stone center ring & pixel border.
         ctx.fillStyle = "#9ac06f";
@@ -2854,6 +3036,20 @@
             ctx.fillRect(-4, -4, 12, 6);
             ctx.fillStyle = "#9c4e2a";
             ctx.fillRect(-12, -1, 20, 2);
+          } else if (p.attackType === "hammer") {
+            // Ironclad's spinning dark-outlined 8-bit iron power-hammer with glowing amber core.
+            ctx.rotate(p.age * 14);
+            ctx.fillStyle = "#151822";
+            ctx.fillRect(-14, -4, 14, 8);
+            ctx.fillRect(-2, -14, 16, 28);
+            ctx.fillStyle = "#7a5332";
+            ctx.fillRect(-12, -2, 10, 4);
+            ctx.fillStyle = "#6b7385";
+            ctx.fillRect(0, -12, 12, 24);
+            ctx.fillStyle = "#a5b0c2";
+            ctx.fillRect(0, -12, 12, 6);
+            ctx.fillStyle = "#ffdf4a";
+            ctx.fillRect(4, -6, 4, 12);
           } else if (p.attackType === "snowball") {
             // Frost's dark-blue-outlined 8-bit packed snowball with frost trail.
             ctx.fillStyle = "#d5faff88";
@@ -2946,6 +3142,8 @@
         ctx.globalAlpha = 1;
         drawTidalWaves();
         drawShadowBeamPillars();
+        drawElectroShield();
+        if (selectedMap === "ironcity") drawIronDrones();
         if (selectedMap === "reef") drawWaveOverlay();
         if (selectedMap === "moon") drawPlasmaGeysers();
         drawBombs();
@@ -3598,6 +3796,7 @@
         if (selectedMap === "moon") return drawMoonRock(wall);
         if (selectedMap === "ice") return drawIceWall(wall);
         if (selectedMap === "castle") return drawCastleWall(wall);
+        if (selectedMap === "ironcity") return drawIronWall(wall);
         const lift = 26;
         // Dark-outlined 8-bit stone ruin block with pixel brick seams & moss tufts.
         pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#29382c48", null, 4);
@@ -3957,6 +4156,170 @@
         ctx.fillStyle = "#ff3b6b"; ctx.fillRect(12, -30, 4, 12);
         ctx.restore();
       }
+      function drawIronCityFloor() {
+        // Riveted 8-bit industrial steel-plate factory yard with caution stripes, pipes & central turbine.
+        ctx.fillStyle = "#414354";
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let y = 0; y < world.height; y += 64) {
+          for (let x = 0; x < world.width; x += 64) {
+            const alt = ((x / 64 + y / 64) | 0) % 2 === 0;
+            ctx.fillStyle = alt ? "#4d4f63" : "#454759";
+            ctx.fillRect(x, y, 64, 64);
+            ctx.fillStyle = "#2b2d3b";
+            ctx.fillRect(x, y, 64, 2);
+            ctx.fillRect(x, y, 2, 64);
+            // Corner rivets on every steel plate.
+            ctx.fillStyle = "#6c7087";
+            ctx.fillRect(x + 6, y + 6, 4, 4);
+            ctx.fillRect(x + 54, y + 6, 4, 4);
+            ctx.fillRect(x + 6, y + 54, 4, 4);
+            ctx.fillRect(x + 54, y + 54, 4, 4);
+          }
+        }
+        // Yellow & black hazard caution lanes around the central factory hub.
+        for (let x = 580; x < 920; x += 24) {
+          ctx.fillStyle = ((x / 24) | 0) % 2 ? "#ffcf4a" : "#1d1b26";
+          ctx.fillRect(x, 340, 24, 10);
+          ctx.fillRect(x, 590, 24, 10);
+        }
+        // Central glowing reactor turbine grate.
+        pixelEllipse(750, 470, 106, 106, "#282a38", 4);
+        pixelRing(750, 470, 104, 104, "#151722", 6, 4);
+        pixelRing(750, 470, 102, 102, "#ffcf4a", 4, 4);
+        pixelRing(750, 470, 74, 74, "#58e8ff", 4, 4);
+        for (let i = 0; i < 4; i++) {
+          const a = elapsed * .8 + i * Math.PI / 2;
+          ctx.fillStyle = "#58e8ff";
+          ctx.fillRect(px(750 + Math.cos(a) * 44, 4) - 6, px(470 + Math.sin(a) * 44, 4) - 6, 12, 12);
+        }
+        // Industrial copper & steel perimeter border.
+        ctx.strokeStyle = "#161822";
+        ctx.lineWidth = 28;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#5a5d73";
+        ctx.lineWidth = 18;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#c9743a";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(12, 12, world.width - 24, world.height - 24);
+      }
+      function drawIronWall(wall) {
+        const lift = 28;
+        pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#12141e66", null, 4);
+        pixelBox(wall.x, wall.y - lift, wall.w, wall.h + lift, "#373a4c", "#141621", 4);
+        ctx.fillStyle = "#4c5066";
+        ctx.fillRect(wall.x + 4, wall.y + wall.h - lift, wall.w - 8, lift - 4);
+        ctx.fillStyle = "#686d87";
+        ctx.fillRect(wall.x + 4, wall.y - lift + 4, wall.w - 8, wall.h - 4);
+        ctx.fillStyle = "#9aa0ba";
+        ctx.fillRect(wall.x + 6, wall.y - lift + 4, wall.w - 12, 6);
+        // Hazard caution stripe along the front face.
+        for (let sx = wall.x + 6; sx < wall.x + wall.w - 14; sx += 16) {
+          ctx.fillStyle = (((sx - wall.x) / 16) | 0) % 2 ? "#ffcf4a" : "#1b1c26";
+          ctx.fillRect(sx, wall.y + wall.h - 10, 12, 6);
+        }
+        // Copper factory pipe running across the top of the wall.
+        ctx.fillStyle = "#141621"; ctx.fillRect(wall.x + 10, wall.y - lift + 12, wall.w - 20, 12);
+        ctx.fillStyle = "#c96e36"; ctx.fillRect(wall.x + 12, wall.y - lift + 14, wall.w - 24, 8);
+        ctx.fillStyle = "#ffaa66"; ctx.fillRect(wall.x + 14, wall.y - lift + 14, wall.w - 28, 3);
+      }
+      function drawSteamBush(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .48 : .92;
+        // Metal vent grate underneath billowing 8-bit industrial steam clouds.
+        pixelEllipse(x, y + 6, radius * .86, radius * .54, "#262836", 4);
+        const by = y - 10;
+        const puffs = [
+          [-.5, .14, .42], [.5, .14, .42], [-.35, -.28, .4], [.35, -.28, .4],
+          [0, -.4, .44], [-.2, .32, .4], [.2, .32, .4], [0, 0, .52]
+        ];
+        const drift = Math.sin(elapsed * 2.5 + x) * 3;
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift, by + oy * radius, r * radius + 4, r * radius * .84 + 4, "#2b3042", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift, by + oy * radius + 2, r * radius, r * radius * .82, "#7d889e", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift, by + oy * radius - 2, r * radius * .82, r * radius * .68, "#b7c2d6", 4);
+        pixelEllipse(x - radius * .15 + drift, by - radius * .2, radius * .3, radius * .22, "#e8f0ff", 4);
+        ctx.restore();
+      }
+      function drawElectroShield() {
+        if (!player || player.health <= 0 || !player.electroShield) return;
+        const s = player.electroShield;
+        const r = s.radius;
+        const pulse = 1 + Math.sin(elapsed * 18) * .03;
+        const x = player.x, y = player.y;
+        ctx.save();
+        // Big glowing golden-amber & electric-cyan 8-bit dome radiating around Ironclad.
+        pixelEllipse(x, y, r * pulse, r * .72 * pulse, "#ffcf4a2b", 4);
+        pixelRing(x, y, r * pulse, r * .72 * pulse, "#261608", 8, 4);
+        pixelRing(x, y, r * pulse, r * .72 * pulse, "#ffdf4a", 4, 4);
+        pixelRing(x, y - 22, r * .86 * pulse, r * .66 * pulse, "#ff9d24", 4, 4);
+        pixelRing(x, y - 34, r * .64 * pulse, r * .46 * pulse, "#58e8ff", 4, 4);
+        // Crackling 8-bit lightning bolts arcing around the shield perimeter.
+        for (let i = 0; i < 6; i++) {
+          const a = elapsed * 4.5 + i * Math.PI / 3;
+          const bx = px(x + Math.cos(a) * r * .92, 2), by = px(y - 16 + Math.sin(a) * r * .58, 2);
+          pixelStar(bx, by, 6, i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1624", 2);
+        }
+        ctx.restore();
+      }
+      function drawIronDrones() {
+        // 1) Draw laser links (warning telegraph or active high-voltage crimson/orange beam) between linked drones.
+        for (const l of droneLasers) {
+          const d1 = ironDrones[l.a], d2 = ironDrones[l.b];
+          if (!d1 || !d2) continue;
+          const x1 = px(d1.x, 2), y1 = px(d1.y - 26, 2), x2 = px(d2.x, 2), y2 = px(d2.y - 26, 2);
+          const dist = Math.hypot(x2 - x1, y2 - y1) || 1;
+          const steps = Math.max(4, Math.floor(dist / 10));
+          if (l.warn > 0) {
+            if (Math.floor(elapsed * 20) % 2 === 0) {
+              for (let i = 0; i <= steps; i += 2) {
+                const t = i / steps;
+                const lx = px(x1 + (x2 - x1) * t, 2), ly = px(y1 + (y2 - y1) * t, 2);
+                ctx.fillStyle = "#1c0a0a"; ctx.fillRect(lx - 4, ly - 4, 8, 8);
+                ctx.fillStyle = "#ffcf4a"; ctx.fillRect(lx - 2, ly - 2, 4, 4);
+              }
+            }
+          } else {
+            // Active dark-outlined 8-bit crimson-white laser beam!
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const jit = (i > 0 && i < steps && (i + Math.floor(elapsed * 30)) % 3 === 0) ? 2 : 0;
+              const lx = px(x1 + (x2 - x1) * t, 2), ly = px(y1 + (y2 - y1) * t + jit, 2);
+              ctx.fillStyle = "#26080c"; ctx.fillRect(lx - 7, ly - 7, 14, 14);
+            }
+            for (let i = 0; i <= steps; i++) {
+              const t = i / steps;
+              const lx = px(x1 + (x2 - x1) * t, 2), ly = px(y1 + (y2 - y1) * t, 2);
+              ctx.fillStyle = "#ff3b3b"; ctx.fillRect(lx - 5, ly - 5, 10, 10);
+              ctx.fillStyle = "#fff1cc"; ctx.fillRect(lx - 2, ly - 2, 4, 4);
+            }
+            pixelStar(x1, y1, 7, "#ff4747", "#ffffff", "#26080c", 2);
+            pixelStar(x2, y2, 7, "#ff4747", "#ffffff", "#26080c", 2);
+          }
+        }
+        // 2) Draw the 4 hovering 8-bit industrial security drones.
+        for (const d of ironDrones) {
+          const x = px(d.x, 2), y = px(d.y, 2);
+          const hover = px(Math.sin(d.phase) * 4, 2);
+          pixelEllipse(x, y + 8, 18, 9, "#14162166", 4);
+          const dy = y - 26 + hover;
+          // Spinning side rotors.
+          const rW = Math.floor(elapsed * 24 + d.phase) % 2 ? 12 : 6;
+          ctx.fillStyle = "#151822";
+          ctx.fillRect(x - 16 - rW / 2, dy - 10, rW + 4, 6);
+          ctx.fillRect(x + 12 - rW / 2, dy - 10, rW + 4, 6);
+          ctx.fillStyle = "#58e8ff";
+          ctx.fillRect(x - 14 - rW / 2, dy - 8, rW, 2);
+          ctx.fillRect(x + 14 - rW / 2, dy - 8, rW, 2);
+          // Armored drone chassis & glowing red/amber laser eye.
+          ctx.fillStyle = "#151822"; ctx.fillRect(x - 14, dy - 10, 28, 20);
+          ctx.fillStyle = "#4d5369"; ctx.fillRect(x - 12, dy - 8, 24, 16);
+          ctx.fillStyle = "#8a92ab"; ctx.fillRect(x - 10, dy - 8, 20, 4);
+          ctx.fillStyle = "#151822"; ctx.fillRect(x - 6, dy - 4, 12, 8);
+          ctx.fillStyle = "#ff3b3b"; ctx.fillRect(x - 4, dy - 2, 8, 4);
+          ctx.fillStyle = "#ffdf4a"; ctx.fillRect(x - 2, dy - 2, 4, 2);
+        }
+      }
       function drawTidalWaves() {
         for (const wave of tidalWaves) {
           ctx.save();
@@ -4018,6 +4381,7 @@
       function drawBush(x, y, radius) {
         if (selectedMap === "reef") return drawSeaweed(x, y, radius);
         if (selectedMap === "castle") return drawShadowBush(x, y, radius);
+        if (selectedMap === "ironcity") return drawSteamBush(x, y, radius);
         ctx.save();
         const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
         ctx.globalAlpha = occupied ? .55 : 1;
@@ -4120,6 +4484,8 @@
             } else if (entity.heroId === "nyx") {
               ctx.rotate(a);
               pixelStar(0, 0, px(8 + pulse * 6, 2), i % 2 ? "#e87aff" : "#8b36d6", "#ffffff", "#120821", 2);
+            } else if (entity.heroId === "ironclad") {
+              pixelStar(0, 0, px(9 + pulse * 6, 2), i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1624", 2);
             }
             ctx.restore();
           }
@@ -4168,6 +4534,11 @@
             ctx.fillStyle = "#110820"; ctx.fillRect(22, -4, 24, 8);
             ctx.fillStyle = "#bcc6eb"; ctx.fillRect(24, -2, 20, 4);
             ctx.restore();
+          } else if (entity.heroId === "ironclad") {
+            const tip = px(32 + pulse * 14, 2);
+            ctx.fillStyle = "#151822"; ctx.fillRect(16, -6, tip - 12, 12);
+            ctx.fillStyle = "#ff991c"; ctx.fillRect(18, -4, tip - 16, 8);
+            pixelStar(tip, 0, 9, "#ffdf4a", "#ffffff", "#151822", 2);
           } else if (entity.heroId === "ember") {
             const tip = px(44 + pulse * 14, 2);
             ctx.fillStyle = "#261012"; ctx.fillRect(16, -10, tip - 14, 20);
