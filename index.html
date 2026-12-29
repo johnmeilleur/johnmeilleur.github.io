@@ -163,6 +163,16 @@
     }
     .friend-search-input::placeholder { color: #8fa4be; }
     .friend-search-input:focus { border-color: #ffd369; box-shadow: 0 0 0 2px #ffd36944; }
+    .friend-status-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      font-size: 11px; font-weight: 800; color: #9fb4cc; padding: 0 2px;
+    }
+    .friend-status-pill { display: inline-flex; align-items: center; gap: 6px; }
+    .friend-status-pill.error { color: #ff8e8e; }
+    .friend-dot {
+      display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex-shrink: 0;
+    }
+    .friend-dot.online { background: #6bea9a; box-shadow: 0 0 8px #6bea9a88; }
     .friend-results {
       flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px; align-content: start; padding-right: 2px;
@@ -172,16 +182,23 @@
       padding: 8px 12px; border: 1px solid #ffffff20; border-radius: 12px;
       background: linear-gradient(155deg, #293a52, #1d2b40 70%);
     }
+    .friend-row.incoming { border-color: #ffd36999; background: linear-gradient(155deg, #3a3425, #1e2a3f 75%); }
     .friend-meta { min-width: 0; }
+    .friend-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
     .friend-name { display: block; font-size: 13px; font-weight: 900; color: #f6f7fb; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .friend-sub { display: block; font-size: 11px; color: #9fb4cc; margin-top: 2px; }
+    .friend-sub { display: block; font-size: 11px; color: #9fb4cc; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .friend-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .friend-btn {
-      flex-shrink: 0; padding: 7px 12px; border: 1px solid #ffd369; border-radius: 8px;
+      flex-shrink: 0; padding: 7px 11px; border: 1px solid #ffd369; border-radius: 8px;
       background: #ffd369; color: #1a2330; font: 900 11px system-ui, sans-serif; letter-spacing: .04em;
       cursor: pointer; touch-action: manipulation;
     }
     .friend-btn.added { border-color: #6bea9a; background: #1c3a2f; color: #7ef7aa; }
-    .friend-empty { grid-column: 1 / -1; text-align: center; color: #9fb4cc; font-size: 13px; padding: 18px 8px; }
+    .friend-btn.accept { border-color: #6bea9a; background: #6bea9a; color: #10251c; }
+    .friend-btn.decline { border-color: #ff7b7b88; background: #3a1f28; color: #ff9a9a; padding: 7px 9px; }
+    .friend-btn.pending { border-color: #7188a4; background: #223247; color: #bfd0e6; }
+    .friend-btn:disabled { opacity: .55; cursor: not-allowed; }
+    .friend-empty { grid-column: 1 / -1; text-align: center; color: #9fb4cc; font-size: 13px; padding: 18px 8px; line-height: 1.5; }
     .name-input {
       width: clamp(124px, 24vw, 180px); padding: 7px 11px; border: 1px solid #7188a4; border-radius: 8px;
       color: #f6f7fb; background: #1a283b; font: 800 12px system-ui, sans-serif; outline: none;
@@ -484,8 +501,9 @@
           </div>
           <div class="friends-panel" id="friends-panel" hidden>
             <div class="friend-search-row">
-              <input type="search" id="friend-search" class="friend-search-input" maxlength="20" placeholder="Search player name..." aria-label="Search player name" autocomplete="off" spellcheck="false" />
+              <input type="search" id="friend-search" class="friend-search-input" maxlength="20" placeholder="Search real players..." aria-label="Search real players" autocomplete="off" spellcheck="false" />
             </div>
+            <div class="friend-status-bar" id="friend-status-bar"></div>
             <div class="friend-results" id="friend-results"></div>
           </div>
           <div class="menu-actions">
@@ -527,123 +545,315 @@
       const friendsTab = document.querySelector("#friends-tab");
       const friendsPanel = document.querySelector("#friends-panel");
       const friendSearchInput = document.querySelector("#friend-search");
+      const friendStatusBar = document.querySelector("#friend-status-bar");
       const friendResultsEl = document.querySelector("#friend-results");
-      const playerDirectory = [
-        { name: "StarBlazer", fav: "Astra", trophies: 420 },
-        { name: "TurboClaw", fav: "Kito", trophies: 385 },
-        { name: "MossKnight", fav: "Oakley", trophies: 510 },
-        { name: "LavaKing", fav: "Ember", trophies: 640 },
-        { name: "KungFuPaws", fav: "Tubbs", trophies: 295 },
-        { name: "WaveRider", fav: "Riptide", trophies: 470 },
-        { name: "IceYeti99", fav: "Frost", trophies: 350 },
-        { name: "SkyHawk", fav: "Skye", trophies: 590 },
-        { name: "ShadowNyx", fav: "Nyx", trophies: 715 },
-        { name: "VoltMech", fav: "Ironclad", trophies: 445 },
-        { name: "SlimeLord", fav: "Gloop", trophies: 330 },
-        { name: "PortalNerd", fav: "Tod", trophies: 560 }
-      ];
-      let friendsList = [];
+      const playerNameInput = document.querySelector("#player-name");
+      let playerName = "";
+      let playerId = "";
       try {
-        const savedFriends = JSON.parse(localStorage.getItem("starfall_friends") || "[]");
-        if (Array.isArray(savedFriends)) friendsList = savedFriends.filter(f => typeof f === "string" && f.trim()).slice(0, 50);
-      } catch {}
-      function saveFriends() {
-        try { localStorage.setItem("starfall_friends", JSON.stringify(friendsList)); } catch {}
-        if (friendsTab) friendsTab.textContent = friendsList.length ? `3. FRIENDS (${friendsList.length})` : "3. FRIENDS";
+        playerName = (localStorage.getItem("starfall_player_name") || "").trim().slice(0, 14);
+        playerId = (localStorage.getItem("starfall_player_id") || "").trim();
+        if (!playerId) {
+          playerId = (window.crypto && crypto.randomUUID)
+            ? crypto.randomUUID()
+            : `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+          localStorage.setItem("starfall_player_id", playerId);
+        }
+      } catch {
+        playerId = `p_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
       }
-      function isFriend(name) {
-        return friendsList.some(f => f.toLowerCase() === name.toLowerCase());
+      let registeredOnServer = false;
+      let serverReachable = location.protocol !== "file:";
+      let registerError = "";
+      let realPlayers = [];
+      let friendCounts = { friends: 0, incoming: 0, totalPlayers: 0 };
+      let serverLanUrls = [];
+      let friendEventSource = null;
+      let registerDebounce = null;
+      let searchDebounce = null;
+
+      function currentHeroId() {
+        return typeof selectedHero === "string" ? selectedHero : "astra";
       }
-      function toggleFriend(name) {
-        const clean = name.trim().slice(0, 14);
-        if (!clean) return;
-        if (isFriend(clean)) friendsList = friendsList.filter(f => f.toLowerCase() !== clean.toLowerCase());
-        else friendsList.unshift(clean);
-        saveFriends();
+      function heroDisplayName(heroId) {
+        return (typeof heroTypes === "object" && heroTypes[heroId]) ? heroTypes[heroId].name : heroId;
+      }
+      function isCurrentlyInMatch() {
+        return typeof state === "object" && state && state.running;
+      }
+      function updateFriendsTabBadge() {
+        if (!friendsTab) return;
+        const { friends, incoming } = friendCounts;
+        if (incoming > 0 && friends > 0) friendsTab.textContent = `3. FRIENDS (${friends} · ${incoming} NEW)`;
+        else if (incoming > 0) friendsTab.textContent = `3. FRIENDS (${incoming} NEW)`;
+        else if (friends > 0) friendsTab.textContent = `3. FRIENDS (${friends})`;
+        else friendsTab.textContent = "3. FRIENDS";
+      }
+      async function apiRequest(path, options) {
+        if (location.protocol === "file:") {
+          serverReachable = false;
+          return { ok: false, status: 0, data: null };
+        }
+        try {
+          const res = await fetch(path, options);
+          const data = await res.json().catch(() => null);
+          serverReachable = true;
+          return { ok: res.ok, status: res.status, data };
+        } catch {
+          serverReachable = false;
+          return { ok: false, status: 0, data: null };
+        }
+      }
+      function connectFriendEvents() {
+        if (!serverReachable || location.protocol === "file:" || !window.EventSource) return;
+        if (friendEventSource) {
+          friendEventSource.close();
+          friendEventSource = null;
+        }
+        try {
+          const url = `/api/events?playerId=${encodeURIComponent(playerId)}`;
+          friendEventSource = new EventSource(url);
+          friendEventSource.addEventListener("update", () => {
+            fetchRealPlayers();
+          });
+        } catch {}
+      }
+      async function registerRealPlayer() {
+        registerError = "";
+        if (!playerName) {
+          registeredOnServer = false;
+          await fetchRealPlayers();
+          return;
+        }
+        const res = await apiRequest("/api/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: playerId,
+            name: playerName,
+            hero: currentHeroId(),
+            inMatch: isCurrentlyInMatch()
+          })
+        });
+        if (res.ok && res.data && res.data.player) {
+          registeredOnServer = true;
+          if (Array.isArray(res.data.lanUrls)) serverLanUrls = res.data.lanUrls;
+          if (!friendEventSource) connectFriendEvents();
+        } else if (res.status === 409 && res.data && res.data.error) {
+          registeredOnServer = false;
+          registerError = res.data.error;
+        } else {
+          registeredOnServer = false;
+        }
+        await fetchRealPlayers();
+      }
+      async function sendPresenceHeartbeat() {
+        if (!registeredOnServer || !playerName) return;
+        const res = await apiRequest("/api/heartbeat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            id: playerId,
+            hero: currentHeroId(),
+            inMatch: isCurrentlyInMatch()
+          })
+        });
+        if (res.status === 404) {
+          await registerRealPlayer();
+        }
+      }
+      async function fetchRealPlayers() {
+        const q = (friendSearchInput ? friendSearchInput.value : "").trim();
+        const url = `/api/players?me=${encodeURIComponent(playerId)}&q=${encodeURIComponent(q)}`;
+        const res = await apiRequest(url);
+        if (res.ok && res.data) {
+          realPlayers = Array.isArray(res.data.players) ? res.data.players : [];
+          if (res.data.counts) friendCounts = res.data.counts;
+          if (Array.isArray(res.data.lanUrls)) serverLanUrls = res.data.lanUrls;
+        }
+        updateFriendsTabBadge();
         renderFriendResults();
-        if (friendsPanel && !friendsPanel.hidden) updatePickerDescription("friends");
+        if (friendsPanel && !friendsPanel.hidden && typeof updatePickerDescription === "function") {
+          updatePickerDescription("friends");
+        }
+      }
+      async function sendFriendAction(action, targetId) {
+        if (!playerName || !registeredOnServer) {
+          registerError = "Enter your name above first to add friends.";
+          renderFriendResults();
+          if (playerNameInput) playerNameInput.focus();
+          return;
+        }
+        if (action === "add") {
+          await apiRequest("/api/friends/request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fromId: playerId, toId: targetId })
+          });
+        } else if (action === "accept" || action === "decline") {
+          await apiRequest("/api/friends/respond", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ playerId, fromId: targetId, action })
+          });
+        } else if (action === "remove") {
+          await apiRequest("/api/friends/remove", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ playerId, otherId: targetId })
+          });
+        }
+        await fetchRealPlayers();
       }
       function renderFriendResults() {
         if (!friendResultsEl) return;
-        const query = (friendSearchInput ? friendSearchInput.value : "").trim();
-        const qLower = query.toLowerCase();
-        const seen = new Set();
-        const entries = [];
-        // Include already-added friends first when matching query.
-        for (const fName of friendsList) {
-          if (qLower && !fName.toLowerCase().includes(qLower)) continue;
-          const dir = playerDirectory.find(p => p.name.toLowerCase() === fName.toLowerCase());
-          seen.add(fName.toLowerCase());
-          entries.push({ name: fName, sub: dir ? `Main: ${dir.fav} · ${dir.trophies} 🏆` : "Added friend · Online" });
+        if (friendStatusBar) {
+          friendStatusBar.innerHTML = "";
+          const left = document.createElement("span");
+          left.className = "friend-status-pill" + (registerError ? " error" : "");
+          if (!serverReachable) {
+            left.textContent = "Server offline — run `node server.js` and open http://localhost:8765";
+          } else if (registerError) {
+            left.textContent = registerError;
+          } else if (!playerName) {
+            left.textContent = "Enter your name above to join the real player directory";
+          } else {
+            const dot = document.createElement("span");
+            dot.className = "friend-dot online";
+            left.appendChild(dot);
+            left.appendChild(document.createTextNode(`LIVE as ${playerName} · ${friendCounts.totalPlayers} real player${friendCounts.totalPlayers === 1 ? "" : "s"}`));
+          }
+          friendStatusBar.appendChild(left);
+          if (serverReachable && serverLanUrls.length) {
+            const right = document.createElement("span");
+            right.textContent = `Wi-Fi join: ${serverLanUrls[0]}`;
+            friendStatusBar.appendChild(right);
+          }
         }
-        // Include directory players matching query.
-        for (const p of playerDirectory) {
-          if (seen.has(p.name.toLowerCase())) continue;
-          if (qLower && !p.name.toLowerCase().includes(qLower) && !p.fav.toLowerCase().includes(qLower)) continue;
-          seen.add(p.name.toLowerCase());
-          entries.push({ name: p.name, sub: `Main: ${p.fav} · ${p.trophies} 🏆` });
-        }
-        // If the user typed a custom player name not already in results, show it so they can add anyone!
-        if (query && !seen.has(qLower) && (!playerName || qLower !== playerName.toLowerCase())) {
-          entries.unshift({ name: query.slice(0, 14), sub: "Arena player · Search match" });
-        }
+
         friendResultsEl.innerHTML = "";
-        if (!entries.length) {
+        if (!serverReachable) {
           const empty = document.createElement("div");
           empty.className = "friend-empty";
-          empty.textContent = "No players found. Type any player name to add them!";
+          empty.textContent = "Start the local server (`node server.js`) and open http://localhost:8765 so real players can find and friend each other.";
           friendResultsEl.appendChild(empty);
           return;
         }
-        for (const entry of entries) {
+        if (!realPlayers.length) {
+          const query = (friendSearchInput ? friendSearchInput.value : "").trim();
+          const empty = document.createElement("div");
+          empty.className = "friend-empty";
+          empty.textContent = query
+            ? `No real player named "${query}" has joined yet.`
+            : "No other real players yet! Open the game on another device or browser on your Wi-Fi and enter a name to appear here.";
+          friendResultsEl.appendChild(empty);
+          return;
+        }
+        for (const p of realPlayers) {
           const row = document.createElement("div");
-          row.className = "friend-row";
+          row.className = "friend-row" + (p.relation === "incoming" ? " incoming" : "");
+
           const meta = document.createElement("div");
           meta.className = "friend-meta";
+          const nameRow = document.createElement("div");
+          nameRow.className = "friend-name-row";
+          const dot = document.createElement("span");
+          dot.className = "friend-dot" + (p.online ? " online" : "");
           const nEl = document.createElement("span");
           nEl.className = "friend-name";
-          nEl.textContent = entry.name;
+          nEl.textContent = p.name;
+          nameRow.appendChild(dot);
+          nameRow.appendChild(nEl);
+
           const sEl = document.createElement("span");
           sEl.className = "friend-sub";
-          sEl.textContent = entry.sub;
-          meta.appendChild(nEl);
+          const statusLabel = p.inMatch ? "In Match" : (p.online ? "Online" : "Offline");
+          const heroLabel = heroDisplayName(p.hero);
+          sEl.textContent = p.relation === "incoming"
+            ? `Wants to be friends · ${statusLabel} (${heroLabel})`
+            : `${statusLabel} · ${heroLabel}`;
+          meta.appendChild(nameRow);
           meta.appendChild(sEl);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          const added = isFriend(entry.name);
-          btn.className = "friend-btn" + (added ? " added" : "");
-          btn.dataset.friendName = entry.name;
-          btn.textContent = added ? "✓ FRIENDS" : "+ ADD FRIEND";
+
+          const actions = document.createElement("div");
+          actions.className = "friend-actions";
+          if (p.relation === "incoming") {
+            const acc = document.createElement("button");
+            acc.type = "button";
+            acc.className = "friend-btn accept";
+            acc.dataset.friendAction = "accept";
+            acc.dataset.friendId = p.id;
+            acc.textContent = "✓ ACCEPT";
+            const dec = document.createElement("button");
+            dec.type = "button";
+            dec.className = "friend-btn decline";
+            dec.dataset.friendAction = "decline";
+            dec.dataset.friendId = p.id;
+            dec.title = "Decline request";
+            dec.textContent = "✕";
+            actions.appendChild(acc);
+            actions.appendChild(dec);
+          } else if (p.relation === "friend") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "friend-btn added";
+            btn.dataset.friendAction = "remove";
+            btn.dataset.friendId = p.id;
+            btn.title = "Click to remove friend";
+            btn.textContent = "✓ FRIENDS";
+            actions.appendChild(btn);
+          } else if (p.relation === "outgoing") {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "friend-btn pending";
+            btn.dataset.friendAction = "remove";
+            btn.dataset.friendId = p.id;
+            btn.title = "Click to cancel request";
+            btn.textContent = "PENDING…";
+            actions.appendChild(btn);
+          } else {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "friend-btn";
+            btn.dataset.friendAction = "add";
+            btn.dataset.friendId = p.id;
+            btn.disabled = !registeredOnServer;
+            btn.textContent = "+ ADD FRIEND";
+            actions.appendChild(btn);
+          }
+
           row.appendChild(meta);
-          row.appendChild(btn);
+          row.appendChild(actions);
           friendResultsEl.appendChild(row);
         }
       }
       if (friendSearchInput) {
-        friendSearchInput.addEventListener("input", renderFriendResults);
+        friendSearchInput.addEventListener("input", () => {
+          if (searchDebounce) clearTimeout(searchDebounce);
+          searchDebounce = setTimeout(fetchRealPlayers, 120);
+        });
         friendSearchInput.addEventListener("keydown", event => {
           if (event.key === "Enter") { event.preventDefault(); friendSearchInput.blur(); }
         });
       }
       if (friendResultsEl) {
         friendResultsEl.addEventListener("click", event => {
-          const btn = event.target.closest("[data-friend-name]");
-          if (!btn) return;
-          toggleFriend(btn.dataset.friendName);
+          const btn = event.target.closest("[data-friend-action]");
+          if (!btn || btn.disabled) return;
+          sendFriendAction(btn.dataset.friendAction, btn.dataset.friendId);
         });
       }
-      saveFriends();
-      renderFriendResults();
-      const playerNameInput = document.querySelector("#player-name");
-      let playerName = "";
-      try {
-        playerName = (localStorage.getItem("starfall_player_name") || "").trim().slice(0, 14);
-      } catch {}
       if (playerNameInput) {
         playerNameInput.value = playerName;
         playerNameInput.addEventListener("input", () => {
           playerName = playerNameInput.value.trim().slice(0, 14);
           try { localStorage.setItem("starfall_player_name", playerName); } catch {}
+          if (registerDebounce) clearTimeout(registerDebounce);
+          registerDebounce = setTimeout(registerRealPlayer, 350);
+        });
+        playerNameInput.addEventListener("blur", () => {
+          if (registerDebounce) { clearTimeout(registerDebounce); registerDebounce = null; }
+          registerRealPlayer();
         });
         playerNameInput.addEventListener("keydown", event => {
           if (event.key === "Enter") { event.preventDefault(); playerNameInput.blur(); }
@@ -1616,6 +1826,7 @@
         selectedHero = button.dataset.hero;
         fightersEl.querySelectorAll(".fighter").forEach(el => el.classList.toggle("selected", el === button));
         updatePickerDescription("fighter");
+        sendPresenceHeartbeat();
       });
       function updatePickerDescription(which) {
         const copy = document.querySelector("#panel-copy");
@@ -1628,9 +1839,15 @@
           const button = mapsEl.querySelector(".map-choice.selected");
           copy.textContent = `${button.querySelector(".map-name").textContent}: ${button.querySelector(".map-detail").textContent}`;
         } else {
-          copy.textContent = friendsList.length
-            ? `You have ${friendsList.length} friend${friendsList.length === 1 ? "" : "s"} added — search any player name below.`
-            : "Search up any player's name and tap + Add Friend.";
+          if (!serverReachable) {
+            copy.textContent = "Start `node server.js` to connect real players on your Wi-Fi.";
+          } else if (friendCounts.incoming > 0) {
+            copy.textContent = `You have ${friendCounts.incoming} incoming friend request${friendCounts.incoming === 1 ? "" : "s"} — accept or decline below!`;
+          } else if (friendCounts.friends > 0) {
+            copy.textContent = `You have ${friendCounts.friends} real friend${friendCounts.friends === 1 ? "" : "s"} — search real players below.`;
+          } else {
+            copy.textContent = "Search real players who entered their name and send them a friend request.";
+          }
         }
       }
       function showPicker(which) {
@@ -1643,7 +1860,7 @@
         fighterTab.setAttribute("aria-pressed", String(fighter));
         mapTab.setAttribute("aria-pressed", String(map));
         if (friendsTab) friendsTab.setAttribute("aria-pressed", String(friends));
-        if (friends) renderFriendResults();
+        if (friends) fetchRealPlayers();
         updatePickerDescription(which);
       }
       fighterTab.addEventListener("click", () => showPicker("fighter"));
@@ -1657,7 +1874,16 @@
         makeMap();
         updatePickerDescription("map");
       });
-      startButton.addEventListener("click", resetGame);
+      startButton.addEventListener("click", () => {
+        resetGame();
+        sendPresenceHeartbeat();
+      });
+      registerRealPlayer();
+      connectFriendEvents();
+      setInterval(() => {
+        sendPresenceHeartbeat();
+        if (friendsPanel && !friendsPanel.hidden) fetchRealPlayers();
+      }, 6000);
       document.querySelector("#refresh-button").addEventListener("click", () => {
         const url = new URL(window.location.href);
         url.searchParams.set("_refresh", Date.now().toString());
