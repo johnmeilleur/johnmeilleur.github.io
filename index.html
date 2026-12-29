@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Starfall Showdown</title>
   <style>
     :root {
@@ -12,6 +14,7 @@
       color: #f7f8fc;
     }
     * { box-sizing: border-box; }
+    button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
     body {
       min-height: 100vh;
       margin: 0;
@@ -46,14 +49,31 @@
     h1 { margin: 0; font-size: clamp(18px, 3vw, 25px); letter-spacing: -.04em; }
     .subtitle { margin-top: 2px; color: #98a7bb; font-size: 12px; }
     .top-hint { color: #aeb9ca; font-size: 12px; text-align: right; }
+    .fullscreen-button {
+      padding: 9px 12px; border: 1px solid #7188a4; border-radius: 9px;
+      background: #26354a; color: #f7f8fc; font: 800 11px system-ui, sans-serif;
+      cursor: pointer; touch-action: manipulation;
+    }
+    .fullscreen-status {
+      position: absolute; z-index: 5; top: 50px; right: 8px; max-width: 260px;
+      padding: 8px; border-radius: 8px; background: #111a2bf2; color: #ffd369; font-size: 11px;
+    }
+    .fullscreen-status:empty { display: none; }
     .game-frame {
       position: relative;
+      aspect-ratio: 16 / 9;
+      container-type: size;
+      overscroll-behavior: contain;
       overflow: hidden;
       border: 1px solid #40516a;
       border-radius: 18px;
       background: #182b36;
       box-shadow: 0 24px 80px #0008, 0 0 0 5px #ffffff08;
     }
+    .game-frame:fullscreen { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; }
+    .game-frame:-webkit-full-screen { width: 100vw; height: 100vh; height: 100dvh; aspect-ratio: auto; border: 0; border-radius: 0; }
+    .fullscreen-exit { position: absolute; z-index: 4; top: max(8px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); }
+    .fullscreen-exit[hidden] { display: none; }
     canvas { display: block; width: 100%; aspect-ratio: 16 / 9; cursor: crosshair; }
     .hud {
       position: absolute;
@@ -100,24 +120,27 @@
       -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
     }
     .touch-button:active { filter: brightness(1.25); }
-    .touch-attack { right: 24px; bottom: 22px; width: 88px; height: 88px; background: #d54d50c9; }
-    .touch-super { right: 116px; bottom: 35px; width: 70px; height: 70px; background: #d49a32d9; }
+    .touch-attack { right: max(24px, env(safe-area-inset-right)); bottom: max(22px, env(safe-area-inset-bottom)); width: 88px; height: 88px; background: #d54d50c9; }
+    .touch-super { right: max(116px, calc(env(safe-area-inset-right) + 92px)); bottom: max(35px, calc(env(safe-area-inset-bottom) + 13px)); width: 70px; height: 70px; background: #d49a32d9; }
     .touch-super.cooldown { background: #586777c9; }
-    #game { touch-action: none; }
+    #game { width: 100%; height: 100%; aspect-ratio: auto; touch-action: none; }
     .overlay {
       position: absolute;
       inset: 0;
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: 10px;
       background: linear-gradient(110deg, #101827d9, #101827a8 65%, #101827c9);
     }
     .overlay[hidden], .hud[hidden] { display: none; }
     .panel {
-      width: min(740px, 100%);
+      width: min(920px, 100%);
+      height: 100%;
       max-height: 100%;
-      overflow-y: auto;
-      padding: clamp(20px, 4vw, 34px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(10px, 2vw, 20px);
       border: 1px solid #ffffff26;
       border-radius: 20px;
       background: #162235f2;
@@ -127,10 +150,22 @@
     .eyebrow { color: #ffd369; font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
     .panel h2 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.055em; }
     .panel p { margin: 0 auto; max-width: 430px; color: #b4c0d0; font-size: 14px; line-height: 1.55; }
-    .fighters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 23px 0 17px; }
+    .picker-tabs { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+    .picker-tabs[hidden], .fighters[hidden], .maps[hidden] { display: none; }
+    .picker-tab {
+      padding: 7px 14px; border: 1px solid #7188a4; border-radius: 8px; color: #dce8f8;
+      background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
+    }
+    .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
+    .fighters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 8px; margin: 0 0 10px; }
     .fighter {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
       min-width: 0;
-      padding: 14px 10px 13px;
+      min-height: 0;
+      padding: 5px;
       border: 1px solid #ffffff20;
       border-radius: 15px;
       color: #f6f7fb;
@@ -140,14 +175,13 @@
     }
     .fighter:hover { transform: translateY(-3px); background: linear-gradient(155deg, #344a67, #22344d 70%); }
     .fighter.selected { border-color: #ffd369; background: linear-gradient(155deg, #53452e, #302d34); box-shadow: inset 0 0 0 1px #ffd36955, 0 8px 24px #0003; }
-    .fighter-art { display: block; width: 66px; height: 66px; margin: 0 auto 5px; image-rendering: pixelated; cursor: inherit; aspect-ratio: auto; }
+    .fighter-art { display: block; width: 48px; height: 48px; margin: 0 auto 2px; image-rendering: pixelated; cursor: inherit; aspect-ratio: auto; }
     .fighter-name { display: block; margin-top: 4px; font-size: 15px; font-weight: 900; }
     .fighter-role { display: block; margin-top: 2px; color: #ffd369; font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
-    .fighter-detail { display: block; min-height: 34px; margin-top: 7px; color: #bdc9d8; font-size: 10px; line-height: 1.45; }
-    .fighter-ability { display: block; margin-top: 7px; padding-top: 7px; border-top: 1px solid #ffffff17; color: #e6edfa; font-size: 10px; font-weight: 750; }
-    .maps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: -4px 0 16px; }
+    .fighter-detail, .fighter-ability { display: none; }
+    .maps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 8px; margin: 0 0 10px; }
     .map-choice {
-      display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid #ffffff20; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center; min-width: 0; gap: 10px; padding: 9px 11px; border: 1px solid #ffffff20; border-radius: 12px;
       color: #f6f7fb; background: #1d2b40; font: inherit; text-align: left; cursor: pointer;
     }
     .map-choice.selected { border-color: #7fe3ff; background: #1f3b52; box-shadow: inset 0 0 0 1px #7fe3ff55; }
@@ -161,6 +195,7 @@
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .primary {
+      align-self: center;
       min-width: 180px;
       padding: 12px 20px;
       border: 0;
@@ -193,6 +228,11 @@
     kbd { padding: 2px 5px; border: 1px solid #53627a; border-radius: 4px; color: #e6eaf1; background: #26354a; font: inherit; }
     .mobile-note { display: none; }
     @media (any-pointer: coarse) { .mobile-note { display: block; } }
+    @media (any-pointer: coarse) {
+      body { min-height: 100vh; min-height: 100dvh; padding: 8px max(8px, env(safe-area-inset-right)) 8px max(8px, env(safe-area-inset-left)); }
+      .topbar { margin-bottom: 6px; }
+      .game-frame { height: calc(100vh - 70px); height: calc(100dvh - 70px); aspect-ratio: auto; }
+    }
     @media (max-width: 640px) {
       body { padding: 10px; }
       .top-hint { display: none; }
@@ -203,7 +243,7 @@
       .hud-value { font-size: 13px; }
       .overlay { padding: 9px; }
       .panel { padding: 16px 12px; border-radius: 14px; }
-      .fighters { grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 14px 0 12px; }
+      .fighters { gap: 6px; }
       .fighter { padding: 8px 4px; }
       .fighter-art { width: 48px; height: 48px; }
       .fighter-name { font-size: 12px; }
@@ -217,11 +257,40 @@
       .panel { padding: 16px; }
       .panel h2 { font-size: 28px; }
       .panel p { font-size: 12px; }
-      .fighters { gap: 8px; margin: 14px 0 12px; }
+      .fighters { gap: 8px; }
       .fighter { padding: 9px 7px; }
-      .fighter-art { width: 54px; height: 54px; }
-      .fighter-detail { min-height: 30px; }
+      .fighter-art { width: 48px; height: 48px; }
       .controls { margin-top: 10px; }
+    }
+    @container (max-height: 460px) {
+      .overlay { padding: 6px; }
+      .panel { padding: 8px; border-radius: 12px; }
+      .panel h2 { margin: 2px 0; font-size: 20px; }
+      .panel p, .controls, .fighter-detail, .fighter-ability { display: none; }
+      .picker-tabs { margin: 4px 0; }
+      .fighter { padding: 4px; }
+      .fighter-art { width: 34px; height: 34px; margin: 0 auto; }
+      .fighter-name { margin: 0; font-size: 12px; }
+      .fighter-role { font-size: 8px; }
+      .maps, .fighters { gap: 5px; margin-bottom: 6px; }
+      .map-choice { padding: 5px; gap: 5px; }
+      .map-swatch { width: 26px; height: 22px; }
+      .map-name { font-size: 11px; }
+      .map-detail { font-size: 9px; }
+      .primary { padding: 7px 14px; font-size: 12px; }
+    }
+    @container (max-height: 280px) {
+      .eyebrow, .fighter-role, .map-detail { display: none; }
+      .picker-tab { padding: 4px 10px; }
+      .fighter-art { width: 25px; height: 25px; }
+      .primary { padding: 5px 12px; }
+    }
+    @container (max-height: 200px) {
+      .fighters, .maps { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighter-art { width: 20px; height: 20px; }
+      .fighter-name, .map-name { font-size: 9px; }
+      .map-swatch { display: none; }
+      .map-choice { text-align: center; }
     }
   </style>
 </head>
@@ -232,9 +301,13 @@
         <div class="brand-mark">✦</div>
         <div><h1>STARFALL SHOWDOWN</h1><div class="subtitle">A pocket-sized arena brawler</div></div>
       </div>
-      <div class="top-hint">Pick a fighter. Hold your ground. Be the last one standing.</div>
+      <div>
+        <button type="button" class="fullscreen-button" id="fullscreen-button">FULL SCREEN</button>
+      </div>
     </header>
     <section class="game-frame" aria-label="Starfall Showdown game">
+      <button type="button" class="fullscreen-button fullscreen-exit" id="fullscreen-exit" hidden>EXIT FULL SCREEN</button>
+      <div class="fullscreen-status" id="fullscreen-status" role="status"></div>
       <canvas id="game" aria-label="Top down fighting arena"></canvas>
       <div class="hud" id="hud" hidden>
         <div class="hud-card">
@@ -259,6 +332,10 @@
           <div class="eyebrow" id="panel-eyebrow">Welcome to the arena</div>
           <h2 id="panel-title">Ready to rumble?</h2>
           <p id="panel-copy">Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.</p>
+          <div class="picker-tabs" id="picker-tabs" role="group" aria-label="Choose fighter and map">
+            <button type="button" class="picker-tab" id="fighter-tab" aria-pressed="true" aria-controls="fighters">1. FIGHTER</button>
+            <button type="button" class="picker-tab" id="map-tab" aria-pressed="false" aria-controls="maps">2. MAP</button>
+          </div>
           <div class="fighters" id="fighters">
             <button class="fighter selected" data-hero="astra">
               <canvas class="fighter-art" data-portrait="astra" width="64" height="64" aria-hidden="true"></canvas>
@@ -297,7 +374,7 @@
               <span class="fighter-ability">E · Growing Wave</span>
             </button>
           </div>
-          <div class="maps" id="maps">
+          <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
             <button class="map-choice" data-map="reef"><span class="map-swatch reef"></span><span><span class="map-name">Coral Reef</span><span class="map-detail">Rogue waves · seaweed cover</span></span></button>
             <button class="map-choice" data-map="volcano"><span class="map-swatch volcano"></span><span><span class="map-name">Magma Peak</span><span class="map-detail">Lava streams · eruptions</span></span></button>
@@ -330,6 +407,13 @@
       const startButton = document.querySelector("#start-button");
       const changeChoice = document.querySelector("#change-choice");
       const mapsEl = document.querySelector("#maps");
+      const pickerTabs = document.querySelector("#picker-tabs");
+      const fighterTab = document.querySelector("#fighter-tab");
+      const mapTab = document.querySelector("#map-tab");
+      const gameFrame = document.querySelector(".game-frame");
+      const fullscreenButton = document.querySelector("#fullscreen-button");
+      const fullscreenExit = document.querySelector("#fullscreen-exit");
+      const fullscreenStatus = document.querySelector("#fullscreen-status");
       const touchControls = document.querySelector("#touch-controls");
       const moveZone = document.querySelector("#move-zone");
       const joystick = document.querySelector("#joystick");
@@ -552,7 +636,45 @@
         ctx.setTransform(screen.dpr, 0, 0, screen.dpr, 0, 0);
       }
       window.addEventListener("resize", resize);
+      if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(canvas);
       resize();
+      function isGameFullscreen() {
+        return (document.fullscreenElement || document.webkitFullscreenElement) === gameFrame;
+      }
+      function fullscreenChanged() {
+        const active = isGameFullscreen();
+        fullscreenExit.hidden = !active;
+        fullscreenButton.textContent = active ? "EXIT FULL SCREEN" : "FULL SCREEN";
+        fullscreenStatus.textContent = "";
+        requestAnimationFrame(resize);
+      }
+      async function toggleFullscreen() {
+        try {
+          if (isGameFullscreen()) {
+            const exit = document.exitFullscreen || document.webkitExitFullscreen;
+            if (!exit) throw new Error("Exiting full screen is unavailable.");
+            await exit.call(document);
+          } else {
+            const request = gameFrame.requestFullscreen || gameFrame.webkitRequestFullscreen;
+            if (!request) {
+              fullscreenStatus.textContent = "Full screen is unavailable in this browser. On iPad, use Share > Add to Home Screen and open the saved app.";
+              return;
+            }
+            await request.call(gameFrame);
+          }
+        } catch (error) {
+          fullscreenStatus.textContent = `Unable to change full screen: ${error?.message || "request denied"}`;
+        }
+      }
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      fullscreenExit.addEventListener("click", toggleFullscreen);
+      document.addEventListener("fullscreenchange", fullscreenChanged);
+      document.addEventListener("webkitfullscreenchange", fullscreenChanged);
+      for (const type of ["gesturestart", "gesturechange"]) {
+        document.addEventListener(type, event => {
+          if (gameFrame.contains(event.target)) event.preventDefault();
+        }, { passive: false });
+      }
 
       function makeMap() {
         wave = { timer: 4 + Math.random() * 4, warning: 0, active: 0, duration: 1.8 };
@@ -639,6 +761,7 @@
       }
       function resetGame() {
         resetTouchControls();
+        fullscreenStatus.textContent = "";
         makeMap();
         const stats = heroTypes[selectedHero];
         player = { x: 750, y: 470, ...stats, heroId: selectedHero, health: stats.maxHealth, angle: -Math.PI / 2, fireTimer: 0, abilityTimer: 0, invulnerable: 0, pounce: null, moving: false, revealTimer: 0, hidden: false, healing: false };
@@ -706,6 +829,7 @@
           ? `You outlasted every brawler in ${elapsed.toFixed(1)} seconds. Fancy another round?`
           : `${winner} took the crown in the free-for-all. Pick your fighter and jump back in.`;
         victory = null;
+        pickerTabs.hidden = true;
         fightersEl.hidden = true;
         mapsEl.hidden = true;
         startButton.textContent = "PLAY AGAIN";
@@ -723,8 +847,8 @@
         rings = [];
         hud.hidden = true;
         overlay.hidden = false;
-        fightersEl.hidden = false;
-        mapsEl.hidden = false;
+        pickerTabs.hidden = false;
+        showPicker("fighter");
         document.querySelector("#panel-eyebrow").textContent = "Welcome to the arena";
         document.querySelector("#panel-title").textContent = "Ready to rumble?";
         document.querySelector("#panel-copy").textContent = "Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.";
@@ -736,13 +860,37 @@
         if (!button) return;
         selectedHero = button.dataset.hero;
         fightersEl.querySelectorAll(".fighter").forEach(el => el.classList.toggle("selected", el === button));
+        updatePickerDescription("fighter");
       });
+      function updatePickerDescription(which) {
+        const copy = document.querySelector("#panel-copy");
+        if (which === "fighter") {
+          const button = fightersEl.querySelector(".fighter.selected");
+          const detail = button.querySelector(".fighter-detail");
+          const text = Array.from(detail.childNodes, node => node.nodeName === "BR" ? " · " : node.textContent).join("");
+          copy.textContent = `${heroTypes[selectedHero].name}: ${text} · ${button.querySelector(".fighter-ability").textContent}`;
+        } else {
+          const button = mapsEl.querySelector(".map-choice.selected");
+          copy.textContent = `${button.querySelector(".map-name").textContent}: ${button.querySelector(".map-detail").textContent}`;
+        }
+      }
+      function showPicker(which) {
+        const fighter = which === "fighter";
+        fightersEl.hidden = !fighter;
+        mapsEl.hidden = fighter;
+        fighterTab.setAttribute("aria-pressed", String(fighter));
+        mapTab.setAttribute("aria-pressed", String(!fighter));
+        updatePickerDescription(which);
+      }
+      fighterTab.addEventListener("click", () => showPicker("fighter"));
+      mapTab.addEventListener("click", () => showPicker("map"));
       mapsEl.addEventListener("click", event => {
         const button = event.target.closest("[data-map]");
         if (!button) return;
         selectedMap = button.dataset.map;
         mapsEl.querySelectorAll(".map-choice").forEach(el => el.classList.toggle("selected", el === button));
         makeMap();
+        updatePickerDescription("map");
       });
       startButton.addEventListener("click", resetGame);
       changeChoice.addEventListener("click", beginMenu);
