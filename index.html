@@ -151,8 +151,14 @@
     .eyebrow { color: #ffd369; font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
     .panel h2 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.055em; }
     .panel p { margin: 0 auto; max-width: 430px; color: #b4c0d0; font-size: 14px; line-height: 1.55; }
-    .picker-tabs { display: flex; justify-content: center; gap: 8px; margin: 8px 0; }
+    .picker-tabs { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
     .picker-tabs[hidden], .fighters[hidden], .maps[hidden] { display: none; }
+    .name-input {
+      width: clamp(124px, 24vw, 180px); padding: 7px 11px; border: 1px solid #7188a4; border-radius: 8px;
+      color: #f6f7fb; background: #1a283b; font: 800 12px system-ui, sans-serif; outline: none;
+    }
+    .name-input::placeholder { color: #8fa4be; font-weight: 700; }
+    .name-input:focus { border-color: #ffd369; box-shadow: 0 0 0 2px #ffd36944; }
     .picker-tab {
       padding: 7px 14px; border: 1px solid #7188a4; border-radius: 8px; color: #dce8f8;
       background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
@@ -356,6 +362,7 @@
           <h2 id="panel-title">Ready to rumble?</h2>
           <p id="panel-copy">Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.</p>
           <div class="picker-tabs" id="picker-tabs" role="group" aria-label="Choose fighter and map">
+            <input type="text" id="player-name" class="name-input" maxlength="14" placeholder="Your name..." aria-label="Your name" autocomplete="off" spellcheck="false" />
             <button type="button" class="picker-tab" id="fighter-tab" aria-pressed="true" aria-controls="fighters">1. FIGHTER</button>
             <button type="button" class="picker-tab" id="map-tab" aria-pressed="false" aria-controls="maps">2. MAP</button>
           </div>
@@ -481,6 +488,21 @@
       const pickerTabs = document.querySelector("#picker-tabs");
       const fighterTab = document.querySelector("#fighter-tab");
       const mapTab = document.querySelector("#map-tab");
+      const playerNameInput = document.querySelector("#player-name");
+      let playerName = "";
+      try {
+        playerName = (localStorage.getItem("starfall_player_name") || "").trim().slice(0, 14);
+      } catch {}
+      if (playerNameInput) {
+        playerNameInput.value = playerName;
+        playerNameInput.addEventListener("input", () => {
+          playerName = playerNameInput.value.trim().slice(0, 14);
+          try { localStorage.setItem("starfall_player_name", playerName); } catch {}
+        });
+        playerNameInput.addEventListener("keydown", event => {
+          if (event.key === "Enter") { event.preventDefault(); playerNameInput.blur(); }
+        });
+      }
       const gameFrame = document.querySelector(".game-frame");
       const fullscreenButton = document.querySelector("#fullscreen-button");
       const fullscreenExit = document.querySelector("#fullscreen-exit");
@@ -1354,7 +1376,7 @@
         changeChoice.hidden = true;
         hud.hidden = false;
         overlay.hidden = true;
-        heroName.textContent = stats.name;
+        heroName.textContent = playerName ? `${playerName} · ${stats.name}` : stats.name;
         abilityName.textContent = stats.ability;
         updateHud();
       }
@@ -1403,10 +1425,10 @@
         hud.hidden = true;
         overlay.hidden = false;
         document.querySelector("#panel-eyebrow").textContent = won ? "Arena champion" : "Showdown over";
-        document.querySelector("#panel-title").textContent = won ? "You did it!" : "That was a close one";
+        document.querySelector("#panel-title").textContent = won ? (playerName ? `${playerName} wins!` : "You did it!") : "That was a close one";
         const winner = victory && victory.winner !== player ? `Rival ${heroTypes[victory.heroId].name}` : "A rival";
         document.querySelector("#panel-copy").textContent = won
-          ? `You outlasted every brawler in ${elapsed.toFixed(1)} seconds. Fancy another round?`
+          ? `${playerName || "You"} outlasted every brawler in ${elapsed.toFixed(1)} seconds. Fancy another round?`
           : `${winner} took the crown in the free-for-all. Pick your fighter and jump back in.`;
         victory = null;
         pickerTabs.hidden = true;
@@ -1486,6 +1508,7 @@
       });
       changeChoice.addEventListener("click", beginMenu);
       window.addEventListener("keydown", event => {
+        if (document.activeElement === playerNameInput) return;
         const key = event.key.toLowerCase();
         if (["w", "a", "s", "d", "arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
         keys.add(key);
@@ -3374,7 +3397,7 @@
       function drawVictoryBanner() {
         if (mode !== "victory") return;
         const v = victory, info = victoryInfo[v.heroId], hero = heroTypes[v.heroId];
-        const name = v.playerWon ? hero.name : `Rival ${hero.name}`;
+        const name = v.playerWon ? (playerName || hero.name) : `Rival ${hero.name}`;
         const appear = Math.min(1, v.time * 2.5);
         const { width, height } = screen;
         const bw = Math.min(width - 28, 620), bx = Math.round((width - bw) / 2), by = height - 122;
@@ -5522,6 +5545,22 @@
           ctx.fillRect(visualX - w / 2, y, w, 5 / viewTilt);
           ctx.fillStyle = entity.health / entity.maxHealth < .35 ? "#fb7169" : "#70e69b";
           ctx.fillRect(visualX - w / 2, y, w * Math.max(0, entity.health / entity.maxHealth), 5 / viewTilt);
+        }
+        if (!isBot && playerName) {
+          const tagY = visualY - (entity.health < entity.maxHealth ? 66 : 58) / viewTilt;
+          ctx.save();
+          ctx.translate(visualX, tagY);
+          ctx.scale(1, 1 / viewTilt);
+          ctx.font = '900 12px "Courier New", monospace';
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0b1220";
+          ctx.fillText(playerName, 1, 1);
+          ctx.fillText(playerName, -1, 1);
+          ctx.fillText(playerName, 1, -1);
+          ctx.fillText(playerName, -1, -1);
+          ctx.fillStyle = "#ffd369";
+          ctx.fillText(playerName, 0, 0);
+          ctx.restore();
         }
       }
       function drawMenuBackdrop() {
