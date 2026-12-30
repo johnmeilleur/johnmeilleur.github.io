@@ -1729,12 +1729,21 @@
         const stats = heroTypes[selectedHero];
         player = { x: 750, y: 470, ...stats, heroId: selectedHero, health: stats.maxHealth, angle: -Math.PI / 2, fireTimer: 0, abilityTimer: 0, invulnerable: 0, pounce: null, moving: false, revealTimer: 0, hidden: false, healing: false };
         const starts = [{ x: 175, y: 140 }, { x: 1320, y: 170 }, { x: 1330, y: 800 }];
-        bots = starts.map((pos, i) => ({
-          x: pos.x, y: pos.y, radius: 18, health: 88, maxHealth: 88, speed: 122 + i * 8,
-          heroId: ["astra", "kito", "oakley"][i], color: botColors[i], accent: ["#ffd681", "#ffe4a3", "#a8ff6b"][i], angle: Math.atan2(player.y - pos.y, player.x - pos.x),
-          fireTimer: .7 + i * .35, strafe: i % 2 ? 1 : -1, wander: Math.random() * 2,
-          lastSeen: { x: player.x, y: player.y }
-        }));
+        const allHeroIds = Object.keys(heroTypes);
+        for (let i = allHeroIds.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [allHeroIds[i], allHeroIds[j]] = [allHeroIds[j], allHeroIds[i]];
+        }
+        bots = starts.map((pos, i) => {
+          const bHeroId = allHeroIds[i % allHeroIds.length];
+          const bStats = heroTypes[bHeroId];
+          return {
+            x: pos.x, y: pos.y, radius: Math.min(20, bStats.radius || 18), health: 88, maxHealth: 88, speed: 122 + i * 8,
+            heroId: bHeroId, color: bStats.color, accent: bStats.accent, angle: Math.atan2(player.y - pos.y, player.x - pos.x),
+            fireTimer: .7 + i * .35, strafe: i % 2 ? 1 : -1, wander: Math.random() * 2,
+            lastSeen: { x: player.x, y: player.y }
+          };
+        });
         projectiles = [];
         skyDrops = [];
         particles = [];
