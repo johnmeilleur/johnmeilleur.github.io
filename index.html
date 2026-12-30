@@ -1891,7 +1891,7 @@
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
           player.shield > 0 ? `SHIELD ${Math.ceil(player.shield)}` : "",
           player.burning ? "BURNING!" : "",
-          player.haunt ? `HAUNTING ${player.haunt.target.name.toUpperCase()} ${player.haunt.time.toFixed(1)}s` : "",
+          player.haunt ? `HAUNTING ${(heroTypes[player.haunt.target.heroId]?.name || "ENEMY").toUpperCase()} ${player.haunt.time.toFixed(1)}s` : "",
           player.poison > 0 ? "POISONED!" : "",
           player.zapped ? "PLASMA BURN!" : "",
           player.slimeStuck > 0 ? `STUCK IN SLIME ${player.slimeStuck.toFixed(1)}s!` : "",
@@ -2498,11 +2498,23 @@
           spawnBurst(player.x, player.y, "#ffdf4a", 20);
           spawnBurst(player.x, player.y, "#58e8ff", 10);
         } else if (player.abilityType === "haunt") {
-          const a = player.angle;
+          // Lock onto the best live enemy near your aim (or nearest enemy within 650px).
+          let lockTarget = null, bestScore = Infinity;
+          for (const bot of bots) {
+            if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
+            const d = Math.hypot(bot.x - player.x, bot.y - player.y);
+            if (d > 650) continue;
+            const ang = Math.atan2(bot.y - player.y, bot.x - player.x);
+            let diff = Math.abs(ang - player.angle);
+            if (diff > Math.PI) diff = Math.PI * 2 - diff;
+            const score = d + diff * 180;
+            if (score < bestScore) { bestScore = score; lockTarget = bot; }
+          }
+          const a = lockTarget ? Math.atan2(lockTarget.y - player.y, lockTarget.x - player.x) : player.angle;
           hauntOrbs.push({
             x: player.x + Math.cos(a) * 20, y: player.y + Math.sin(a) * 20,
-            vx: Math.cos(a) * 620, vy: Math.sin(a) * 620,
-            life: 1.05, radius: 18, owner: player
+            vx: Math.cos(a) * 760, vy: Math.sin(a) * 760,
+            life: 1.4, radius: 22, owner: player, lockTarget
           });
           rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 70, life: .36, maxLife: .36, color: "#c77dff" });
           spawnBurst(player.x, player.y, "#9bf6ff", 14);
@@ -2916,32 +2928,34 @@
             particles.push({ x: orb.x + (Math.random() - .5) * 10, y: orb.y + (Math.random() - .5) * 10, vx: -orb.vx * .12, vy: -orb.vy * .12, life: .28, maxLife: .28, color: Math.random() < .5 ? "#9bf6ff" : "#c77dff", size: 4 });
           }
           if (orb.owner === player && playerAlive) {
-            // Gentle spectral homing toward the nearest bot near the orb.
-            let near = null, nearD = 150;
-            for (const bot of bots) {
-              if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
-              const d = Math.hypot(bot.x - orb.x, bot.y - orb.y);
-              if (d < nearD) { nearD = d; near = bot; }
+            // Track locked enemy (or nearest live bot) reliably through walls.
+            let near = orb.lockTarget && orb.lockTarget.health > 0 && !orb.lockTarget.swallowed ? orb.lockTarget : null;
+            if (!near) {
+              let nearD = 260;
+              for (const bot of bots) {
+                if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
+                const d = Math.hypot(bot.x - orb.x, bot.y - orb.y);
+                if (d < nearD) { nearD = d; near = bot; }
+              }
             }
             if (near) {
-              const spd = Math.hypot(orb.vx, orb.vy) || 620;
+              const spd = Math.hypot(orb.vx, orb.vy) || 760;
               const want = Math.atan2(near.y - orb.y, near.x - orb.x);
-              const cur = Math.atan2(orb.vy, orb.vx);
-              let diff = want - cur;
-              while (diff > Math.PI) diff -= Math.PI * 2;
-              while (diff < -Math.PI) diff += Math.PI * 2;
-              const next = cur + clamp(diff, -4.5 * dt, 4.5 * dt);
-              orb.vx = Math.cos(next) * spd;
-              orb.vy = Math.sin(next) * spd;
+              orb.vx = Math.cos(want) * spd;
+              orb.vy = Math.sin(want) * spd;
             }
-            const hit = bots.find(b => b.health > 0 && !b.swallowed && !b.spitFlight && Math.hypot(b.x - orb.x, b.y - orb.y) < b.radius + orb.radius);
+            const hit = bots.find(b => b.health > 0 && !b.swallowed && !b.spitFlight && Math.hypot(b.x - orb.x, b.y - orb.y) < b.radius + orb.radius + 6);
             if (hit) {
               orb.life = 0;
               if (player.haunt) releaseHaunt(false);
               hit.haunted = true;
-              player.haunt = { target: hit, time: 4.5, maxTime: 4.5 };
+              hit.stun = 0;
+              hit.slimeStuck = 0;
+              player.haunt = { target: hit, time: 6.0, maxTime: 6.0 };
+              player.x = hit.x;
+              player.y = hit.y;
               player.abilityTimer = 0;
-              critTexts.push({ x: hit.x, y: hit.y - 48, life: 1.0, maxLife: 1.0, text: "HAUNTED!", color: "#c77dff" });
+              critTexts.push({ x: hit.x, y: hit.y - 52, life: 1.2, maxLife: 1.2, text: `CONTROLLING ${(heroTypes[hit.heroId]?.name || "ENEMY").toUpperCase()}!`, color: "#c77dff" });
               rings.push({ x: hit.x, y: hit.y, radius: 12, maxRadius: 96, life: .44, maxLife: .44, color: "#c77dff" });
               spawnBurst(hit.x, hit.y, "#9bf6ff", 16);
               spawnBurst(hit.x, hit.y, "#c77dff", 14);
@@ -3865,7 +3879,7 @@
         const wasSkyFlying = !!player.skyFlight;
         const controlled = player.haunt && player.haunt.target && player.haunt.target.health > 0 ? player.haunt.target : null;
         if (controlled) {
-          const speed = Math.max(210, controlled.speed * 1.25);
+          const speed = Math.max(255, controlled.speed * 1.45);
           moveOnSurface(controlled, moveX / magnitude * speed * dt, moveY / magnitude * speed * dt, dt);
           controlled.moving = Math.hypot(moveX, moveY) > .01;
           player.x = controlled.x;
