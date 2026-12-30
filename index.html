@@ -249,7 +249,7 @@
     .map-swatch.sky { background: radial-gradient(ellipse at 50% 60%, #fff 0 30%, transparent 32%), #79cffa; }
     .map-swatch.castle { background: radial-gradient(circle at 50% 55%, #d65cff 0 18%, #342952 22% 45%, #1c182c 47%); }
     .map-swatch.ironcity { background: linear-gradient(135deg, #4b4e61 0 42%, #ff4747 44% 56%, #ffcf4a 58% 66%, #393c4d 68%); }
-    .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 28%, #4df58c 28% 58%, #a8ff3e 58% 80%, #9b5cff 80%); }
+    .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 25%, #4df58c 25% 50%, #38cfff 50% 75%, #a8ff3e 75%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .menu-actions { position: relative; }
@@ -1780,6 +1780,7 @@
           player.pounce ? player.pounce.phase === "perched" ? "PERCHED — BURST INCOMING!" : player.pounce.phase === "slam" ? "BELLY SLAM!" : "POUNCING" : "",
           wave.warning > 0 ? "WAVE INCOMING!" : wave.active > 0 ? "WAVE PUSH ↑" : "",
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
+          player.shield > 0 ? `SHIELD ${Math.ceil(player.shield)}` : "",
           player.burning ? "BURNING!" : "",
           player.poison > 0 ? "POISONED!" : "",
           player.zapped ? "PLASMA BURN!" : "",
@@ -2536,12 +2537,19 @@
       }
       function hurtPlayer(amount, color = "#ff8c82") {
         if (!player || player.health <= 0 || player.pounce) return;
-        const reduced = player.electroShield ? amount * .3 : amount;
+        let reduced = player.electroShield ? amount * .3 : amount;
+        let shieldHit = false;
+        if (player.shield > 0) {
+          const absorbed = Math.min(player.shield, reduced);
+          player.shield -= absorbed;
+          reduced -= absorbed;
+          shieldHit = true;
+        }
         player.health -= reduced;
         player.revealTimer = 1.2;
         player.hidden = false;
         if (player.health <= 0) spawnBurst(player.x, player.y, player.color, 24);
-        else if (Math.random() < .3) spawnBurst(player.x, player.y, player.electroShield ? "#ffdf4a" : color, 2);
+        else if (Math.random() < .35) spawnBurst(player.x, player.y, shieldHit ? "#38cfff" : player.electroShield ? "#ffdf4a" : color, 2);
       }
       function updateElectroShield(dt, playerAlive) {
         if (!playerAlive || !player.electroShield) { if (player) player.electroShield = null; return; }
@@ -2894,8 +2902,9 @@
       }
       function rollPotionKind() {
         const r = Math.random();
-        if (r < .38) return { kind: "damage", color: "#ff4757", glow: "#ff9b6a", label: "BOOM!" };
-        if (r < .74) return { kind: "heal", color: "#3ee87d", glow: "#b8ffd2", label: "HEAL!" };
+        if (r < .28) return { kind: "damage", color: "#ff4757", glow: "#ff9b6a", label: "BOOM!" };
+        if (r < .52) return { kind: "heal", color: "#3ee87d", glow: "#b8ffd2", label: "HEAL!" };
+        if (r < .76) return { kind: "shield", color: "#38cfff", glow: "#c4f6ff", label: "SHIELD!" };
         return { kind: "poison", color: "#9dff3b", glow: "#d078ff", label: "POISON!" };
       }
       function stockShelfPotions(wall) {
@@ -3015,6 +3024,12 @@
               f.health = Math.min(f.maxHealth, f.health + 18);
               spawnBurst(f.x, f.y - 10, "#66ff9e", 10);
               critTexts.push({ x: f.x, y: f.y - 44, life: .85, maxLife: .85, text: "+18 HEAL!", color: "#66ff9e" });
+            } else if (fp.kind === "shield") {
+              const shieldAmt = Math.round(f.maxHealth * .5);
+              f.shield = Math.max(f.shield || 0, shieldAmt);
+              rings.push({ x: f.x, y: f.y, radius: 14, maxRadius: 46, life: .4, maxLife: .4, color: "#38cfff" });
+              spawnBurst(f.x, f.y - 10, "#38cfff", 12);
+              critTexts.push({ x: f.x, y: f.y - 44, life: .9, maxLife: .9, text: "+50% SHIELD!", color: "#7ce8ff" });
             } else {
               if (f === player) hurtPlayer(6, "#9dff3b");
               else {
@@ -3311,8 +3326,16 @@
         spawnBurst(fx, fy, landed ? "#ff9eff" : "#8e44d6", landed ? 12 : 5);
       }
       function damageBot(bot, damage, color) {
-        bot.health -= damage;
-        spawnBurst(bot.x, bot.y, color || bot.color, 5);
+        let dmg = damage;
+        let shieldHit = false;
+        if (bot.shield > 0) {
+          const absorbed = Math.min(bot.shield, dmg);
+          bot.shield -= absorbed;
+          dmg -= absorbed;
+          shieldHit = true;
+        }
+        bot.health -= dmg;
+        spawnBurst(bot.x, bot.y, shieldHit ? "#38cfff" : (color || bot.color), 5);
         if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
       }
       function explodeSeed(projectile) {
@@ -6264,15 +6287,28 @@
             ctx.beginPath(); ctx.arc(entity.x + Math.cos(a) * 17, entity.y - 26 + Math.sin(a) * 5, 2.5, 0, Math.PI * 2); ctx.fill();
           }
         }
-        if (isBot || entity.health < entity.maxHealth) {
+        if (entity.shield > 0) {
+          const pulse = 1 + Math.sin(elapsed * 8) * .04;
+          pixelEllipse(visualX, visualY - 12 / viewTilt, (entity.radius + 11) * pulse, (entity.radius + 11) * pulse, "#38cfff22", 4);
+          pixelRing(visualX, visualY - 12 / viewTilt, (entity.radius + 11) * pulse, (entity.radius + 11) * pulse, "#38cfff", 3, 4);
+        }
+        if (isBot || entity.health < entity.maxHealth || entity.shield > 0) {
           const w = isBot ? 40 : 48, y = visualY - 56 / viewTilt;
           ctx.fillStyle = "#17202bcc";
           ctx.fillRect(visualX - w / 2, y, w, 5 / viewTilt);
           ctx.fillStyle = entity.health / entity.maxHealth < .35 ? "#fb7169" : "#70e69b";
           ctx.fillRect(visualX - w / 2, y, w * Math.max(0, entity.health / entity.maxHealth), 5 / viewTilt);
+          if (entity.shield > 0) {
+            const sy = y - 6 / viewTilt;
+            const maxShield = Math.max(1, Math.round(entity.maxHealth * .5));
+            ctx.fillStyle = "#0e2236cc";
+            ctx.fillRect(visualX - w / 2, sy, w, 4 / viewTilt);
+            ctx.fillStyle = "#52dcff";
+            ctx.fillRect(visualX - w / 2, sy, w * Math.min(1, entity.shield / maxShield), 4 / viewTilt);
+          }
         }
         if (!isBot && playerName) {
-          const tagY = visualY - (entity.health < entity.maxHealth ? 66 : 58) / viewTilt;
+          const tagY = visualY - (entity.shield > 0 ? 72 : entity.health < entity.maxHealth ? 66 : 58) / viewTilt;
           ctx.save();
           ctx.translate(visualX, tagY);
           ctx.scale(1, 1 / viewTilt);
