@@ -210,7 +210,7 @@
       background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
     }
     .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
-    .fighters { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
+    .fighters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
     .fighter {
       display: flex;
       flex-direction: column;
@@ -259,7 +259,25 @@
       display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 9px;
     }
     .refresh-button:hover { background: #344a67; }
-    .picker-tabs[hidden] ~ .menu-actions .refresh-button { display: none; }
+    .picker-tabs[hidden] ~ .menu-actions .refresh-button,
+    .picker-tabs[hidden] ~ .difficulty-picker { display: none; }
+    .difficulty-picker {
+      display: flex; justify-content: center; align-items: center; gap: 8px;
+      margin: 8px 0 6px;
+    }
+    .difficulty-label {
+      color: #a9bad0; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+      margin-right: 2px;
+    }
+    .diff-btn {
+      padding: 6px 13px; border-radius: 9px; border: 1px solid rgba(255,255,255,.16);
+      background: rgba(255,255,255,.06); color: #d5e3f3; font: inherit; font-size: 12px;
+      font-weight: 800; letter-spacing: .04em; cursor: pointer; transition: transform .1s, background .15s, border-color .15s;
+    }
+    .diff-btn:hover { background: rgba(255,255,255,.14); transform: translateY(-1px); }
+    .diff-btn.selected[data-diff="easy"] { background: #7ef7aa; color: #12241a; border-color: #7ef7aa; }
+    .diff-btn.selected[data-diff="medium"] { background: #ffd369; color: #241c0d; border-color: #ffd369; }
+    .diff-btn.selected[data-diff="hard"] { background: #ff7266; color: #290e0c; border-color: #ff7266; }
     @container (max-width: 540px) {
       .refresh-button span { display: none; }
     }
@@ -356,7 +374,7 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters { grid-template-columns: repeat(13, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .maps { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
@@ -488,6 +506,12 @@
               <span class="fighter-detail">Shoots random words<br>Portal gun links 2 walls</span>
               <span class="fighter-ability">E · Portal Gun</span>
             </button>
+            <button class="fighter" data-hero="boo">
+              <canvas class="fighter-art" data-portrait="boo" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Boo</span><span class="fighter-role">Phantom ghost</span>
+              <span class="fighter-detail">Phases through walls<br>Bouncing comic books</span>
+              <span class="fighter-ability">E · Haunt Control</span>
+            </button>
           </div>
           <div class="maps" id="maps" hidden>
             <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
@@ -509,6 +533,12 @@
             </div>
             <div class="friend-status-bar" id="friend-status-bar"></div>
             <div class="friend-results" id="friend-results"></div>
+          </div>
+          <div class="difficulty-picker" id="difficulty-picker" role="group" aria-label="Choose bot difficulty">
+            <span class="difficulty-label">BOTS:</span>
+            <button type="button" class="diff-btn" data-diff="easy">EASY</button>
+            <button type="button" class="diff-btn selected" data-diff="medium">MEDIUM</button>
+            <button type="button" class="diff-btn" data-diff="hard">HARD</button>
           </div>
           <div class="menu-actions">
             <button class="primary" id="start-button">ENTER THE ARENA</button>
@@ -551,6 +581,7 @@
       const friendSearchInput = document.querySelector("#friend-search");
       const friendStatusBar = document.querySelector("#friend-status-bar");
       const friendResultsEl = document.querySelector("#friend-results");
+      const difficultyPicker = document.querySelector("#difficulty-picker");
       const playerNameInput = document.querySelector("#player-name");
       let playerName = "";
       let playerId = "";
@@ -887,7 +918,8 @@
         nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 13, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 },
         ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 13, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 },
         gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 10, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 },
-        tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 9, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 }
+        tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 9, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 },
+        boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true }
       };
       const spritePixels = {
         astra: [
@@ -1249,6 +1281,36 @@
           ".......orwwo..owwro.............",
           ".......orrro..orrro.............",
           ".......ooooo..ooooo............."
+        ],
+        boo: [
+          "...........oooooo...............",
+          ".........oowwwwwwoo.............",
+          "........owwwwwwwwwwo............",
+          ".......owwwwwwccccccwo..........",
+          "......owwwwwwwcccccccco.........",
+          "......owwwwwwwwwccccccco........",
+          ".....owwwwwwwwwwwcccccco........",
+          ".....owwwooowwooowccccco........",
+          ".....owwoooowoooowccccco........",
+          ".....owwocoowocoowccccco........",
+          ".....owwwooowwooowccccco........",
+          ".....owwwwwwwwwwwcccccco........",
+          ".....owwwwwoooowwcccccco........",
+          ".....owwwwwpppppwwccccco........",
+          "....oowwwwwwwwwwwccccccoo.......",
+          "...owwwwwwccccccwcccccccwo.oooo.",
+          "..owwwwwcccccccccccccccccworrrro",
+          "..owwwwccccccccccccccccccworyyro",
+          "...oowwcccccccccccccccwwo.orwwro",
+          ".....owcccccccccccccccco..orrrro",
+          ".....owcccccccccccccccco...oooo.",
+          ".....owcccccppppccccccco........",
+          ".....owcccppppppppccccco........",
+          ".....owccpppooopppcccco.........",
+          ".....owcppo..o..opppcco.........",
+          "......oopo.......oopoo..........",
+          ".......oo.........ooo...........",
+          "................................"
         ]
       };
       const emberPalette = {
@@ -1292,11 +1354,14 @@
         o: "#171426", b: "#2c64c7", h: "#7a4d2c", s: "#ffd5b0", w: "#f4f8ff",
         c: "#5ce6ff", r: "#e84343", d: "#1c3d7a", k: "#c9a66b", a: "#ff922b"
       };
+      const booPalette = {
+        o: "#1c1236", w: "#f2feff", c: "#9bf6ff", p: "#c77dff", r: "#ff4d5a", y: "#ffd34d"
+      };
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null) {
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -1450,6 +1515,11 @@
       let bots = [];
       let walls = [];
       let selectedMap = "meadow";
+      let selectedDifficulty = "medium";
+      try {
+        const savedDiff = localStorage.getItem("starfall_difficulty");
+        if (savedDiff === "easy" || savedDiff === "medium" || savedDiff === "hard") selectedDifficulty = savedDiff;
+      } catch {}
       let wave = { timer: 0, warning: 0, active: 0, duration: 1.8 };
       const waveSpeed = 270;
       const meadowBushes = [
@@ -1487,6 +1557,7 @@
       let poisonPools = [];
       let portals = [];
       let portalBolts = [];
+      let hauntOrbs = [];
       const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
       const nerdWordColors = ["#ffde59", "#63e6ff", "#ff85c0", "#9dff6b", "#ffa34d"];
       let critTexts = [];
@@ -1752,19 +1823,16 @@
           const j = Math.floor(Math.random() * (i + 1));
           [allHeroIds[i], allHeroIds[j]] = [allHeroIds[j], allHeroIds[i]];
         }
-        const skillPool = [
-          { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .32, fireMin: 1.4, fireRand: .65, superMult: 1.85, dodge: false },
-          { id: "medium", label: "MED", badge: "#ffd369", hp: 92, speedMult: 1.0, aimSpread: .15, fireMin: 1.0, fireRand: .5, superMult: 1.25, dodge: true },
-          { id: "hard", label: "HARD", badge: "#ff7266", hp: 108, speedMult: 1.18, aimSpread: .05, fireMin: .66, fireRand: .36, superMult: .82, dodge: true }
-        ];
-        for (let i = skillPool.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [skillPool[i], skillPool[j]] = [skillPool[j], skillPool[i]];
-        }
+        const skillProfiles = {
+          easy: { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .32, fireMin: 1.4, fireRand: .65, superMult: 1.85, dodge: false },
+          medium: { id: "medium", label: "MED", badge: "#ffd369", hp: 92, speedMult: 1.0, aimSpread: .15, fireMin: 1.0, fireRand: .5, superMult: 1.25, dodge: true },
+          hard: { id: "hard", label: "HARD", badge: "#ff7266", hp: 108, speedMult: 1.18, aimSpread: .05, fireMin: .66, fireRand: .36, superMult: .82, dodge: true }
+        };
+        const chosenSkill = skillProfiles[selectedDifficulty] || skillProfiles.medium;
         bots = starts.map((pos, i) => {
           const bHeroId = allHeroIds[i % allHeroIds.length];
           const bStats = heroTypes[bHeroId];
-          const skill = skillPool[i % skillPool.length];
+          const skill = chosenSkill;
           return {
             x: pos.x, y: pos.y, radius: Math.min(20, bStats.radius || 18), health: skill.hp, maxHealth: skill.hp,
             speed: Math.round((126 + i * 4) * skill.speedMult),
@@ -1786,6 +1854,7 @@
         poisonPools = [];
         portals = [];
         portalBolts = [];
+        hauntOrbs = [];
         critTexts = [];
         rings = [];
         shake = 0;
@@ -1822,6 +1891,7 @@
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
           player.shield > 0 ? `SHIELD ${Math.ceil(player.shield)}` : "",
           player.burning ? "BURNING!" : "",
+          player.haunt ? `HAUNTING ${player.haunt.target.name.toUpperCase()} ${player.haunt.time.toFixed(1)}s` : "",
           player.poison > 0 ? "POISONED!" : "",
           player.zapped ? "PLASMA BURN!" : "",
           player.slimeStuck > 0 ? `STUCK IN SLIME ${player.slimeStuck.toFixed(1)}s!` : "",
@@ -1941,6 +2011,21 @@
         makeMap();
         updatePickerDescription("map");
       });
+      if (difficultyPicker) {
+        const syncDifficultyButtons = () => {
+          difficultyPicker.querySelectorAll(".diff-btn").forEach(el => {
+            el.classList.toggle("selected", el.dataset.diff === selectedDifficulty);
+          });
+        };
+        syncDifficultyButtons();
+        difficultyPicker.addEventListener("click", event => {
+          const button = event.target.closest("[data-diff]");
+          if (!button) return;
+          selectedDifficulty = button.dataset.diff;
+          try { localStorage.setItem("starfall_difficulty", selectedDifficulty); } catch {}
+          syncDifficultyButtons();
+        });
+      }
       startButton.addEventListener("click", () => {
         resetGame();
         sendPresenceHeartbeat();
@@ -2172,15 +2257,23 @@
       }
       function moveEntity(entity, dx, dy) {
         if (entity.ringFlight) return;
+        const phasesWalls = entity.heroId === "boo" || entity.phaseWalls;
         entity.x += dx;
-        for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
-          entity.x -= dx;
-          break;
+        if (!phasesWalls) {
+          for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
+            entity.x -= dx;
+            break;
+          }
         }
         entity.y += dy;
-        for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
-          entity.y -= dy;
-          break;
+        if (!phasesWalls) {
+          for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
+            entity.y -= dy;
+            break;
+          }
+        }
+        if (phasesWalls && (dx || dy) && Math.random() < .25 && walls.some(w => collidesCircleRect(entity.x, entity.y, entity.radius * .7, w))) {
+          particles.push({ x: entity.x + (Math.random() - .5) * 16, y: entity.y + (Math.random() - .5) * 12, vx: -dx * 2, vy: -dy * 2 - 14, life: .3, maxLife: .3, color: Math.random() < .5 ? "#9bf6ff" : "#c77dff", size: 4 });
         }
         entity.x = clamp(entity.x, entity.radius + 22, world.width - entity.radius - 22);
         entity.y = clamp(entity.y, entity.radius + 22, world.height - entity.radius - 22);
@@ -2296,6 +2389,11 @@
           updateHud();
           return;
         }
+        if (player.haunt) {
+          releaseHaunt(true);
+          updateHud();
+          return;
+        }
         if (player.abilityTimer > 0 || player.gulp) return;
         if (player.skyFlight) {
           skyDrops.push({ x: player.x, y: player.y, age: 0, duration: .5, height: skyFlightLift(player) });
@@ -2399,6 +2497,16 @@
           player.abilityTimer = 0;
           spawnBurst(player.x, player.y, "#ffdf4a", 20);
           spawnBurst(player.x, player.y, "#58e8ff", 10);
+        } else if (player.abilityType === "haunt") {
+          const a = player.angle;
+          hauntOrbs.push({
+            x: player.x + Math.cos(a) * 20, y: player.y + Math.sin(a) * 20,
+            vx: Math.cos(a) * 620, vy: Math.sin(a) * 620,
+            life: 1.05, radius: 18, owner: player
+          });
+          rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 70, life: .36, maxLife: .36, color: "#c77dff" });
+          spawnBurst(player.x, player.y, "#9bf6ff", 14);
+          spawnBurst(player.x, player.y, "#c77dff", 10);
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
           const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y)
@@ -2772,6 +2880,125 @@
             });
           }
           spawnBurst(bot.x, bot.y, "#63e6ff", 12);
+        } else if (type === "haunt") {
+          moveEntity(bot, Math.cos(aim) * 90, Math.sin(aim) * 90);
+          hauntOrbs.push({
+            x: bot.x + Math.cos(aim) * 20, y: bot.y + Math.sin(aim) * 20,
+            vx: Math.cos(aim) * 540, vy: Math.sin(aim) * 540,
+            life: 1.0, radius: 18, owner: bot
+          });
+          rings.push({ x: bot.x, y: bot.y, radius: 14, maxRadius: 72, life: .38, maxLife: .38, color: "#c77dff" });
+          spawnBurst(bot.x, bot.y, "#9bf6ff", 12);
+        }
+      }
+      function releaseHaunt(dealFright = true) {
+        if (!player || !player.haunt) return;
+        const bot = player.haunt.target;
+        player.haunt = null;
+        if (bot) {
+          bot.haunted = false;
+          if (dealFright && bot.health > 0) {
+            damageBot(bot, 10, "#c77dff");
+            critTexts.push({ x: bot.x, y: bot.y - 46, life: .85, maxLife: .85, text: "BOO! -10", color: "#c77dff" });
+          }
+          rings.push({ x: bot.x, y: bot.y, radius: 14, maxRadius: 84, life: .38, maxLife: .38, color: "#9bf6ff" });
+          spawnBurst(bot.x, bot.y, "#c77dff", 16);
+        }
+        player.invulnerable = Math.max(player.invulnerable || 0, .5);
+        player.abilityTimer = player.abilityCooldown;
+      }
+      function updateHaunt(dt, playerAlive) {
+        for (const orb of hauntOrbs) {
+          orb.x += orb.vx * dt;
+          orb.y += orb.vy * dt;
+          orb.life -= dt;
+          if (Math.random() < .65) {
+            particles.push({ x: orb.x + (Math.random() - .5) * 10, y: orb.y + (Math.random() - .5) * 10, vx: -orb.vx * .12, vy: -orb.vy * .12, life: .28, maxLife: .28, color: Math.random() < .5 ? "#9bf6ff" : "#c77dff", size: 4 });
+          }
+          if (orb.owner === player && playerAlive) {
+            // Gentle spectral homing toward the nearest bot near the orb.
+            let near = null, nearD = 150;
+            for (const bot of bots) {
+              if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
+              const d = Math.hypot(bot.x - orb.x, bot.y - orb.y);
+              if (d < nearD) { nearD = d; near = bot; }
+            }
+            if (near) {
+              const spd = Math.hypot(orb.vx, orb.vy) || 620;
+              const want = Math.atan2(near.y - orb.y, near.x - orb.x);
+              const cur = Math.atan2(orb.vy, orb.vx);
+              let diff = want - cur;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              const next = cur + clamp(diff, -4.5 * dt, 4.5 * dt);
+              orb.vx = Math.cos(next) * spd;
+              orb.vy = Math.sin(next) * spd;
+            }
+            const hit = bots.find(b => b.health > 0 && !b.swallowed && !b.spitFlight && Math.hypot(b.x - orb.x, b.y - orb.y) < b.radius + orb.radius);
+            if (hit) {
+              orb.life = 0;
+              if (player.haunt) releaseHaunt(false);
+              hit.haunted = true;
+              player.haunt = { target: hit, time: 4.5, maxTime: 4.5 };
+              player.abilityTimer = 0;
+              critTexts.push({ x: hit.x, y: hit.y - 48, life: 1.0, maxLife: 1.0, text: "HAUNTED!", color: "#c77dff" });
+              rings.push({ x: hit.x, y: hit.y, radius: 12, maxRadius: 96, life: .44, maxLife: .44, color: "#c77dff" });
+              spawnBurst(hit.x, hit.y, "#9bf6ff", 16);
+              spawnBurst(hit.x, hit.y, "#c77dff", 14);
+            }
+          } else if (orb.owner && orb.owner !== player) {
+            for (const t of getSuperTargets(orb.owner)) {
+              if (t.skyFlight || t.ringFlight) continue;
+              if (Math.hypot(t.x - orb.x, t.y - orb.y) < t.radius + orb.radius) {
+                hitFighter(t, 10, "#c77dff");
+                critTexts.push({ x: t.x, y: t.y - 44, life: .85, maxLife: .85, text: "SPOOKED!", color: "#c77dff" });
+                const d = Math.hypot(orb.vx, orb.vy) || 1;
+                moveEntity(t, orb.vx / d * 42, orb.vy / d * 42);
+                rings.push({ x: t.x, y: t.y, radius: 12, maxRadius: 68, life: .36, maxLife: .36, color: "#c77dff" });
+                orb.life = 0;
+                break;
+              }
+            }
+          }
+        }
+        hauntOrbs = hauntOrbs.filter(o => o.life > 0 && o.x > 0 && o.y > 0 && o.x < world.width && o.y < world.height);
+        if (player && player.haunt) {
+          const bot = player.haunt.target;
+          player.haunt.time -= dt;
+          if (!playerAlive || !bot || bot.health <= 0 || bot.swallowed) {
+            releaseHaunt(false);
+          } else if (player.haunt.time <= 0) {
+            releaseHaunt(true);
+          } else {
+            player.x = bot.x;
+            player.y = bot.y;
+            player.invulnerable = .2;
+            if (Math.random() < .25) {
+              particles.push({ x: bot.x + (Math.random() - .5) * 26, y: bot.y - 18, vx: (Math.random() - .5) * 20, vy: -32, life: .38, maxLife: .38, color: Math.random() < .5 ? "#9bf6ff" : "#c77dff", size: 4 });
+            }
+          }
+        }
+      }
+      function drawHauntOrbs() {
+        for (const orb of hauntOrbs) {
+          const sy = orb.y * viewTilt;
+          const pulse = 1 + Math.sin(elapsed * 18) * .16;
+          ctx.save();
+          ctx.translate(orb.x, sy);
+          ctx.fillStyle = "rgba(199, 125, 255, .32)";
+          ctx.beginPath();
+          ctx.arc(0, 0, orb.radius * 1.45 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#1c1236";
+          ctx.fillRect(-12, -12, 24, 24);
+          ctx.fillStyle = "#c77dff";
+          ctx.fillRect(-10, -10, 20, 20);
+          ctx.fillStyle = "#9bf6ff";
+          ctx.fillRect(-6, -6, 12, 12);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-4, -3, 3, 4);
+          ctx.fillRect(2, -3, 3, 4);
+          ctx.restore();
         }
       }
       function lobPoisonBlob(sx, sy, tx, ty, opts = {}) {
@@ -3268,7 +3495,7 @@
             }
           }
           if (f.slimeImmune > 0) f.slimeImmune = Math.max(0, f.slimeImmune - dt);
-          if (f.slimeStuck > 0 || f.slimeImmune > 0 || f.skyFlight || f.pounce || f.ringFlight) continue;
+          if (f.slimeStuck > 0 || f.slimeImmune > 0 || f.skyFlight || f.pounce || f.ringFlight || f.heroId === "boo") continue;
           const hitWall = walls.some(w => collidesCircleRect(f.x, f.y, f.radius + 4, w));
           if (hitWall) {
             f.slimeStuck = 3.0;
@@ -3497,16 +3724,21 @@
         for (let i = 0; i < count; i++) {
           const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
           const a = angle + offset;
-          const attackType = isPlayer ? shooter.attackType : "normal";
+          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : "normal");
           const word = attackType === "word" ? nerdWords[Math.floor(Math.random() * nerdWords.length)] : null;
           const wordColor = attackType === "word" ? nerdWordColors[Math.floor(Math.random() * nerdWordColors.length)] : null;
+          const comicColors = ["#ff4d5a", "#ffd34d", "#38cfff", "#a8ff3e", "#c77dff"];
+          const comicColor = attackType === "comic" ? comicColors[Math.floor(Math.random() * comicColors.length)] : null;
+          const hitTargets = new Set();
+          if (shooter.ignoreSelf) hitTargets.add(shooter.ignoreSelf);
           projectiles.push({
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
-            life: attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "word" ? 13 : attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
-            color: wordColor || (isPlayer ? shooter.accent : "#ff9b87"), word, owner: isPlayer ? "player" : "bot",
-            source: isPlayer ? player : shooter.source, attackType, pierce: attackType === "pierce" ? 2 : 0, hitTargets: new Set()
+            life: attackType === "comic" ? 2.2 : attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
+            radius: attackType === "word" ? 13 : attackType === "comic" ? 10 : attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
+            color: comicColor || wordColor || (isPlayer ? shooter.accent : "#ff9b87"), word, owner: isPlayer ? "player" : "bot",
+            source: isPlayer ? (shooter.ignoreSelf || player) : shooter.source, attackType,
+            pierce: attackType === "pierce" ? 2 : 0, bounces: attackType === "comic" ? 3 : 0, hitTargets
           });
         }
       }
@@ -3631,7 +3863,14 @@
         const wasPouncing = !!player.pounce;
         const wasCloudFlying = !!player.cloudFlight;
         const wasSkyFlying = !!player.skyFlight;
-        if (wasSkyFlying) {
+        const controlled = player.haunt && player.haunt.target && player.haunt.target.health > 0 ? player.haunt.target : null;
+        if (controlled) {
+          const speed = Math.max(210, controlled.speed * 1.25);
+          moveOnSurface(controlled, moveX / magnitude * speed * dt, moveY / magnitude * speed * dt, dt);
+          controlled.moving = Math.hypot(moveX, moveY) > .01;
+          player.x = controlled.x;
+          player.y = controlled.y;
+        } else if (wasSkyFlying) {
           updateSkyFlight(dt, moveX, moveY);
         } else if (wasCloudFlying) {
           updateCloudFlight(player, dt);
@@ -3646,17 +3885,23 @@
           const speedScale = player.gulp?.phase === "swallowed" ? .82 : 1;
           moveOnSurface(player, moveX / magnitude * player.speed * speedScale * dt, moveY / magnitude * player.speed * speedScale * dt, dt);
         }
-        followCamera(playerAlive ? player : bots.find(bot => bot.health > 0) || player);
+        followCamera(controlled || (playerAlive ? player : bots.find(bot => bot.health > 0) || player));
         if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
         else if (touch.attackId !== null && playerAlive) applyTouchAim();
+        if (controlled) controlled.angle = player.angle;
         player.fireTimer -= dt;
         player.moving = Math.hypot(player.x - previousX, player.y - previousY) > .001;
         if (player.heroId === "astra" && player.moving) {
           player.trailAngle = Math.atan2((player.y - previousY) * viewTilt, player.x - previousX);
         }
         if (playerAlive && !wasPouncing && !wasSkyFlying && (pointer.down || keys.has(" ") || touch.attackId !== null) && player.fireTimer <= 0) {
-          shoot(player, player.angle, true);
-          player.fireTimer = player.cooldown;
+          if (controlled) {
+            shoot({ ...controlled, damage: 9, projectileSpeed: 520, attackType: "normal", accent: "#c77dff", ignoreSelf: controlled }, controlled.angle, true);
+            player.fireTimer = .42;
+          } else {
+            shoot(player, player.angle, true);
+            player.fireTimer = player.cooldown;
+          }
         }
         player.invulnerable = Math.max(0, player.invulnerable - dt);
         player.kick = Math.max(0, (player.kick || 0) - dt);
@@ -3664,7 +3909,7 @@
         updatePlayerHidden();
 
         for (const bot of bots) {
-          if (bot.health <= 0 || bot.swallowed || bot.spitFlight) continue;
+          if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
           if (bot.cloudFlight) {
             updateCloudFlight(bot, dt);
             continue;
@@ -3733,12 +3978,23 @@
         }
         for (const projectile of projectiles) {
           projectile.age += dt;
+          const prevX = projectile.x, prevY = projectile.y;
           projectile.x += projectile.vx * dt;
           projectile.y += projectile.vy * dt;
           projectile.life -= dt;
           const hitWall = walls.some(w => collidesCircleRect(projectile.x, projectile.y, projectile.radius, w));
           if (hitWall) {
-            if (projectile.attackType === "explosive") {
+            if (projectile.attackType === "comic" && projectile.bounces > 0) {
+              const hitX = walls.some(w => collidesCircleRect(projectile.x, prevY, projectile.radius, w));
+              const hitY = walls.some(w => collidesCircleRect(prevX, projectile.y, projectile.radius, w));
+              if (hitX) { projectile.x = prevX; projectile.vx = -projectile.vx; }
+              if (hitY) { projectile.y = prevY; projectile.vy = -projectile.vy; }
+              if (!hitX && !hitY) { projectile.x = prevX; projectile.y = prevY; projectile.vx = -projectile.vx; projectile.vy = -projectile.vy; }
+              projectile.bounces--;
+              projectile.hitTargets.clear();
+              spawnBurst(projectile.x, projectile.y, projectile.color, 6);
+              rings.push({ x: projectile.x, y: projectile.y, radius: 5, maxRadius: 24, life: .2, maxLife: .2, color: "#fff8d8" });
+            } else if (projectile.attackType === "explosive") {
               explodeSeed(projectile);
               projectile.life = 0;
             } else projectile.life = 0;
@@ -3797,6 +4053,7 @@
         updateGulp(dt, playerAlive);
         updatePoisonBlobs(dt);
         updatePortals(dt, playerAlive);
+        updateHaunt(dt, playerAlive);
         updateIronDrones(dt, playerAlive);
         updateLabPotions(dt, playerAlive);
         updateSlimeMap(dt, playerAlive);
@@ -3836,7 +4093,8 @@
         nyx: { title: "SHADOW ECLIPSE!", tagline: "Nyx summons pillars of dark shadow", duration: 3.6 },
         ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 },
         gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 },
-        tod: { title: "BIG BRAIN!", tagline: "Tod warps through twin portals in a storm of words", duration: 3.6 }
+        tod: { title: "BIG BRAIN!", tagline: "Tod warps through twin portals in a storm of words", duration: 3.6 },
+        boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -4533,8 +4791,22 @@
             ctx.textAlign = "center";
             ctx.fillStyle = "#171426";
             ctx.fillText(label, 0, 4);
+          } else if (p.attackType === "comic") {
+            // Boo's spinning 8-bit bouncing comic book!
+            ctx.rotate(p.age * 13);
+            ctx.fillStyle = "#1c1236";
+            ctx.fillRect(-10, -12, 20, 24);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(-8, -10, 16, 20);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-8, -10, 14, 18);
+            ctx.fillStyle = "#ffd34d";
+            ctx.fillRect(-6, -8, 10, 4);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(-5, -1, 8, 6);
+            ctx.fillStyle = "#1c1236";
+            ctx.fillRect(-3, 1, 4, 2);
           } else {
-            // Bot / default dark-outlined 8-bit energy bolt.
             ctx.fillStyle = "#1a1428";
             ctx.fillRect(-10, -4, 8, 8);
             ctx.fillRect(-4, -8, 14, 16);
@@ -4598,6 +4870,7 @@
         drawBombs();
         drawPoisonBlobs();
         drawPortals();
+        drawHauntOrbs();
         ctx.restore();
         drawVictoryBanner();
         if (selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0)) {
@@ -6458,6 +6731,11 @@
             ctx.fillStyle = "#171426"; ctx.fillRect(16, -6, tip - 12, 12);
             ctx.fillStyle = "#38e8ff"; ctx.fillRect(18, -4, tip - 16, 8);
             pixelStar(tip, 0, 8, "#ff9429", "#ffffff", "#171426", 2);
+          } else if (entity.heroId === "boo") {
+            const tip = px(28 + pulse * 12, 2);
+            ctx.fillStyle = "#1c1236"; ctx.fillRect(tip - 8, -8, 14, 16);
+            ctx.fillStyle = "#ff4d5a"; ctx.fillRect(tip - 6, -6, 10, 12);
+            ctx.fillStyle = "#ffd34d"; ctx.fillRect(tip - 4, -4, 6, 4);
           } else if (entity.heroId === "ember") {
             const tip = px(44 + pulse * 14, 2);
             ctx.fillStyle = "#261012"; ctx.fillRect(16, -10, tip - 14, 20);
@@ -6497,13 +6775,24 @@
         const skyLift = entity.skyFlight ? skyFlightLift(entity) : 0;
         const frostJump = entity.heroId === "frost" && entity.superAnimation > .58
           ? Math.sin((.8 - entity.superAnimation) / .22 * Math.PI) * 24 / viewTilt : 0;
-        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump;
+        const booHover = entity.heroId === "boo" ? ((entity.haunt ? 34 : 6) + Math.sin(elapsed * 5.5) * 4) / viewTilt : 0;
+        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump - booHover;
         ctx.fillStyle = "#24372850";
         ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
+        if (entity.haunted) {
+          ctx.save();
+          ctx.strokeStyle = "#c77dff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.ellipse(entity.x, entity.y + 4, entity.radius + 10 + Math.sin(elapsed * 10) * 3, (entity.radius + 10) * .45, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
         ctx.save();
         ctx.translate(Math.round(visualX - camera.x) + camera.x, Math.round((visualY - camera.y) * viewTilt) / viewTilt + camera.y);
         ctx.scale(1, 1 / viewTilt);
-        ctx.globalAlpha = !isBot && entity.hidden ? .38 :
+        const booInWall = entity.heroId === "boo" && walls.some(w => collidesCircleRect(entity.x, entity.y, entity.radius * .7, w));
+        ctx.globalAlpha = entity.haunt ? .55 : booInWall ? .62 : !isBot && entity.hidden ? .38 :
           !isBot && !entity.pounce && entity.invulnerable > 0 && Math.floor(entity.invulnerable * 30) % 2 === 0 ? .45 : 1;
         ctx.imageSmoothingEnabled = false;
         const step = entity.moving && !entity.pounce && !entity.skyFlight ? (Math.floor(elapsed * 10) % 2 ? 2 : -2) : 0;
