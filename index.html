@@ -232,7 +232,7 @@
     .fighter-name { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; }
     .fighter-role { display: block; margin-top: 1px; color: #ffd369; font-size: 8.5px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
     .fighter-detail, .fighter-ability { display: none; }
-    .maps { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
+    .maps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
     .map-choice {
       display: flex; align-items: center; justify-content: center; min-width: 0; gap: 8px; padding: 7px 8px; border: 1px solid #ffffff20; border-radius: 12px;
       color: #f6f7fb; background: #1d2b40; font: inherit; text-align: left; cursor: pointer;
@@ -249,6 +249,7 @@
     .map-swatch.sky { background: radial-gradient(ellipse at 50% 60%, #fff 0 30%, transparent 32%), #79cffa; }
     .map-swatch.castle { background: radial-gradient(circle at 50% 55%, #d65cff 0 18%, #342952 22% 45%, #1c182c 47%); }
     .map-swatch.ironcity { background: linear-gradient(135deg, #4b4e61 0 42%, #ff4747 44% 56%, #ffcf4a 58% 66%, #393c4d 68%); }
+    .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 28%, #4df58c 28% 58%, #a8ff3e 58% 80%, #9b5cff 80%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .menu-actions { position: relative; }
@@ -355,7 +356,7 @@
     }
     @container (max-height: 200px) {
       .fighters { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
-      .maps { grid-template-columns: repeat(10, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .maps { grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
@@ -498,6 +499,7 @@
             <button class="map-choice" data-map="sky"><span class="map-swatch sky"></span><span><span class="map-name">Cloudtop Sky</span><span class="map-detail">Clouds bounce you around</span></span></button>
             <button class="map-choice" data-map="castle"><span class="map-swatch castle"></span><span><span class="map-name">Shadow Castle</span><span class="map-detail">Dark knights patrol & slash</span></span></button>
             <button class="map-choice" data-map="ironcity"><span class="map-swatch ironcity"></span><span><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
+            <button class="map-choice" data-map="lab"><span class="map-swatch lab"></span><span><span class="map-name">Potion Lab</span><span class="map-detail">Touch shelves · falling potions</span></span></button>
           </div>
           <div class="friends-panel" id="friends-panel" hidden>
             <div class="friend-search-row">
@@ -1477,6 +1479,8 @@
       let ironDrones = [];
       let droneLasers = [];
       let droneLaserTimer = 0;
+      let fallingPotions = [];
+      let potionPuddles = [];
       let poisonBlobs = [];
       let poisonPools = [];
       let portals = [];
@@ -1559,6 +1563,25 @@
         ironDrones = [];
         droneLasers = [];
         droneLaserTimer = 1.6;
+        fallingPotions = [];
+        potionPuddles = [];
+        if (selectedMap === "lab") {
+          // Potion Lab: tiled alchemy laboratory with potion-packed shelf walls & vapor clouds.
+          bushes = [
+            { x: 310, y: 240, radius: 56 }, { x: 1190, y: 240, radius: 56 },
+            { x: 310, y: 700, radius: 56 }, { x: 1190, y: 700, radius: 56 },
+            { x: 750, y: 205, radius: 56 }, { x: 750, y: 735, radius: 56 }
+          ];
+          walls = [
+            { x: 225, y: 175, w: 170, h: 48 }, { x: 1105, y: 175, w: 170, h: 48 },
+            { x: 525, y: 270, w: 130, h: 46 }, { x: 845, y: 270, w: 130, h: 46 },
+            { x: 245, y: 405, w: 66, h: 130 }, { x: 1189, y: 405, w: 66, h: 130 },
+            { x: 525, y: 624, w: 130, h: 46 }, { x: 845, y: 624, w: 130, h: 46 },
+            { x: 225, y: 717, w: 170, h: 48 }, { x: 1105, y: 717, w: 170, h: 48 }
+          ];
+          for (const w of walls) stockShelfPotions(w);
+          return;
+        }
         if (selectedMap === "ironcity") {
           // Iron City: riveted steel factory yard with 4 patrolling drones that randomly connect lasers.
           ironDrones = [
@@ -1758,6 +1781,7 @@
           wave.warning > 0 ? "WAVE INCOMING!" : wave.active > 0 ? "WAVE PUSH ↑" : "",
           eruption.warning > 0 || eruption.shots > 0 ? "ERUPTION!" : "",
           player.burning ? "BURNING!" : "",
+          player.poison > 0 ? "POISONED!" : "",
           player.zapped ? "PLASMA BURN!" : "",
           onIce(player) ? "SLIPPERY ICE!" : "",
           player.cloudFlight ? "CLOUD BOUNCE!" : "",
@@ -2868,6 +2892,154 @@
         }
         droneLasers = droneLasers.filter(l => l.warn > 0 || l.life > 0);
       }
+      function rollPotionKind() {
+        const r = Math.random();
+        if (r < .38) return { kind: "damage", color: "#ff4757", glow: "#ff9b6a", label: "BOOM!" };
+        if (r < .74) return { kind: "heal", color: "#3ee87d", glow: "#b8ffd2", label: "HEAL!" };
+        return { kind: "poison", color: "#9dff3b", glow: "#d078ff", label: "POISON!" };
+      }
+      function stockShelfPotions(wall) {
+        wall.shake = 0;
+        wall.potions = [];
+        const horizontal = wall.w >= wall.h;
+        const span = horizontal ? wall.w : wall.h;
+        const count = Math.max(3, Math.floor((span - 16) / 24));
+        for (let i = 0; i < count; i++) {
+          const frac = (i + .5) / count;
+          const info = rollPotionKind();
+          wall.potions.push({
+            rx: horizontal ? wall.x + 12 + frac * (wall.w - 24) : wall.x + wall.w * .5 + (i % 2 ? 10 : -10),
+            ry: horizontal ? wall.y + 8 + (i % 2 ? 4 : -2) : wall.y + 12 + frac * (wall.h - 24),
+            kind: info.kind,
+            color: info.color,
+            glow: info.glow,
+            respawn: 0,
+            shape: i % 3
+          });
+        }
+      }
+      function updateLabPotions(dt, playerAlive) {
+        // Tick player poison DoT (from lab potions or any poison source).
+        if (playerAlive && player && player.health > 0 && player.poison > 0) {
+          player.poison = Math.max(0, player.poison - dt);
+          if (player.invulnerable <= 0) {
+            player.health = Math.max(0, player.health - 3.5 * dt);
+            if (player.health <= 0) spawnBurst(player.x, player.y, "#9dff3b", 20);
+          }
+          if (Math.random() < .22) {
+            particles.push({
+              x: player.x + (Math.random() - .5) * 18,
+              y: player.y - 18,
+              vx: (Math.random() - .5) * 16,
+              vy: -36,
+              life: .38,
+              maxLife: .38,
+              color: Math.random() < .65 ? "#9dff3b" : "#c06eff",
+              size: 4
+            });
+          }
+        }
+        if (selectedMap !== "lab") return;
+
+        const fighters = [...(playerAlive ? [player] : []), ...bots.filter(b => b.health > 0 && !b.swallowed)];
+        for (const f of fighters) f.shelfTouchCd = Math.max(0, (f.shelfTouchCd || 0) - dt);
+
+        // Respawn knocked-down bottles & detect fighters touching potion-shelf walls.
+        for (const w of walls) {
+          if (w.shake > 0) w.shake = Math.max(0, w.shake - dt * 4);
+          if (!w.potions) continue;
+          for (const p of w.potions) {
+            if (p.respawn > 0) {
+              p.respawn = Math.max(0, p.respawn - dt);
+              if (p.respawn === 0) {
+                const fresh = rollPotionKind();
+                p.kind = fresh.kind;
+                p.color = fresh.color;
+                p.glow = fresh.glow;
+              }
+            }
+          }
+          for (const f of fighters) {
+            if (f.shelfTouchCd > 0 || f.skyFlight || f.pounce || f.ringFlight) continue;
+            if (!collidesCircleRect(f.x, f.y, f.radius + 5, w)) continue;
+            // Find the closest stocked potion bottle on this shelf to drop on the fighter!
+            let best = null, bestDist = Infinity;
+            for (const p of w.potions) {
+              if (p.respawn > 0) continue;
+              const d = Math.hypot(p.rx - f.x, p.ry - f.y);
+              if (d < bestDist) { bestDist = d; best = p; }
+            }
+            if (!best) continue;
+            best.respawn = 6.5 + Math.random() * 2.5;
+            w.shake = 1;
+            f.shelfTouchCd = .55;
+            fallingPotions.push({
+              sx: best.rx,
+              sy: best.ry,
+              tx: clamp(f.x + (Math.random() - .5) * 18, 28, world.width - 28),
+              ty: clamp(f.y + (Math.random() - .5) * 18, 28, world.height - 28),
+              t: 0,
+              duration: .42,
+              kind: best.kind,
+              color: best.color,
+              glow: best.glow,
+              shape: best.shape
+            });
+            spawnBurst(best.rx, best.ry - 24, best.glow, 5);
+          }
+        }
+
+        // Advance falling potions and shatter them on impact.
+        for (const fp of fallingPotions) {
+          fp.t += dt / fp.duration;
+          if (fp.t < 1) continue;
+          fp.done = true;
+          const splashRadius = 56;
+          rings.push({ x: fp.tx, y: fp.ty, radius: 10, maxRadius: splashRadius, life: .42, maxLife: .42, color: fp.color });
+          spawnBurst(fp.tx, fp.ty, fp.color, 14);
+          spawnBurst(fp.tx, fp.ty, "#e6faff", 5);
+          if (fp.kind === "poison") {
+            potionPuddles.push({ x: fp.tx, y: fp.ty, radius: 44, life: 3.6, maxLife: 3.6, color: "#8df032" });
+          }
+          for (const f of fighters) {
+            if (f.skyFlight || f.ringFlight) continue;
+            if (Math.hypot(f.x - fp.tx, f.y - fp.ty) > splashRadius + f.radius * .5) continue;
+            if (fp.kind === "damage") {
+              if (f === player) hurtPlayer(14, "#ff4757");
+              else {
+                f.health -= 14;
+                if (f.health <= 0) spawnBurst(f.x, f.y, f.color, 17);
+              }
+              critTexts.push({ x: f.x, y: f.y - 44, life: .8, maxLife: .8, text: "-14 BOOM!", color: "#ff7266" });
+            } else if (fp.kind === "heal") {
+              f.health = Math.min(f.maxHealth, f.health + 18);
+              spawnBurst(f.x, f.y - 10, "#66ff9e", 10);
+              critTexts.push({ x: f.x, y: f.y - 44, life: .85, maxLife: .85, text: "+18 HEAL!", color: "#66ff9e" });
+            } else {
+              if (f === player) hurtPlayer(6, "#9dff3b");
+              else {
+                f.health -= 6;
+                if (f.health <= 0) spawnBurst(f.x, f.y, "#9dff3b", 17);
+              }
+              f.poison = Math.max(f.poison || 0, 3.8);
+              critTexts.push({ x: f.x, y: f.y - 44, life: .85, maxLife: .85, text: "POISON!", color: "#b6ff4d" });
+            }
+          }
+        }
+        fallingPotions = fallingPotions.filter(fp => !fp.done);
+
+        // Bubbling spilled poison puddles apply poison to anyone stepping in them.
+        for (const pud of potionPuddles) {
+          pud.life -= dt;
+          for (const f of fighters) {
+            if (f.skyFlight || f.ringFlight) continue;
+            if (Math.hypot(f.x - pud.x, f.y - pud.y) < pud.radius + f.radius * .35) {
+              f.poison = Math.max(f.poison || 0, 1.4);
+            }
+          }
+        }
+        potionPuddles = potionPuddles.filter(p => p.life > 0);
+      }
       function distanceToSegment(px, py, ax, ay, bx, by) {
         const dx = bx - ax, dy = by - ay;
         const t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
@@ -3366,13 +3538,14 @@
         updatePoisonBlobs(dt);
         updatePortals(dt, playerAlive);
         updateIronDrones(dt, playerAlive);
+        updateLabPotions(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
         updateWave(dt);
         updateLava(dt, playerAlive);
         updatePlasma(dt, playerAlive);
         updateCloudContacts();
-        player.healing = !wasPouncing && !wasSkyFlying && !player.skyFlight && !wasCloudFlying && !player.cloudFlight && !player.ringFlight && !player.burning && player.health > 0 && player.health < player.maxHealth &&
+        player.healing = !wasPouncing && !wasSkyFlying && !player.skyFlight && !wasCloudFlying && !player.cloudFlight && !player.ringFlight && !player.burning && !(player.poison > 0) && player.health > 0 && player.health < player.maxHealth &&
           Math.hypot(player.x - previousX, player.y - previousY) < .001;
         if (player.healing) player.health = Math.min(player.maxHealth, player.health + 12 * dt);
         updatePlayerHidden();
@@ -3414,6 +3587,8 @@
         shadowBeams = [];
         darkKnights = [];
         droneLasers = [];
+        fallingPotions = [];
+        potionPuddles = [];
         poisonBlobs = [];
         poisonPools = [];
         portals = [];
@@ -3861,7 +4036,7 @@
       function drawWorld() {
         const { width, height } = screen;
         ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : "#5e854c";
+        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : "#5e854c";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -3878,6 +4053,7 @@
         else if (selectedMap === "sky") drawSkyFloor();
         else if (selectedMap === "castle") drawCastleFloor();
         else if (selectedMap === "ironcity") drawIronCityFloor();
+        else if (selectedMap === "lab") drawLabFloor();
         else {
         // Sunny Meadow: tiled 8-bit grass patches, wildflowers, stone center ring & pixel border.
         ctx.fillStyle = "#9ac06f";
@@ -4154,6 +4330,7 @@
         drawShadowBeamPillars();
         drawElectroShield();
         if (selectedMap === "ironcity") drawIronDrones();
+        if (selectedMap === "lab") drawLabPotions();
         if (selectedMap === "reef") drawWaveOverlay();
         if (selectedMap === "moon") drawPlasmaGeysers();
         drawBombs();
@@ -5004,6 +5181,7 @@
         if (selectedMap === "ice") return drawIceWall(wall);
         if (selectedMap === "castle") return drawCastleWall(wall);
         if (selectedMap === "ironcity") return drawIronWall(wall);
+        if (selectedMap === "lab") return drawLabWall(wall);
         const lift = 26;
         // Dark-outlined 8-bit stone ruin block with pixel brick seams & moss tufts.
         pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#29382c48", null, 4);
@@ -5448,6 +5626,169 @@
         pixelEllipse(x - radius * .15 + drift, by - radius * .2, radius * .3, radius * .22, "#e8f0ff", 4);
         ctx.restore();
       }
+      function drawLabFloor() {
+        // Sterile 8-bit alchemy laboratory tile floor with glowing specimen ring & potion pipes.
+        ctx.fillStyle = "#2b424d";
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let y = 0; y < world.height; y += 56) {
+          for (let x = 0; x < world.width; x += 56) {
+            const alt = ((x / 56 + y / 56) | 0) % 2 === 0;
+            ctx.fillStyle = alt ? "#385664" : "#314c59";
+            ctx.fillRect(x, y, 56, 56);
+            ctx.fillStyle = "#223640";
+            ctx.fillRect(x, y, 56, 2);
+            ctx.fillRect(x, y, 2, 56);
+            if (alt) {
+              ctx.fillStyle = "#486d7d";
+              ctx.fillRect(x + 4, y + 4, 8, 2);
+            }
+          }
+        }
+        // Glowing glass floor conduits connecting the central alchemy vat.
+        ctx.fillStyle = "#192930";
+        ctx.fillRect(736, 120, 28, 700);
+        ctx.fillRect(210, 456, 1080, 28);
+        const pulse = .65 + Math.sin(elapsed * 4) * .35;
+        ctx.fillStyle = `rgba(77, 245, 165, ${pulse * .7})`;
+        ctx.fillRect(744, 124, 12, 692);
+        ctx.fillStyle = `rgba(176, 110, 255, ${pulse * .6})`;
+        ctx.fillRect(214, 464, 1072, 12);
+        // Central glowing alchemy emblem & centrifuge ring.
+        pixelEllipse(750, 470, 102, 102, "#1f323b", 4);
+        pixelRing(750, 470, 100, 100, "#121f26", 6, 4);
+        pixelRing(750, 470, 96, 96, "#54f0b8", 4, 4);
+        pixelRing(750, 470, 62, 62, "#b46bff", 4, 4);
+        for (let i = 0; i < 6; i++) {
+          const a = elapsed * .7 + i * Math.PI / 3;
+          const bx = px(750 + Math.cos(a) * 42, 4), by = px(470 + Math.sin(a) * 42, 4);
+          ctx.fillStyle = i % 3 === 0 ? "#ff5263" : i % 3 === 1 ? "#4df58c" : "#a8ff3e";
+          ctx.fillRect(bx - 4, by - 4, 8, 8);
+        }
+        // Subtle colorful spilled-potion stains on lab tiles.
+        for (const [sx, sy, col] of [[420, 355, "#4df58c28"], [1075, 345, "#b46bff28"], [430, 585, "#ff4d5a24"], [1065, 595, "#9dff3b26"]]) {
+          pixelEllipse(sx, sy, 32, 20, col, 4);
+        }
+        // Steel & glowing brass laboratory perimeter.
+        ctx.strokeStyle = "#111c22";
+        ctx.lineWidth = 28;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#486878";
+        ctx.lineWidth = 18;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#54f0b8";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(12, 12, world.width - 24, world.height - 24);
+      }
+      function drawPotionBottle(x, y, color, glow, shape) {
+        const bx = px(x, 2), by = px(y, 2);
+        // Dark-outlined 8-bit glass potion flask with cork stopper & glowing liquid!
+        ctx.fillStyle = "#131722";
+        if (shape === 0) {
+          // Round alchemy flask
+          ctx.fillRect(bx - 8, by - 12, 16, 14);
+          ctx.fillRect(bx - 4, by - 18, 8, 6);
+        } else if (shape === 1) {
+          // Triangular Erlenmeyer flask
+          ctx.fillRect(bx - 9, by - 8, 18, 10);
+          ctx.fillRect(bx - 6, by - 14, 12, 6);
+          ctx.fillRect(bx - 4, by - 19, 8, 6);
+        } else {
+          // Tall potion vial
+          ctx.fillRect(bx - 6, by - 16, 12, 18);
+          ctx.fillRect(bx - 4, by - 20, 8, 4);
+        }
+        // Cork stopper
+        ctx.fillStyle = "#c98b4b";
+        ctx.fillRect(bx - 2, by - (shape === 2 ? 18 : 17), 4, 4);
+        // Glowing liquid inside
+        ctx.fillStyle = color;
+        if (shape === 0) ctx.fillRect(bx - 6, by - 10, 12, 10);
+        else if (shape === 1) { ctx.fillRect(bx - 7, by - 6, 14, 6); ctx.fillRect(bx - 4, by - 11, 8, 5); }
+        else ctx.fillRect(bx - 4, by - 13, 8, 13);
+        // Glass specular highlight
+        ctx.fillStyle = glow;
+        ctx.fillRect(bx - 4, by - 10, 3, 4);
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(bx - 4, by - 10, 2, 2);
+      }
+      function drawLabWall(wall) {
+        const lift = 30;
+        const jx = wall.shake > 0 ? Math.sin(elapsed * 55) * 3 * wall.shake : 0;
+        const wx = wall.x + jx, wy = wall.y;
+        // 8-bit laboratory potion cabinet / shelving wall.
+        pixelBox(wx + 6, wy + 8, wall.w, wall.h, "#0c141a66", null, 4);
+        pixelBox(wx, wy - lift, wall.w, wall.h + lift, "#374957", "#111b22", 4);
+        // Front cabinet face with lower shelf recess & glowing mini-vials.
+        ctx.fillStyle = "#263642";
+        ctx.fillRect(wx + 4, wy + wall.h - lift, wall.w - 8, lift - 4);
+        ctx.fillStyle = "#17232c";
+        ctx.fillRect(wx + 8, wy + wall.h - lift + 6, wall.w - 16, lift - 14);
+        // Wood & steel top shelf surface.
+        ctx.fillStyle = "#6c5238";
+        ctx.fillRect(wx + 4, wy - lift + 4, wall.w - 8, wall.h - 4);
+        ctx.fillStyle = "#91704d";
+        ctx.fillRect(wx + 6, wy - lift + 4, wall.w - 12, 6);
+        ctx.fillStyle = "#4d677a";
+        ctx.fillRect(wx + 4, wy + wall.h - lift - 4, wall.w - 8, 4);
+        // Stocked potion bottles lining the shelf!
+        if (wall.potions) {
+          for (const p of wall.potions) {
+            if (p.respawn > 0) continue;
+            const bob = wall.shake > 0 ? Math.sin(elapsed * 48 + p.rx) * 2 : 0;
+            drawPotionBottle(p.rx + jx, p.ry - lift + 14 + bob, p.color, p.glow, p.shape);
+          }
+        }
+      }
+      function drawLabBush(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .46 : .9;
+        // Bubbling lab flask vent under billowing teal & violet alchemical vapor!
+        pixelEllipse(x, y + 6, radius * .84, radius * .52, "#192d36", 4);
+        const by = y - 10;
+        const puffs = [
+          [-.5, .14, .42], [.5, .14, .42], [-.36, -.28, .4], [.36, -.28, .4],
+          [0, -.42, .44], [-.2, .32, .4], [.2, .32, .4], [0, 0, .52]
+        ];
+        const drift = Math.sin(elapsed * 2.8 + x) * 3;
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift, by + oy * radius, r * radius + 4, r * radius * .84 + 4, "#172d38", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift, by + oy * radius + 2, r * radius, r * radius * .82, "#359e8d", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift, by + oy * radius - 2, r * radius * .82, r * radius * .68, "#6bf2ce", 4);
+        pixelEllipse(x - radius * .16 + drift, by - radius * .2, radius * .28, radius * .2, "#d8fff3", 4);
+        ctx.restore();
+      }
+      function drawLabPotions() {
+        // Bubbling spilled poison puddles on the lab floor.
+        for (const pud of potionPuddles) {
+          const alpha = Math.min(1, pud.life / .7) * .85;
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          pixelEllipse(pud.x, pud.y, pud.radius + 4, pud.radius * .68 + 4, "#1e3a16", 4);
+          pixelEllipse(pud.x, pud.y, pud.radius, pud.radius * .64, "#74d629", 4);
+          pixelEllipse(pud.x - 6, pud.y - 3, pud.radius * .55, pud.radius * .35, "#baff54", 4);
+          const bx = pud.x + Math.sin(elapsed * 6 + pud.x) * pud.radius * .4;
+          const by = pud.y + Math.cos(elapsed * 5 + pud.y) * pud.radius * .25;
+          ctx.fillStyle = "#e8ff9e";
+          ctx.fillRect(px(bx, 2) - 2, px(by, 2) - 2, 4, 4);
+          ctx.restore();
+        }
+        // Arcing 8-bit potion flasks falling off shelves!
+        for (const fp of fallingPotions) {
+          const u = clamp(fp.t, 0, 1);
+          const x = fp.sx + (fp.tx - fp.sx) * u;
+          const y = fp.sy + (fp.ty - fp.sy) * u;
+          const h = (1 - u) * 32 + Math.sin(u * Math.PI) * 34;
+          // Target shadow on floor
+          pixelEllipse(fp.tx, fp.ty, 10 + u * 12, 7 + u * 8, fp.color + "55", 4);
+          pixelRing(fp.tx, fp.ty, 14 + u * 10, 10 + u * 7, fp.color, 2, 4);
+          // Tumbling 8-bit flask
+          ctx.save();
+          ctx.translate(px(x, 2), px(y - h, 2));
+          ctx.rotate(u * Math.PI * 1.4);
+          drawPotionBottle(0, 8, fp.color, fp.glow, fp.shape);
+          ctx.restore();
+        }
+      }
       function drawElectroShield() {
         if (!player || player.health <= 0 || !player.electroShield) return;
         const s = player.electroShield;
@@ -5589,6 +5930,7 @@
         if (selectedMap === "reef") return drawSeaweed(x, y, radius);
         if (selectedMap === "castle") return drawShadowBush(x, y, radius);
         if (selectedMap === "ironcity") return drawSteamBush(x, y, radius);
+        if (selectedMap === "lab") return drawLabBush(x, y, radius);
         ctx.save();
         const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
         ctx.globalAlpha = occupied ? .55 : 1;
