@@ -1752,12 +1752,25 @@
           const j = Math.floor(Math.random() * (i + 1));
           [allHeroIds[i], allHeroIds[j]] = [allHeroIds[j], allHeroIds[i]];
         }
+        const skillPool = [
+          { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .32, fireMin: 1.4, fireRand: .65, superMult: 1.85, dodge: false },
+          { id: "medium", label: "MED", badge: "#ffd369", hp: 92, speedMult: 1.0, aimSpread: .15, fireMin: 1.0, fireRand: .5, superMult: 1.25, dodge: true },
+          { id: "hard", label: "HARD", badge: "#ff7266", hp: 108, speedMult: 1.18, aimSpread: .05, fireMin: .66, fireRand: .36, superMult: .82, dodge: true }
+        ];
+        for (let i = skillPool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [skillPool[i], skillPool[j]] = [skillPool[j], skillPool[i]];
+        }
         bots = starts.map((pos, i) => {
           const bHeroId = allHeroIds[i % allHeroIds.length];
           const bStats = heroTypes[bHeroId];
+          const skill = skillPool[i % skillPool.length];
           return {
-            x: pos.x, y: pos.y, radius: Math.min(20, bStats.radius || 18), health: 88, maxHealth: 88, speed: 122 + i * 8,
-            heroId: bHeroId, color: bStats.color, accent: bStats.accent, angle: Math.atan2(player.y - pos.y, player.x - pos.x),
+            x: pos.x, y: pos.y, radius: Math.min(20, bStats.radius || 18), health: skill.hp, maxHealth: skill.hp,
+            speed: Math.round((126 + i * 4) * skill.speedMult),
+            heroId: bHeroId, abilityType: bStats.abilityType, ability: bStats.ability, abilityCooldown: bStats.abilityCooldown || 8,
+            abilityTimer: (3.0 + Math.random() * 2.2) * skill.superMult, superAnimation: 0, electroShield: null,
+            skill, color: bStats.color, accent: bStats.accent, angle: Math.atan2(player.y - pos.y, player.x - pos.x),
             fireTimer: .7 + i * .35, strafe: i % 2 ? 1 : -1, wander: Math.random() * 2,
             lastSeen: { x: player.x, y: player.y }
           };
@@ -2425,14 +2438,26 @@
           rings.push({ x: player.x, y: player.y, radius: 8, maxRadius: 48, life: .35, maxLife: .35, color: "#e5faff" });
         }
       }
+      function getSuperTargets(owner) {
+        const isBotOwner = owner && owner !== player;
+        return [
+          ...(isBotOwner && player && player.health > 0 ? [player] : []),
+          ...bots.filter(b => b.health > 0 && !b.swallowed && b !== owner)
+        ];
+      }
+      function hitFighter(target, amount, color) {
+        if (target === player) hurtPlayer(amount, color);
+        else damageBot(target, amount, color);
+      }
       function updateSkyDrops(dt) {
         for (const drop of skyDrops) {
           drop.age += dt;
           if (drop.age < drop.duration) continue;
-          for (const bot of bots) {
-            if (bot.health <= 0 || Math.hypot(bot.x - drop.x, bot.y - drop.y) > 36 + bot.radius) continue;
-            damageBot(bot, 10, "#ffe19c");
-            bot.stun = Math.max(bot.stun || 0, .8);
+          const dmg = drop.owner && drop.owner !== player ? 8 : 10;
+          for (const t of getSuperTargets(drop.owner)) {
+            if (t.skyFlight || t.ringFlight || Math.hypot(t.x - drop.x, t.y - drop.y) > 36 + t.radius) continue;
+            hitFighter(t, dmg, "#ffe19c");
+            if (t !== player) t.stun = Math.max(t.stun || 0, .8);
           }
           spawnBurst(drop.x, drop.y, "#ffe19c", 12);
           rings.push({ x: drop.x, y: drop.y, radius: 8, maxRadius: 36, life: .3, maxLife: .3, color: "#fff2cb" });
@@ -2457,13 +2482,15 @@
               spawnBurst(wave.x, wave.y, "#9cf4cf", 10);
               break;
             }
-            for (const bot of bots) {
-              if (bot.health <= 0 || wave.hitTargets.has(bot) ||
-                  Math.hypot(bot.x - wave.x, bot.y - wave.y) > wave.radius + bot.radius) continue;
-              wave.hitTargets.add(bot);
-              damageBot(bot, Math.round(10 + 13 * Math.min(1, wave.age / 1.4)), "#9cf4cf");
-              bot.stun = Math.max(bot.stun || 0, .45);
-              moveEntity(bot, Math.cos(wave.angle) * 42, Math.sin(wave.angle) * 42);
+            const isBotOwner = wave.owner && wave.owner !== player;
+            for (const t of getSuperTargets(wave.owner)) {
+              if (t.skyFlight || t.ringFlight || wave.hitTargets.has(t) ||
+                  Math.hypot(t.x - wave.x, t.y - wave.y) > wave.radius + t.radius) continue;
+              wave.hitTargets.add(t);
+              const dmg = Math.round((isBotOwner ? 7 : 10) + (isBotOwner ? 7 : 13) * Math.min(1, wave.age / 1.4));
+              hitFighter(t, dmg, "#9cf4cf");
+              if (t !== player) t.stun = Math.max(t.stun || 0, .45);
+              moveEntity(t, Math.cos(wave.angle) * 42, Math.sin(wave.angle) * 42);
             }
           }
         }
@@ -2478,12 +2505,13 @@
             spike.activated = true;
             rings.push({ x: spike.x, y: spike.y, radius: 5, maxRadius: spike.radius, life: .3, maxLife: .3, color: "#b9f4ff" });
             spawnBurst(spike.x, spike.y, "#c8f7ff", 8);
-            for (const bot of bots) {
-              if (bot.health <= 0 || spike.hitTargets.has(bot) ||
-                  Math.hypot(bot.x - spike.x, bot.y - spike.y) > spike.radius + bot.radius) continue;
-              spike.hitTargets.add(bot);
-              damageBot(bot, 18, "#d5faff");
-              bot.stun = Math.max(bot.stun || 0, .45);
+            const dmg = spike.owner && spike.owner !== player ? 11 : 18;
+            for (const t of getSuperTargets(spike.owner)) {
+              if (t.skyFlight || t.ringFlight || spike.hitTargets.has(t) ||
+                  Math.hypot(t.x - spike.x, t.y - spike.y) > spike.radius + t.radius) continue;
+              spike.hitTargets.add(t);
+              hitFighter(t, dmg, "#d5faff");
+              if (t !== player) t.stun = Math.max(t.stun || 0, .45);
             }
           }
           spike.life -= Math.max(0, dt - waiting);
@@ -2505,15 +2533,17 @@
               rings.push({ x: beam.x, y: beam.y, radius: 6, maxRadius: beam.radius * .65, life: .3, maxLife: .3, color: "#3d1266" });
               spawnBurst(beam.x, beam.y, "#d65cff", 26);
               spawnBurst(beam.x, beam.y - 30, "#160a26", 14);
+              const isBotOwner = beam.owner && beam.owner !== player;
+              const dmg = isBotOwner ? 15 : 30;
               let hitAny = false;
-              for (const bot of bots) {
-                if (bot.health <= 0 || Math.hypot(bot.x - beam.x, bot.y - beam.y) > beam.radius + bot.radius) continue;
-                damageBot(bot, 30, "#ff9eff");
-                bot.stun = Math.max(bot.stun || 0, .65);
-                critTexts.push({ x: bot.x, y: bot.y - 46, life: .95, maxLife: .95, text: "CRIT! -30" });
+              for (const t of getSuperTargets(beam.owner)) {
+                if (t.skyFlight || t.ringFlight || Math.hypot(t.x - beam.x, t.y - beam.y) > beam.radius + t.radius) continue;
+                hitFighter(t, dmg, "#ff9eff");
+                if (t !== player) t.stun = Math.max(t.stun || 0, .65);
+                critTexts.push({ x: t.x, y: t.y - 46, life: .95, maxLife: .95, text: `CRIT! -${dmg}` });
                 hitAny = true;
               }
-              if (!hitAny) critTexts.push({ x: beam.x, y: beam.y - 54, life: .75, maxLife: .75, text: "SHADOW BEAM!" });
+              if (!hitAny && !isBotOwner) critTexts.push({ x: beam.x, y: beam.y - 54, life: .75, maxLife: .75, text: "SHADOW BEAM!" });
             }
           } else {
             beam.life -= dt;
@@ -2598,33 +2628,151 @@
         else if (Math.random() < .35) spawnBurst(player.x, player.y, shieldHit ? "#38cfff" : player.electroShield ? "#ffdf4a" : color, 2);
       }
       function updateElectroShield(dt, playerAlive) {
-        if (!playerAlive || !player.electroShield) { if (player) player.electroShield = null; return; }
-        const s = player.electroShield;
-        s.time -= dt;
-        s.tick -= dt;
-        // Intercept enemy projectiles touching the electro shield dome!
-        for (const p of projectiles) {
-          if (p.owner === "bot" && p.life > 0 && Math.hypot(p.x - player.x, p.y - player.y) < s.radius + p.radius) {
-            p.life = 0;
-            spawnBurst(p.x, p.y, "#ffdf4a", 6);
-          }
-        }
-        // Radiate electric shockwave pulses that zap & push back nearby bots.
-        if (s.tick <= 0) {
-          s.tick = .42;
-          rings.push({ x: player.x, y: player.y, radius: 24, maxRadius: s.radius, life: .28, maxLife: .28, color: "#ffdf4a" });
-          for (const bot of bots) {
-            if (bot.health <= 0) continue;
-            const dx = bot.x - player.x, dy = bot.y - player.y, dist = Math.hypot(dx, dy);
-            if (dist < s.radius + bot.radius) {
-              damageBot(bot, 7, "#ffdf4a");
-              bot.stun = Math.max(bot.stun || 0, .2);
-              if (dist > 0) moveEntity(bot, dx / dist * 26, dy / dist * 26);
-              spawnBurst(bot.x, bot.y, "#58e8ff", 5);
+        const owners = [...(playerAlive && player.electroShield ? [player] : []), ...bots.filter(b => b.health > 0 && b.electroShield)];
+        if (!playerAlive && player) player.electroShield = null;
+        for (const owner of owners) {
+          const s = owner.electroShield;
+          const isPlayerOwner = owner === player;
+          s.time -= dt;
+          s.tick -= dt;
+          for (const p of projectiles) {
+            if (p.life <= 0) continue;
+            const hostile = isPlayerOwner ? p.owner === "bot" : (p.owner === "player" || p.source !== owner);
+            if (hostile && Math.hypot(p.x - owner.x, p.y - owner.y) < s.radius + p.radius) {
+              p.life = 0;
+              spawnBurst(p.x, p.y, "#ffdf4a", 6);
             }
           }
+          if (s.tick <= 0) {
+            s.tick = .46;
+            rings.push({ x: owner.x, y: owner.y, radius: 24, maxRadius: s.radius, life: .28, maxLife: .28, color: "#ffdf4a" });
+            for (const t of getSuperTargets(owner)) {
+              const dx = t.x - owner.x, dy = t.y - owner.y, dist = Math.hypot(dx, dy);
+              if (dist < s.radius + t.radius) {
+                hitFighter(t, isPlayerOwner ? 7 : 5, "#ffdf4a");
+                if (t !== player) t.stun = Math.max(t.stun || 0, .2);
+                if (dist > 0) moveEntity(t, dx / dist * 24, dy / dist * 24);
+                spawnBurst(t.x, t.y, "#58e8ff", 5);
+              }
+            }
+          }
+          if (s.time <= 0) owner.electroShield = null;
         }
-        if (s.time <= 0) player.electroShield = null;
+      }
+      function useBotSuper(bot, target, distance) {
+        const type = bot.abilityType;
+        const aim = bot.angle;
+        bot.superAnimation = .75;
+        bot.abilityTimer = (bot.abilityCooldown || 8) * (bot.skill ? bot.skill.superMult : 1.2);
+        critTexts.push({ x: bot.x, y: bot.y - 46, life: .85, maxLife: .85, text: `${bot.ability}!`, color: bot.accent });
+        if (type === "nova") {
+          rings.push({ x: bot.x, y: bot.y, radius: 16, maxRadius: 145, life: .45, maxLife: .45, color: "#9af7ee" });
+          spawnBurst(bot.x, bot.y, "#9af7ee", 16);
+          for (const t of getSuperTargets(bot)) {
+            const dx = t.x - bot.x, dy = t.y - bot.y, d = Math.hypot(dx, dy) || 1;
+            if (d < 150 + t.radius) {
+              hitFighter(t, 10, "#9af7ee");
+              moveEntity(t, dx / d * 48, dy / d * 48);
+            }
+          }
+          for (let i = 0; i < 8; i++) {
+            const a = aim + i * Math.PI / 4;
+            projectiles.push({
+              x: bot.x + Math.cos(a) * 20, y: bot.y + Math.sin(a) * 20,
+              vx: Math.cos(a) * 460, vy: Math.sin(a) * 460,
+              life: 1.0, age: 0, damage: 5, radius: 6, color: "#b5fff1",
+              owner: "bot", source: bot, attackType: "pierce", pierce: 1, hitTargets: new Set()
+            });
+          }
+        } else if (type === "pounce") {
+          moveEntity(bot, Math.cos(aim) * 95, Math.sin(aim) * 95);
+          rings.push({ x: bot.x, y: bot.y, radius: 10, maxRadius: 68, life: .35, maxLife: .35, color: "#ffe9a4" });
+          spawnBurst(bot.x, bot.y, "#ffe9a4", 14);
+          for (let i = -2; i <= 2; i++) {
+            const a = aim + i * .22;
+            projectiles.push({
+              x: bot.x + Math.cos(a) * 18, y: bot.y + Math.sin(a) * 18,
+              vx: Math.cos(a) * 520, vy: Math.sin(a) * 520,
+              life: .55, age: 0, damage: 5, radius: 6, color: "#ffe9a4",
+              owner: "bot", source: bot, attackType: "claw", pierce: 0, hitTargets: new Set()
+            });
+          }
+        } else if (type === "grove") {
+          bot.health = Math.min(bot.maxHealth, bot.health + 24);
+          rings.push({ x: bot.x, y: bot.y, radius: 14, maxRadius: 110, life: .48, maxLife: .48, color: "#a8ff6b" });
+          spawnBurst(bot.x, bot.y, "#a8ff6b", 16);
+          for (const t of getSuperTargets(bot)) {
+            if (Math.hypot(t.x - bot.x, t.y - bot.y) < 110 + t.radius) hitFighter(t, 9, "#a8ff6b");
+          }
+        } else if (type === "spray") {
+          for (let i = -1; i <= 1; i++) {
+            const a = aim + i * .28;
+            const d = clamp(distance + (i === 0 ? 10 : -15), 110, 320);
+            const tx = clamp(bot.x + Math.cos(a) * d, 48, world.width - 48);
+            const ty = clamp(bot.y + Math.sin(a) * d, 48, world.height - 48);
+            launchBomb(bot.x, bot.y, tx, ty, { flight: .85, height: 150, owner: bot, impactDamage: 10, impactRadius: 56, poolRadius: 36, poolLife: 3.0 });
+          }
+        } else if (type === "slam") {
+          moveEntity(bot, Math.cos(aim) * Math.min(115, distance * .65), Math.sin(aim) * Math.min(115, distance * .65));
+          rings.push({ x: bot.x, y: bot.y, radius: 14, maxRadius: 112, life: .42, maxLife: .42, color: "#ffbf53" });
+          spawnBurst(bot.x, bot.y, "#ffbf53", 18);
+          for (const t of getSuperTargets(bot)) {
+            const dx = t.x - bot.x, dy = t.y - bot.y, d = Math.hypot(dx, dy) || 1;
+            if (d < 112 + t.radius) {
+              hitFighter(t, 12, "#ffbf53");
+              if (t !== player) t.stun = Math.max(t.stun || 0, .55);
+              moveEntity(t, dx / d * 54, dy / d * 54);
+            }
+          }
+        } else if (type === "wave") {
+          tidalWaves.push({ x: bot.x + Math.cos(aim) * 24, y: bot.y + Math.sin(aim) * 24, angle: aim, age: 0, life: 1.5, radius: 24, hitTargets: new Set(), owner: bot });
+          spawnBurst(bot.x + Math.cos(aim) * 20, bot.y + Math.sin(aim) * 20, "#9cf4cf", 10);
+        } else if (type === "crystals") {
+          for (let i = 1; i <= 5; i++) {
+            const sx = clamp(bot.x + Math.cos(aim) * i * 54, 28, world.width - 28);
+            const sy = clamp(bot.y + Math.sin(aim) * i * 54, 28, world.height - 28);
+            if (walls.some(w => collidesCircleRect(sx, sy, 14, w))) break;
+            iceSpikes.push({ x: sx, y: sy, radius: 28, delay: i * .09, life: 1.1, activated: false, hitTargets: new Set(), owner: bot });
+          }
+        } else if (type === "barrage") {
+          for (let i = 0; i < 3; i++) {
+            const rx = clamp(target.x + (Math.random() - .5) * 120, 44, world.width - 44);
+            const ry = clamp(target.y + (Math.random() - .5) * 120, 44, world.height - 44);
+            skyDrops.push({ x: rx, y: ry, age: 0, duration: .72 + i * .16, owner: bot });
+          }
+        } else if (type === "shadowBeam") {
+          const bx = clamp(target.x + (Math.random() - .5) * 26, 48, world.width - 48);
+          const by = clamp(target.y + (Math.random() - .5) * 26, 48, world.height - 48);
+          shadowBeams.push({ x: bx, y: by, radius: 66, delay: .75, life: .65, activated: false, owner: bot });
+        } else if (type === "electroShield") {
+          bot.electroShield = { time: 4.0, maxTime: 4.0, radius: 108, tick: .12 };
+          rings.push({ x: bot.x, y: bot.y, radius: 20, maxRadius: 112, life: .38, maxLife: .38, color: "#ffdf4a" });
+          spawnBurst(bot.x, bot.y, "#ffdf4a", 16);
+        } else if (type === "gulpSpit") {
+          const reach = clamp(distance, 110, 320);
+          const tx = clamp(bot.x + Math.cos(aim) * reach, 44, world.width - 44);
+          const ty = clamp(bot.y + Math.sin(aim) * reach, 44, world.height - 44);
+          poisonBlobs.push({
+            sx: bot.x, sy: bot.y, tx, ty, x: bot.x, y: bot.y, z: 0,
+            time: 0, flight: .72, height: 140,
+            damage: 10, radius: 56, poolRadius: 58, poolLife: 3.4, big: true, owner: bot
+          });
+          spawnBurst(bot.x, bot.y, "#c4ff4d", 10);
+        } else if (type === "portalGun") {
+          // Bot Tod unleashes a 3-word comic brain-blast (human Tod keeps exclusive portal travel!).
+          for (let i = -1; i <= 1; i++) {
+            const a = aim + i * .22;
+            projectiles.push({
+              x: bot.x + Math.cos(a) * 20, y: bot.y + Math.sin(a) * 20,
+              vx: Math.cos(a) * 480, vy: Math.sin(a) * 480,
+              life: 1.2, age: 0, damage: 6, radius: 13,
+              color: nerdWordColors[Math.floor(Math.random() * nerdWordColors.length)],
+              word: nerdWords[Math.floor(Math.random() * nerdWords.length)],
+              owner: "bot", source: bot, attackType: "word", pierce: 0, hitTargets: new Set()
+            });
+          }
+          spawnBurst(bot.x, bot.y, "#63e6ff", 12);
+        }
       }
       function lobPoisonBlob(sx, sy, tx, ty, opts = {}) {
         const dist = Math.hypot(tx - sx, ty - sy);
@@ -2776,27 +2924,26 @@
             rings.push({ x: blob.tx, y: blob.ty, radius: 8, maxRadius: blob.radius, life: .35, maxLife: .35, color: "#9dff4d" });
             spawnBurst(blob.tx, blob.ty, "#7ef03c", blob.big ? 16 : 10);
             spawnBurst(blob.tx, blob.ty, "#b85cff", blob.big ? 8 : 4);
-            for (const bot of bots) {
-              if (bot.health <= 0 || bot.swallowed) continue;
-              if (Math.hypot(bot.x - blob.tx, bot.y - blob.ty) < blob.radius + bot.radius) {
-                damageBot(bot, blob.damage, "#c4ff4d");
-                bot.poison = Math.max(bot.poison || 0, 2.6);
+            for (const t of getSuperTargets(blob.owner)) {
+              if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
+              if (Math.hypot(t.x - blob.tx, t.y - blob.ty) < blob.radius + t.radius) {
+                hitFighter(t, blob.damage, "#c4ff4d");
+                t.poison = Math.max(t.poison || 0, 2.6);
               }
             }
             if (!walls.some(w => collidesCircleRect(blob.tx, blob.ty, 6, w))) {
-              poisonPools.push({ x: blob.tx, y: blob.ty, radius: blob.poolRadius, life: blob.poolLife, maxLife: blob.poolLife, seed: Math.random() * 10 });
+              poisonPools.push({ x: blob.tx, y: blob.ty, radius: blob.poolRadius, life: blob.poolLife, maxLife: blob.poolLife, seed: Math.random() * 10, owner: blob.owner || null });
             }
           }
         }
         poisonBlobs = poisonBlobs.filter(b => !b.done);
         for (const pool of poisonPools) {
           pool.life -= dt;
-          for (const bot of bots) {
-            if (bot.health <= 0 || bot.swallowed || bot.spitFlight) continue;
-            if (Math.hypot(bot.x - pool.x, bot.y - pool.y) < pool.radius + bot.radius * .5) {
-              bot.health -= 7 * dt;
-              bot.poison = Math.max(bot.poison || 0, .6);
-              if (bot.health <= 0) spawnBurst(bot.x, bot.y, "#7ef03c", 17);
+          for (const t of getSuperTargets(pool.owner)) {
+            if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
+            if (Math.hypot(t.x - pool.x, t.y - pool.y) < pool.radius + t.radius * .5) {
+              hitFighter(t, 7 * dt, "#7ef03c");
+              t.poison = Math.max(t.poison || 0, .6);
             }
           }
         }
@@ -3403,7 +3550,7 @@
         spawnBurst(fx, fy, landed ? "#ff9eff" : "#8e44d6", landed ? 12 : 5);
       }
       function damageBot(bot, damage, color) {
-        let dmg = damage;
+        let dmg = bot.electroShield ? damage * .3 : damage;
         let shieldHit = false;
         if (bot.shield > 0) {
           const absorbed = Math.min(bot.shield, dmg);
@@ -3412,7 +3559,7 @@
           shieldHit = true;
         }
         bot.health -= dmg;
-        spawnBurst(bot.x, bot.y, shieldHit ? "#38cfff" : (color || bot.color), 5);
+        spawnBurst(bot.x, bot.y, shieldHit ? "#38cfff" : bot.electroShield ? "#ffdf4a" : (color || bot.color), 5);
         if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
       }
       function explodeSeed(projectile) {
@@ -3545,19 +3692,26 @@
           let vx = 0, vy = 0;
           if (distance > (seesPlayer ? 285 : 24)) { vx += dx / distance; vy += dy / distance; }
           else if (seesPlayer && distance < 170) { vx -= dx / distance * .8; vy -= dy / distance * .8; }
+          const skill = bot.skill || { aimSpread: .15, fireMin: 1.0, fireRand: .5, dodge: true };
+          bot.superAnimation = Math.max(0, (bot.superAnimation || 0) - dt);
+          bot.abilityTimer = Math.max(0, (bot.abilityTimer || 0) - dt);
           if (seesPlayer) {
-            vx += Math.cos(bot.angle + Math.PI / 2) * bot.strafe * .45;
-            vy += Math.sin(bot.angle + Math.PI / 2) * bot.strafe * .45;
+            const strafeMult = skill.id === "hard" ? .62 : skill.id === "easy" ? .28 : .45;
+            vx += Math.cos(bot.angle + Math.PI / 2) * bot.strafe * strafeMult;
+            vy += Math.sin(bot.angle + Math.PI / 2) * bot.strafe * strafeMult;
+            if (skill.id === "hard" && bot.wander <= 0) {
+              bot.strafe = -bot.strafe;
+              bot.wander = .85 + Math.random() * 1.1;
+            }
           }
           let norm = Math.hypot(vx, vy) || 1;
-          // Steer around lava streams instead of wading into them.
-          if (lavaStreams.length && !onLavaStream(bot.x, bot.y) && onLavaStream(bot.x + vx / norm * 45, bot.y + vy / norm * 45)) {
+          // Medium & Hard bots steer around lava streams and plasma craters.
+          if (skill.dodge && lavaStreams.length && !onLavaStream(bot.x, bot.y) && onLavaStream(bot.x + vx / norm * 45, bot.y + vy / norm * 45)) {
             const side = onLavaStream(bot.x - vy / norm * 45, bot.y + vx / norm * 45) ? -1 : 1;
             [vx, vy] = [-vy * side, vx * side];
             norm = Math.hypot(vx, vy) || 1;
           }
-          // Flee plasma craters that are glowing or erupting.
-          const hotVent = vents.find(v => v.state !== "idle" && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + 45);
+          const hotVent = skill.dodge && vents.find(v => v.state !== "idle" && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + 45);
           if (hotVent) {
             vx = bot.x - hotVent.x; vy = bot.y - hotVent.y;
             norm = Math.hypot(vx, vy) || 1;
@@ -3565,10 +3719,16 @@
           moveOnSurface(bot, vx / norm * bot.speed * dt, vy / norm * bot.speed * dt, dt);
           bot.moving = Math.hypot(vx, vy) > .01;
           bot.fireTimer -= dt;
+          const superRange = bot.abilityType === "grove" ? 999 : bot.abilityType === "electroShield" || bot.abilityType === "nova" || bot.abilityType === "slam" ? 240 : 480;
+          if (bot.abilityTimer <= 0 && seesPlayer && distance < superRange && !(bot.slimeStuck > 0)) {
+            if (bot.abilityType !== "grove" || bot.health < bot.maxHealth * .78 || distance < 130) {
+              useBotSuper(bot, target, distance);
+            }
+          }
           if (bot.fireTimer <= 0 && seesPlayer && distance < 620) {
-            const aim = bot.angle + (Math.random() - .5) * .16;
-            shoot({ ...bot, damage: 4, projectileSpeed: 420, source: bot }, aim, false);
-            bot.fireTimer = 1.05 + Math.random() * .55;
+            const aim = bot.angle + (Math.random() - .5) * skill.aimSpread;
+            shoot({ ...bot, damage: 4, projectileSpeed: skill.id === "hard" ? 465 : 420, source: bot }, aim, false);
+            bot.fireTimer = skill.fireMin + Math.random() * skill.fireRand;
           }
         }
         for (const projectile of projectiles) {
@@ -5988,25 +6148,25 @@
         ctx.restore();
       }
       function drawElectroShield() {
-        if (!player || player.health <= 0 || !player.electroShield) return;
-        const s = player.electroShield;
-        const r = s.radius;
-        const pulse = 1 + Math.sin(elapsed * 18) * .03;
-        const x = player.x, y = player.y;
-        ctx.save();
-        // Big glowing golden-amber & electric-cyan 8-bit dome radiating around Ironclad.
-        pixelEllipse(x, y, r * pulse, r * .72 * pulse, "#ffcf4a2b", 4);
-        pixelRing(x, y, r * pulse, r * .72 * pulse, "#261608", 8, 4);
-        pixelRing(x, y, r * pulse, r * .72 * pulse, "#ffdf4a", 4, 4);
-        pixelRing(x, y - 22, r * .86 * pulse, r * .66 * pulse, "#ff9d24", 4, 4);
-        pixelRing(x, y - 34, r * .64 * pulse, r * .46 * pulse, "#58e8ff", 4, 4);
-        // Crackling 8-bit lightning bolts arcing around the shield perimeter.
-        for (let i = 0; i < 6; i++) {
-          const a = elapsed * 4.5 + i * Math.PI / 3;
-          const bx = px(x + Math.cos(a) * r * .92, 2), by = px(y - 16 + Math.sin(a) * r * .58, 2);
-          pixelStar(bx, by, 6, i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1624", 2);
+        const owners = [...(player && player.health > 0 && player.electroShield ? [player] : []), ...bots.filter(b => b.health > 0 && b.electroShield)];
+        for (const owner of owners) {
+          const s = owner.electroShield;
+          const r = s.radius;
+          const pulse = 1 + Math.sin(elapsed * 18) * .03;
+          const x = owner.x, y = owner.y;
+          ctx.save();
+          pixelEllipse(x, y, r * pulse, r * .72 * pulse, "#ffcf4a2b", 4);
+          pixelRing(x, y, r * pulse, r * .72 * pulse, "#261608", 8, 4);
+          pixelRing(x, y, r * pulse, r * .72 * pulse, "#ffdf4a", 4, 4);
+          pixelRing(x, y - 22, r * .86 * pulse, r * .66 * pulse, "#ff9d24", 4, 4);
+          pixelRing(x, y - 34, r * .64 * pulse, r * .46 * pulse, "#58e8ff", 4, 4);
+          for (let i = 0; i < 6; i++) {
+            const a = elapsed * 4.5 + i * Math.PI / 3;
+            const bx = px(x + Math.cos(a) * r * .92, 2), by = px(y - 16 + Math.sin(a) * r * .58, 2);
+            pixelStar(bx, by, 6, i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1624", 2);
+          }
+          ctx.restore();
         }
-        ctx.restore();
       }
       function drawIronDrones() {
         // 1) Draw laser links (warning telegraph or active high-voltage crimson/orange beam) between linked drones.
@@ -6493,6 +6653,22 @@
             ctx.fillStyle = "#52dcff";
             ctx.fillRect(visualX - w / 2, sy, w * Math.min(1, entity.shield / maxShield), 4 / viewTilt);
           }
+        }
+        if (isBot && entity.skill) {
+          const tagY = visualY - (entity.shield > 0 ? 70 : 63) / viewTilt;
+          ctx.save();
+          ctx.translate(visualX, tagY);
+          ctx.scale(1, 1 / viewTilt);
+          ctx.font = '900 10px "Courier New", monospace';
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#0b1220";
+          ctx.fillText(entity.skill.label, 1, 1);
+          ctx.fillText(entity.skill.label, -1, 1);
+          ctx.fillText(entity.skill.label, 1, -1);
+          ctx.fillText(entity.skill.label, -1, -1);
+          ctx.fillStyle = entity.skill.badge;
+          ctx.fillText(entity.skill.label, 0, 0);
+          ctx.restore();
         }
         if (!isBot && playerName) {
           const tagY = visualY - (entity.shield > 0 ? 72 : entity.health < entity.maxHealth ? 66 : 58) / viewTilt;
