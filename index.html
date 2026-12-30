@@ -2980,9 +2980,9 @@
         let sy = clamp(owner.y + Math.sin(angle) * 42, 42, world.height - 42);
         if (walls.some(w => collidesCircleRect(sx, sy, 17, w))) { sx = owner.x; sy = owner.y; }
         managers.push({
-          x: sx, y: sy, radius: 17, speed: 255, angle, walk: 0,
+          x: sx, y: sy, radius: 17, speed: 205, angle, walk: 0,
           life: 8.0, maxLife: 8.0, owner, ownerSide,
-          fireTimer: .22, swingTimer: 0
+          fireTimer: .4, swingTimer: 0
         });
         rings.push({ x: sx, y: sy, radius: 12, maxRadius: 88, life: .4, maxLife: .4, color: "#ffd34d" });
         spawnBurst(sx, sy, "#ffd34d", 16);
@@ -3020,32 +3020,32 @@
             m.walk += dt * 11;
           }
           if (m.fireTimer <= 0) {
-            if (d <= 78) {
+            if (d <= 74) {
               // Up-close clipboard whack!
               m.swingTimer = .24;
-              m.fireTimer = .55;
+              m.fireTimer = .85;
               const fx = m.x + Math.cos(m.angle) * 32, fy = m.y + Math.sin(m.angle) * 32;
               rings.push({ x: fx, y: fy, radius: 6, maxRadius: 34, life: .18, maxLife: .18, color: "#ffd34d" });
               spawnBurst(fx, fy, "#ffd34d", 8);
               if (target === player) {
                 if (!player.invulnerable && !player.skyFlight) {
-                  hurtPlayer(9, "#ff4d5a");
-                  moveEntity(player, (dx / d) * 34, (dy / d) * 34);
+                  hurtPlayer(5, "#ff4d5a");
+                  moveEntity(player, (dx / d) * 20, (dy / d) * 20);
                 }
               } else {
-                damageBot(target, 11, "#ffd34d");
-                target.stun = Math.max(target.stun || 0, .2);
-                moveEntity(target, (dx / d) * 38, (dy / d) * 38);
+                damageBot(target, 6, "#ffd34d");
+                target.stun = Math.max(target.stun || 0, .1);
+                moveEntity(target, (dx / d) * 22, (dy / d) * 22);
               }
-            } else if (d <= 360) {
+            } else if (d <= 290) {
               // Mid-range angry policy memo throw!
               m.swingTimer = .2;
-              m.fireTimer = .68;
+              m.fireTimer = .95;
               const word = memos[Math.floor(Math.random() * memos.length)];
               projectiles.push({
                 x: m.x + Math.cos(m.angle) * 20, y: m.y + Math.sin(m.angle) * 20,
-                vx: Math.cos(m.angle) * 520, vy: Math.sin(m.angle) * 520,
-                life: .85, age: 0, damage: m.ownerSide === "player" ? 9 : 7, radius: 11,
+                vx: Math.cos(m.angle) * 430, vy: Math.sin(m.angle) * 430,
+                life: .75, age: 0, damage: m.ownerSide === "player" ? 5 : 4, radius: 11,
                 color: "#ff5c6c", owner: m.ownerSide, source: m.owner,
                 attackType: "word", word, pierce: 0, hitTargets: new Set()
               });
