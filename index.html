@@ -374,7 +374,7 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters { grid-template-columns: repeat(13, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters { grid-template-columns: repeat(14, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .maps { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
@@ -511,6 +511,12 @@
               <span class="fighter-name">Boo</span><span class="fighter-role">Phantom ghost</span>
               <span class="fighter-detail">Phases through walls<br>Bouncing comic books</span>
               <span class="fighter-ability">E · Haunt Control</span>
+            </button>
+            <button class="fighter" data-hero="karen">
+              <canvas class="fighter-art" data-portrait="karen" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Karen</span><span class="fighter-role">Shopping fury</span>
+              <span class="fighter-detail">Heavy handbag swing<br>Summons Manager (8s)</span>
+              <span class="fighter-ability">E · Call Manager</span>
             </button>
           </div>
           <div class="maps" id="maps" hidden>
@@ -919,7 +925,8 @@
         ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 13, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 },
         gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 10, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 },
         tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 9, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 },
-        boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true }
+        boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
+        karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 }
       };
       const spritePixels = {
         astra: [
@@ -1311,6 +1318,36 @@
           "....oowcccccccccccwoo...........",
           "......ooowwwwwwwwoo.............",
           ".........oooooooo..............."
+        ],
+        karen: [
+          ".........ooooooo................",
+          ".......oohhhhhhhoo..............",
+          "......ohhhhyyyyhhho.............",
+          ".....ohhyyyyyyyyyyho............",
+          "....ohhyyygggggyyyyho...........",
+          "....ohygosssssssogyho...........",
+          "...ohygoosgsssgssooyho..........",
+          "...ohyggosoosoosooogyho.........",
+          "..oohyggossssssssogyhoo.........",
+          "..ohyygowssrrrsswogyyho.........",
+          "...oooggosssssssogggoo..........",
+          "......oooodssddoooo.............",
+          "........oocppcoo................",
+          ".......occcpwccco....ooooo......",
+          "......occcppwcccsso.obbbkbo.....",
+          ".....occdccppcccsssoobabkbo.....",
+          ".....occdccppcccoooobbbkkbo.....",
+          ".....osodccppccco...obkkkbo.....",
+          "......ooocccccco.....ooooo......",
+          "........occcccco................",
+          ".......occcccccco...............",
+          ".......occcddccco...............",
+          ".......oddddddddo...............",
+          "........ossoosso................",
+          "........ossoosso................",
+          ".......osso..osso...............",
+          ".......oddo..oddo...............",
+          "......ooooo..ooooo.............."
         ]
       };
       const emberPalette = {
@@ -1360,11 +1397,16 @@
         o: "#1a183b", d: "#474299", p: "#6f6ad4", b: "#75c8ff",
         c: "#8ef6ff", w: "#ebfdff", y: "#fff066", h: "#ffffff"
       };
+      const karenPalette = {
+        o: "#1b1828", h: "#fff0b3", y: "#f0c46c", g: "#c4903f", s: "#ffccb3",
+        r: "#d47872", w: "#ffffff", p: "#f2d5dc", c: "#434b5c", d: "#262b38",
+        b: "#7d5642", k: "#4f3224", a: "#ffd34d"
+      };
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null) {
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -1561,6 +1603,7 @@
       let portals = [];
       let portalBolts = [];
       let hauntOrbs = [];
+      let managers = [];
       const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
       const nerdWordColors = ["#ffde59", "#63e6ff", "#ff85c0", "#9dff6b", "#ffa34d"];
       let critTexts = [];
@@ -1858,6 +1901,7 @@
         portals = [];
         portalBolts = [];
         hauntOrbs = [];
+        managers = [];
         critTexts = [];
         rings = [];
         shake = 0;
@@ -2522,6 +2566,10 @@
           rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: 70, life: .36, maxLife: .36, color: "#c77dff" });
           spawnBurst(player.x, player.y, "#9bf6ff", 14);
           spawnBurst(player.x, player.y, "#c77dff", 10);
+        } else if (player.abilityType === "manager") {
+          // Summon a Store Manager who chases and attacks enemies for 8 seconds!
+          critTexts.push({ x: player.x, y: player.y - 54, life: 1.5, maxLife: 1.5, text: "I WANT TO SPEAK TO YOUR MANAGER!", color: "#ffe14d" });
+          spawnManager(player, "player", player.angle);
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
           const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y)
@@ -2904,6 +2952,145 @@
           });
           rings.push({ x: bot.x, y: bot.y, radius: 14, maxRadius: 72, life: .38, maxLife: .38, color: "#c77dff" });
           spawnBurst(bot.x, bot.y, "#9bf6ff", 12);
+        } else if (type === "manager") {
+          critTexts.push({ x: bot.x, y: bot.y - 50, life: 1.35, maxLife: 1.35, text: "I WANT YOUR MANAGER!", color: "#ffe14d" });
+          spawnManager(bot, "bot", aim);
+        }
+      }
+      function spawnManager(owner, ownerSide, angle) {
+        let sx = clamp(owner.x + Math.cos(angle) * 42, 42, world.width - 42);
+        let sy = clamp(owner.y + Math.sin(angle) * 42, 42, world.height - 42);
+        if (walls.some(w => collidesCircleRect(sx, sy, 17, w))) { sx = owner.x; sy = owner.y; }
+        managers.push({
+          x: sx, y: sy, radius: 17, speed: 255, angle, walk: 0,
+          life: 8.0, maxLife: 8.0, owner, ownerSide,
+          fireTimer: .22, swingTimer: 0
+        });
+        rings.push({ x: sx, y: sy, radius: 12, maxRadius: 88, life: .4, maxLife: .4, color: "#ffd34d" });
+        spawnBurst(sx, sy, "#ffd34d", 16);
+        spawnBurst(sx, sy, "#ff4d5a", 10);
+      }
+      function updateManagers(dt, playerAlive) {
+        const memos = ["STORE POLICY!", "BANNED!", "NO REFUND!", "SECURITY!", "LEAVE NOW!"];
+        for (const m of managers) {
+          m.life -= dt;
+          m.fireTimer = Math.max(0, m.fireTimer - dt);
+          m.swingTimer = Math.max(0, m.swingTimer - dt);
+          if (m.life <= 0) {
+            rings.push({ x: m.x, y: m.y, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#ffd34d" });
+            spawnBurst(m.x, m.y, "#ffd34d", 12);
+            critTexts.push({ x: m.x, y: m.y - 36, life: .8, maxLife: .8, text: "SHIFT OVER!", color: "#fff1b8" });
+            continue;
+          }
+          // Pick nearest live enemy (other players/bots, never Karen herself).
+          let target = null, bestDist = Infinity;
+          if (m.ownerSide === "bot" && playerAlive && player.health > 0 && !player.swallowed) {
+            const d = Math.hypot(player.x - m.x, player.y - m.y);
+            if (d < bestDist) { bestDist = d; target = player; }
+          }
+          for (const bot of bots) {
+            if (bot === m.owner || bot.health <= 0 || bot.swallowed || bot.spitFlight) continue;
+            const d = Math.hypot(bot.x - m.x, bot.y - m.y);
+            if (d < bestDist) { bestDist = d; target = bot; }
+          }
+          if (!target) continue;
+          const dx = target.x - m.x, dy = target.y - m.y;
+          const d = Math.hypot(dx, dy) || 1;
+          m.angle = Math.atan2(dy, dx);
+          if (d > 56) {
+            moveEntity(m, (dx / d) * m.speed * dt, (dy / d) * m.speed * dt);
+            m.walk += dt * 11;
+          }
+          if (m.fireTimer <= 0) {
+            if (d <= 78) {
+              // Up-close clipboard whack!
+              m.swingTimer = .24;
+              m.fireTimer = .55;
+              const fx = m.x + Math.cos(m.angle) * 32, fy = m.y + Math.sin(m.angle) * 32;
+              rings.push({ x: fx, y: fy, radius: 6, maxRadius: 34, life: .18, maxLife: .18, color: "#ffd34d" });
+              spawnBurst(fx, fy, "#ffd34d", 8);
+              if (target === player) {
+                if (!player.invulnerable) {
+                  damagePlayer(9, "#ff4d5a");
+                  moveEntity(player, (dx / d) * 34, (dy / d) * 34);
+                }
+              } else {
+                damageBot(target, 11, "#ffd34d");
+                target.stun = Math.max(target.stun || 0, .2);
+                moveEntity(target, (dx / d) * 38, (dy / d) * 38);
+              }
+            } else if (d <= 360) {
+              // Mid-range angry policy memo throw!
+              m.swingTimer = .2;
+              m.fireTimer = .68;
+              const word = memos[Math.floor(Math.random() * memos.length)];
+              projectiles.push({
+                x: m.x + Math.cos(m.angle) * 20, y: m.y + Math.sin(m.angle) * 20,
+                vx: Math.cos(m.angle) * 520, vy: Math.sin(m.angle) * 520,
+                life: .85, age: 0, damage: m.ownerSide === "player" ? 9 : 7, radius: 11,
+                color: "#ff5c6c", owner: m.ownerSide, source: m.owner,
+                attackType: "word", word, pierce: 0, hitTargets: new Set()
+              });
+              spawnBurst(m.x + Math.cos(m.angle) * 20, m.y + Math.sin(m.angle) * 20, "#fff1b8", 5);
+            }
+          }
+        }
+        managers = managers.filter(m => m.life > 0);
+      }
+      function drawManagers() {
+        for (const m of managers) {
+          const bob = Math.abs(Math.sin(m.walk)) * 3;
+          const x = px(m.x, 2), y = px(m.y - bob, 2);
+          ctx.save();
+          // Ground shadow
+          ctx.fillStyle = "rgba(18, 22, 34, .34)";
+          ctx.fillRect(x - 14, px(m.y + 8, 2), 28, 8);
+          ctx.translate(x, y);
+          // Legs / dark slacks & shoes
+          const stride = Math.round(Math.sin(m.walk) * 2) * 2;
+          ctx.fillStyle = "#161924";
+          ctx.fillRect(-10, 0, 20, 14);
+          ctx.fillStyle = "#2b3245";
+          ctx.fillRect(-8, 0 + stride, 6, 12);
+          ctx.fillRect(2, 0 - stride, 6, 12);
+          // Crisp white shirt + dark vest + red manager tie + gold name tag
+          ctx.fillStyle = "#161924"; ctx.fillRect(-14, -18, 28, 20);
+          ctx.fillStyle = "#f4f7ff"; ctx.fillRect(-12, -16, 24, 16);
+          ctx.fillStyle = "#2f384f"; ctx.fillRect(-12, -14, 6, 14); ctx.fillRect(6, -14, 6, 14);
+          ctx.fillStyle = "#e63946"; ctx.fillRect(-2, -16, 4, 14); // red tie!
+          ctx.fillStyle = "#ffd34d"; ctx.fillRect(4, -12, 6, 4);   // gold MANAGER badge!
+          // Stressed manager head + parted dark hair
+          ctx.fillStyle = "#161924"; ctx.fillRect(-12, -34, 24, 18);
+          ctx.fillStyle = "#ffccb3"; ctx.fillRect(-10, -30, 20, 12);
+          ctx.fillStyle = "#2a201b"; ctx.fillRect(-10, -34, 20, 6);
+          ctx.fillStyle = "#4a382f"; ctx.fillRect(-6, -34, 8, 2);
+          // Determined eyes & frown
+          ctx.fillStyle = "#161924";
+          ctx.fillRect(-6, -26, 4, 4); ctx.fillRect(2, -26, 4, 4);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(-6, -26, 2, 2); ctx.fillRect(2, -26, 2, 2);
+          ctx.fillStyle = "#a84444"; ctx.fillRect(-4, -20, 8, 2);
+          // Brown clipboard in hand (swings forward when attacking!)
+          ctx.save();
+          ctx.rotate(m.angle);
+          const push = m.swingTimer > 0 ? 10 : 0;
+          ctx.fillStyle = "#161924"; ctx.fillRect(10 + push, -8, 12, 16);
+          ctx.fillStyle = "#8c5a3c"; ctx.fillRect(12 + push, -6, 8, 12);
+          ctx.fillStyle = "#ffffff"; ctx.fillRect(13 + push, -4, 6, 8);
+          ctx.fillStyle = "#ffd34d"; ctx.fillRect(14 + push, -6, 4, 2);
+          ctx.restore();
+          // "MANAGER" badge & 8-second timer bar above head
+          const ratio = clamp(m.life / m.maxLife, 0, 1);
+          ctx.fillStyle = "#141824"; ctx.fillRect(-20, -44, 40, 6);
+          ctx.fillStyle = m.ownerSide === "player" ? "#ffd34d" : "#ff5c6c";
+          ctx.fillRect(-18, -42, Math.round(36 * ratio), 2);
+          ctx.font = "800 8px 'Courier New', monospace";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#141824";
+          ctx.fillText("MANAGER", 1, -47);
+          ctx.fillStyle = m.ownerSide === "player" ? "#ffe46b" : "#ff858f";
+          ctx.fillText("MANAGER", 0, -48);
+          ctx.restore();
         }
       }
       function releaseHaunt(dealFright = true) {
@@ -3718,6 +3905,7 @@
         if (isPlayer && shooter.attackType === "kick") return kick(angle);
         if (isPlayer && shooter.attackType === "tail") return kick(angle, true);
         if (isPlayer && shooter.attackType === "dagger") return daggerSlash(angle);
+        if (isPlayer && shooter.attackType === "purse") return purseSwing(angle);
         if (isPlayer && shooter.attackType === "poisonLob") {
           let reach = 235;
           if (pointer.active) {
@@ -3778,6 +3966,27 @@
           landed = true;
         }
         spawnBurst(fx, fy, tail ? player.accent : landed ? "#fff1b8" : "#d8c3a5", landed ? 10 : 4);
+      }
+      function purseSwing(angle) {
+        player.kick = .24;
+        player.kickAngle = angle;
+        player.kickSide = player.kickSide ? 0 : 1;
+        const reach = 104;
+        const fx = player.x + Math.cos(angle) * 52, fy = player.y + Math.sin(angle) * 52;
+        rings.push({ x: fx, y: fy, radius: 8, maxRadius: 44, life: .2, maxLife: .2, color: "#ffd34d" });
+        let landed = false;
+        for (const bot of bots) {
+          if (bot.health <= 0 || bot.swallowed) continue;
+          const dx = bot.x - player.x, dy = bot.y - player.y, distance = Math.hypot(dx, dy);
+          if (distance > reach + bot.radius) continue;
+          if (distance > 1 && (dx * Math.cos(angle) + dy * Math.sin(angle)) / distance < .18) continue;
+          damageBot(bot, player.damage, "#ffd34d");
+          bot.stun = Math.max(bot.stun || 0, .2);
+          if (distance > 0) moveEntity(bot, dx / distance * 48, dy / distance * 48);
+          landed = true;
+        }
+        spawnBurst(fx, fy, landed ? "#ffd34d" : "#fff1b8", landed ? 12 : 6);
+        if (landed) spawnBurst(fx, fy, "#ff6b6b", 5);
       }
       function daggerSlash(angle) {
         player.kick = .2;
@@ -4071,6 +4280,7 @@
         updatePoisonBlobs(dt);
         updatePortals(dt, playerAlive);
         updateHaunt(dt, playerAlive);
+        updateManagers(dt, playerAlive);
         updateIronDrones(dt, playerAlive);
         updateLabPotions(dt, playerAlive);
         updateSlimeMap(dt, playerAlive);
@@ -4111,7 +4321,8 @@
         ironclad: { title: "FULL VOLTAGE!", tagline: "Ironclad overcharges a massive electro dome", duration: 3.6 },
         gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 },
         tod: { title: "BIG BRAIN!", tagline: "Tod warps through twin portals in a storm of words", duration: 3.6 },
-        boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 }
+        boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 },
+        karen: { title: "MANAGER CALLED!", tagline: "Karen demands a full refund from the whole arena", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -4888,6 +5099,7 @@
         drawPoisonBlobs();
         drawPortals();
         drawHauntOrbs();
+        drawManagers();
         ctx.restore();
         drawVictoryBanner();
         if (selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0)) {
@@ -5281,7 +5493,7 @@
           ctx.restore();
           return;
         }
-        const isMelee = player.attackType === "dagger" || player.attackType === "punch";
+        const isMelee = player.attackType === "dagger" || player.attackType === "punch" || player.attackType === "purse";
         const maxRange = isMelee ? 105 : player.attackType === "claw" ? 240 : 420;
         const hit = isMelee
           ? { x: player.x + dx * maxRange, y: player.y + dy * maxRange }
@@ -6684,7 +6896,20 @@
               pixelStar(0, 0, px(8 + pulse * 6, 2), i % 2 ? "#e87aff" : "#8b36d6", "#ffffff", "#120821", 2);
             } else if (entity.heroId === "ironclad") {
               pixelStar(0, 0, px(9 + pulse * 6, 2), i % 2 ? "#ffdf4a" : "#58e8ff", "#ffffff", "#1d1624", 2);
+            } else if (entity.heroId === "karen") {
+              // Megaphone sonic shout sparks & angry stars!
+              pixelStar(0, 0, px(10 + pulse * 7, 2), i % 2 ? "#ffd34d" : "#ff6b6b", "#ffffff", "#1b1828", 2);
             }
+            ctx.restore();
+          }
+          if (entity.heroId === "karen") {
+            ctx.save();
+            ctx.rotate(entity.angle || 0);
+            // 8-bit megaphone held out front!
+            ctx.fillStyle = "#1b1828"; ctx.fillRect(14, -8, 22, 16);
+            ctx.fillStyle = "#f2f5ff"; ctx.fillRect(16, -6, 12, 12);
+            ctx.fillStyle = "#ff4d5a"; ctx.fillRect(26, -8, 8, 16);
+            ctx.fillStyle = "#ffd34d"; ctx.fillRect(16, 4, 6, 6);
             ctx.restore();
           }
           if (entity.heroId === "tubbs") {
@@ -6753,6 +6978,25 @@
             ctx.fillStyle = "#1c1236"; ctx.fillRect(tip - 8, -8, 14, 16);
             ctx.fillStyle = "#ff4d5a"; ctx.fillRect(tip - 6, -6, 10, 12);
             ctx.fillStyle = "#ffd34d"; ctx.fillRect(tip - 4, -4, 6, 4);
+          } else if (entity.heroId === "karen") {
+            // Wide sweeping 8-bit designer handbag swing with golden sparkle arc!
+            const dir = entity.kickSide ? -1 : 1;
+            const sweep = -dir * .85 + progress * dir * 1.7;
+            ctx.save();
+            ctx.rotate(sweep);
+            for (let s = -4; s <= 4; s++) {
+              const sa = s * .18;
+              const sx = px(Math.cos(sa) * 46, 2), sy = px(Math.sin(sa) * 46, 2);
+              ctx.fillStyle = "#1b1828"; ctx.fillRect(sx - 5, sy - 5, 10, 10);
+              ctx.fillStyle = Math.abs(s) <= 2 ? "#fff4a3" : "#ffd34d"; ctx.fillRect(sx - 3, sy - 3, 6, 6);
+            }
+            // Swinging brown handbag at the tip of the arc!
+            ctx.fillStyle = "#1b1828"; ctx.fillRect(30, -10, 18, 20);
+            ctx.fillStyle = "#7d5642"; ctx.fillRect(32, -8, 14, 16);
+            ctx.fillStyle = "#4f3224"; ctx.fillRect(32, 2, 14, 6);
+            ctx.fillStyle = "#ffd34d"; ctx.fillRect(37, -2, 4, 4);
+            pixelStar(52, 0, 8, "#ffd34d", "#ffffff", "#1b1828", 2);
+            ctx.restore();
           } else if (entity.heroId === "ember") {
             const tip = px(44 + pulse * 14, 2);
             ctx.fillStyle = "#261012"; ctx.fillRect(16, -10, tip - 14, 20);
