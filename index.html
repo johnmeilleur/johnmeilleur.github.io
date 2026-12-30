@@ -2304,7 +2304,8 @@
       }
       function moveEntity(entity, dx, dy) {
         if (entity.ringFlight) return;
-        const phasesWalls = entity.heroId === "boo" || entity.phaseWalls;
+        const isGhost = entity.heroId === "boo" || entity.phaseWalls;
+        const phasesWalls = isGhost || !!entity.skyFlight;
         entity.x += dx;
         if (!phasesWalls) {
           for (const wall of walls) if (collidesCircleRect(entity.x, entity.y, entity.radius, wall)) {
@@ -2319,7 +2320,7 @@
             break;
           }
         }
-        if (phasesWalls && (dx || dy) && Math.random() < .25 && walls.some(w => collidesCircleRect(entity.x, entity.y, entity.radius * .7, w))) {
+        if (isGhost && (dx || dy) && Math.random() < .25 && walls.some(w => collidesCircleRect(entity.x, entity.y, entity.radius * .7, w))) {
           particles.push({ x: entity.x + (Math.random() - .5) * 16, y: entity.y + (Math.random() - .5) * 12, vx: -dx * 2, vy: -dy * 2 - 14, life: .3, maxLife: .3, color: Math.random() < .5 ? "#9bf6ff" : "#c77dff", size: 4 });
         }
         entity.x = clamp(entity.x, entity.radius + 22, world.width - entity.radius - 22);
@@ -2604,6 +2605,20 @@
         moveEntity(player, moveX / magnitude * 350 * step, moveY / magnitude * 350 * step);
         flight.time += step;
         if (flight.duration - flight.time < 1e-9) {
+          // If Skye finishes flying over a wall, nudge her to the nearest open landing spot.
+          if (walls.some(w => collidesCircleRect(player.x, player.y, player.radius, w))) {
+            let landed = false;
+            for (let r = 8; r <= 180 && !landed; r += 8) {
+              for (let i = 0; i < 16; i++) {
+                const a = (i / 16) * Math.PI * 2;
+                const nx = clamp(player.x + Math.cos(a) * r, player.radius + 22, world.width - player.radius - 22);
+                const ny = clamp(player.y + Math.sin(a) * r, player.radius + 22, world.height - player.radius - 22);
+                if (!walls.some(w => collidesCircleRect(nx, ny, player.radius, w))) {
+                  player.x = nx; player.y = ny; landed = true; break;
+                }
+              }
+            }
+          }
           player.skyFlight = null;
           player.abilityTimer = player.abilityCooldown;
           rings.push({ x: player.x, y: player.y, radius: 8, maxRadius: 48, life: .35, maxLife: .35, color: "#e5faff" });
@@ -2621,17 +2636,20 @@
         else damageBot(target, amount, color);
       }
       function updateSkyDrops(dt) {
+        const blastRadius = 64;
         for (const drop of skyDrops) {
           drop.age += dt;
           if (drop.age < drop.duration) continue;
-          const dmg = drop.owner && drop.owner !== player ? 8 : 10;
+          const dmg = drop.owner && drop.owner !== player ? 8 : 12;
           for (const t of getSuperTargets(drop.owner)) {
-            if (t.skyFlight || t.ringFlight || Math.hypot(t.x - drop.x, t.y - drop.y) > 36 + t.radius) continue;
+            if (t.skyFlight || t.ringFlight || Math.hypot(t.x - drop.x, t.y - drop.y) > blastRadius + t.radius) continue;
             hitFighter(t, dmg, "#ffe19c");
-            if (t !== player) t.stun = Math.max(t.stun || 0, .8);
+            if (t !== player) t.stun = Math.max(t.stun || 0, .85);
           }
-          spawnBurst(drop.x, drop.y, "#ffe19c", 12);
-          rings.push({ x: drop.x, y: drop.y, radius: 8, maxRadius: 36, life: .3, maxLife: .3, color: "#fff2cb" });
+          shake = Math.max(shake, 8);
+          spawnBurst(drop.x, drop.y, "#ffe19c", 22);
+          spawnBurst(drop.x, drop.y, "#b5b0b8", 10);
+          rings.push({ x: drop.x, y: drop.y, radius: 12, maxRadius: 68, life: .36, maxLife: .36, color: "#fff2cb" });
         }
         skyDrops = skyDrops.filter(drop => drop.age < drop.duration);
       }
@@ -2783,7 +2801,7 @@
         darkKnights = darkKnights.filter(k => k.x > -75 && k.x < world.width + 75 && k.y > -75 && k.y < world.height + 75);
       }
       function hurtPlayer(amount, color = "#ff8c82") {
-        if (!player || player.health <= 0 || player.pounce) return;
+        if (!player || player.health <= 0 || player.pounce || player.skyFlight) return;
         let reduced = player.electroShield ? amount * .3 : amount;
         let shieldHit = false;
         if (player.shield > 0) {
@@ -3010,8 +3028,8 @@
               rings.push({ x: fx, y: fy, radius: 6, maxRadius: 34, life: .18, maxLife: .18, color: "#ffd34d" });
               spawnBurst(fx, fy, "#ffd34d", 8);
               if (target === player) {
-                if (!player.invulnerable) {
-                  damagePlayer(9, "#ff4d5a");
+                if (!player.invulnerable && !player.skyFlight) {
+                  hurtPlayer(9, "#ff4d5a");
                   moveEntity(player, (dx / d) * 34, (dy / d) * 34);
                 }
               } else {
@@ -4241,7 +4259,7 @@
               if (projectile.life <= 0) break;
             }
           } else if (projectile.owner === "bot" && projectile.life > 0) {
-            if (playerAlive && player.invulnerable <= 0 && Math.hypot(player.x - projectile.x, player.y - projectile.y) < player.radius + projectile.radius) {
+            if (playerAlive && !player.skyFlight && player.invulnerable <= 0 && Math.hypot(player.x - projectile.x, player.y - projectile.y) < player.radius + projectile.radius) {
               player.health -= projectile.damage;
               player.revealTimer = 1.2;
               player.hidden = false;
@@ -4871,17 +4889,18 @@
         }
         for (const drop of skyDrops) {
           const progress = Math.min(1, drop.age / drop.duration);
-          pixelEllipse(drop.x, drop.y, 36, 36, "#ffe19c2e", 4);
-          pixelRing(drop.x, drop.y, 36, 36, "#3a2518", 4, 4);
-          pixelRing(drop.x, drop.y, Math.max(4, 36 * (1 - progress)), Math.max(4, 36 * (1 - progress)), "#ffe680", 4, 4);
+          const r = 64;
+          pixelEllipse(drop.x, drop.y, r, r, "#ffe19c2e", 4);
+          pixelRing(drop.x, drop.y, r, r, "#3a2518", 4, 4);
+          pixelRing(drop.x, drop.y, Math.max(6, r * (1 - progress)), Math.max(6, r * (1 - progress)), "#ffe680", 4, 4);
           ctx.fillStyle = "#ffe680";
-          ctx.fillRect(px(drop.x, 2) - 6, px(drop.y, 2) - 1, 12, 2);
-          ctx.fillRect(px(drop.x, 2) - 1, px(drop.y, 2) - 6, 2, 12);
+          ctx.fillRect(px(drop.x, 2) - 10, px(drop.y, 2) - 2, 20, 4);
+          ctx.fillRect(px(drop.x, 2) - 2, px(drop.y, 2) - 10, 4, 20);
           ctx.save();
-          ctx.translate(px(drop.x, 2), px(drop.y - (drop.height + 10) * (1 - progress * progress), 2));
-          ctx.scale(1, 1 / viewTilt);
+          ctx.translate(px(drop.x, 2), px(drop.y - ((drop.height || 120) + 14) * (1 - progress * progress), 2));
+          ctx.scale(1.65, 1.65 / viewTilt);
           ctx.rotate(drop.age * 5);
-          // Dark-outlined 8-bit jagged falling boulder.
+          // Dark-outlined 8-bit jagged falling giant boulder.
           ctx.fillStyle = "#1f192b";
           ctx.fillRect(-10, -14, 20, 28);
           ctx.fillRect(-14, -10, 28, 20);

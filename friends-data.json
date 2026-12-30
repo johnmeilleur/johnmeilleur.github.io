@@ -1,0 +1,14 @@
+{
+  "players": {
+    "78a7e2e0-86e2-4541-89e3-677d99810137": {
+      "id": "78a7e2e0-86e2-4541-89e3-677d99810137",
+      "name": "PlayerOne",
+      "hero": "astra",
+      "inMatch": false,
+      "createdAt": 1798588404911,
+      "lastSeen": 1798588404911
+    }
+  },
+  "requests": [],
+  "friendships": []
+}
