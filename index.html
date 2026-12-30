@@ -252,6 +252,7 @@
     .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 25%, #4df58c 25% 50%, #38cfff 50% 75%, #a8ff3e 75%); }
     .map-swatch.slime { background: radial-gradient(circle at 35% 40%, #d4ff80 0 18%, #6be830 22% 58%, #2e8c22 62%); }
     .map-swatch.haunted { background: radial-gradient(circle at 50% 45%, #e8ecff 0 14%, #5d477a 22% 56%, #1b1329 62%); }
+    .map-swatch.mall { background: linear-gradient(180deg, #7be0f5 0 38%, #f5c962 38% 46%, #f2e4d0 46% 100%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .menu-actions { position: relative; }
@@ -534,6 +535,7 @@
             <button class="map-choice" data-map="lab"><span class="map-swatch lab"></span><span><span class="map-name">Potion Lab</span><span class="map-detail">Touch shelves · falling potions</span></span></button>
             <button class="map-choice" data-map="slime"><span class="map-swatch slime"></span><span><span class="map-name">Slime Pit</span><span class="map-detail">Slow slime · sticky 3s walls</span></span></button>
             <button class="map-choice" data-map="haunted"><span class="map-swatch haunted"></span><span><span class="map-name">Haunted House</span><span class="map-detail">Sticky cobwebs slow you down</span></span></button>
+            <button class="map-choice" data-map="mall"><span class="map-swatch mall"></span><span><span class="map-name">Shopping Mall</span><span class="map-detail">Escalators to 2nd floor</span></span></button>
           </div>
           <div class="friends-panel" id="friends-panel" hidden>
             <div class="friend-search-row">
@@ -1607,6 +1609,7 @@
       let hauntOrbs = [];
       let managers = [];
       let cobwebs = [];
+      let escalators = [];
       const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
       const nerdWordColors = ["#ffde59", "#63e6ff", "#ff85c0", "#9dff6b", "#ffa34d"];
       let critTexts = [];
@@ -1688,6 +1691,37 @@
         fallingPotions = [];
         potionPuddles = [];
         cobwebs = [];
+        escalators = [];
+        if (selectedMap === "mall") {
+          // Shopping Mall: 1st-floor atrium below + 2nd-floor balcony at the top connected by moving escalators!
+          bushes = [
+            { x: 175, y: 155, radius: 52 }, { x: 1325, y: 155, radius: 52 },
+            { x: 265, y: 540, radius: 56 }, { x: 1235, y: 540, radius: 56 },
+            { x: 350, y: 785, radius: 54 }, { x: 1150, y: 785, radius: 54 }
+          ];
+          walls = [
+            // 2nd-floor glass balcony railings (leaving 2 wide escalator bays at x:340..440 and x:1060..1160)
+            { x: 22, y: 294, w: 318, h: 22, mallRail: true },
+            { x: 440, y: 294, w: 620, h: 22, mallRail: true },
+            { x: 1160, y: 294, w: 318, h: 22, mallRail: true },
+            // 2nd-floor kiosks / storefronts
+            { x: 560, y: 125, w: 120, h: 48 },
+            { x: 820, y: 125, w: 120, h: 48 },
+            // 1st-floor mall kiosks & display benches
+            { x: 230, y: 445, w: 66, h: 120 }, { x: 1204, y: 445, w: 66, h: 120 },
+            { x: 515, y: 500, w: 110, h: 48 }, { x: 875, y: 500, w: 110, h: 48 },
+            { x: 560, y: 715, w: 130, h: 48 }, { x: 810, y: 715, w: 130, h: 48 }
+          ];
+          escalators = [
+            // Left escalator bay (UP lane on left, DOWN lane on right)
+            { x: 342, y: 256, w: 48, h: 138, dir: -1 },
+            { x: 390, y: 256, w: 48, h: 138, dir: 1 },
+            // Right escalator bay (UP lane on left, DOWN lane on right)
+            { x: 1062, y: 256, w: 48, h: 138, dir: -1 },
+            { x: 1110, y: 256, w: 48, h: 138, dir: 1 }
+          ];
+          return;
+        }
         if (selectedMap === "haunted") {
           // Haunted House: creaky gothic mansion with sticky cobweb patches that slow fighters.
           bushes = [
@@ -1971,6 +2005,7 @@
           player.slimeStuck > 0 ? `STUCK IN SLIME ${player.slimeStuck.toFixed(1)}s!` : "",
           selectedMap === "slime" && !(player.slimeStuck > 0) ? "THICK SLIME (SLOW)" : "",
           inCobweb(player) ? "COBWEB (SLOW!)" : "",
+          getEscalator(player) ? (getEscalator(player).dir < 0 ? "ESCALATOR ↑" : "ESCALATOR ↓") : (selectedMap === "mall" && player.y < 305 ? "2ND FLOOR" : ""),
           onIce(player) ? "SLIPPERY ICE!" : "",
           player.cloudFlight ? "CLOUD BOUNCE!" : "",
           flight ? `FLIGHT ${Math.ceil(flight.duration - flight.time)}s` : "",
@@ -2366,6 +2401,19 @@
           const x = (entity.x - patch.x) / patch.rx, y = (entity.y - patch.y) / patch.ry;
           return x * x + y * y <= 1;
         });
+      }
+      function getEscalator(entity) {
+        if (selectedMap !== "mall" || !entity || entity.skyFlight || entity.pounce || entity.ringFlight) return null;
+        return escalators.find(e => entity.x >= e.x && entity.x <= e.x + e.w && entity.y >= e.y && entity.y <= e.y + e.h) || null;
+      }
+      function updateMallEscalators(dt, playerAlive) {
+        if (selectedMap !== "mall") return;
+        const fighters = [...(playerAlive ? [player] : []), ...bots.filter(b => b.health > 0 && !b.swallowed && !b.spitFlight)];
+        for (const f of fighters) {
+          const esc = getEscalator(f);
+          if (!esc) continue;
+          moveEntity(f, 0, esc.dir * 135 * dt);
+        }
       }
       function inCobweb(entity) {
         if (selectedMap !== "haunted" || !entity || entity.skyFlight || entity.pounce || entity.ringFlight) return false;
@@ -4349,6 +4397,7 @@
         updateIronDrones(dt, playerAlive);
         updateLabPotions(dt, playerAlive);
         updateSlimeMap(dt, playerAlive);
+        updateMallEscalators(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
         updateWave(dt);
@@ -4848,7 +4897,7 @@
       function drawWorld() {
         const { width, height } = screen;
         ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : selectedMap === "haunted" ? "#161024" : "#5e854c";
+        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : selectedMap === "haunted" ? "#161024" : selectedMap === "mall" ? "#2d3345" : "#5e854c";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -4866,6 +4915,7 @@
         else if (selectedMap === "lab") drawLabFloor();
         else if (selectedMap === "slime") drawSlimeFloor();
         else if (selectedMap === "haunted") drawHauntedFloor();
+        else if (selectedMap === "mall") drawMallFloor();
         else {
         // Sunny Meadow: tiled 8-bit grass patches, wildflowers, stone center ring & pixel border.
         ctx.fillStyle = "#9ac06f";
@@ -6013,6 +6063,7 @@
         if (selectedMap === "lab") return drawLabWall(wall);
         if (selectedMap === "slime") return drawSlimeWall(wall);
         if (selectedMap === "haunted") return drawHauntedWall(wall);
+        if (selectedMap === "mall") return drawMallWall(wall);
         const lift = 26;
         // Dark-outlined 8-bit stone ruin block with pixel brick seams & moss tufts.
         pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#29382c48", null, 4);
@@ -6831,6 +6882,149 @@
         ctx.fillRect(ex + 4, ey, 4, 4);
         ctx.restore();
       }
+      function drawMallFloor() {
+        // 1st Floor Main Atrium (lower section, y >= 314): warm cream-and-peach polished mall tiles.
+        ctx.fillStyle = "#e8dcc8";
+        ctx.fillRect(0, 310, world.width, world.height - 310);
+        for (let y = 312; y < world.height; y += 48) {
+          for (let x = 0; x < world.width; x += 48) {
+            if (((x / 48 + y / 48) | 0) % 2 === 0) {
+              ctx.fillStyle = "#f2e8d8";
+              ctx.fillRect(x, y, 48, 48);
+            }
+          }
+        }
+        // Decorative 1st-floor atrium mosaic ring in the center
+        pixelEllipse(750, 620, 125, 86, "#d9c5a8", 4);
+        pixelRing(750, 620, 120, 82, "#c79e54", 4, 4);
+        pixelEllipse(750, 620, 74, 50, "#66d2e8", 4);
+        pixelEllipse(750, 616, 56, 36, "#9ef0ff", 4);
+        // Deep balcony drop-shadow cast by the 2nd floor onto the 1st floor!
+        ctx.fillStyle = "rgba(22, 26, 44, .28)";
+        ctx.fillRect(0, 312, world.width, 28);
+
+        // 2nd Floor Mezzanine Balcony (top section, y < 312): bright skylight-blue & white terrazzo tiles!
+        ctx.fillStyle = "#d9eef5";
+        ctx.fillRect(0, 0, world.width, 312);
+        for (let y = 24; y < 308; y += 44) {
+          for (let x = 0; x < world.width; x += 44) {
+            if (((x / 44 + y / 44) | 0) % 2 === 0) {
+              ctx.fillStyle = "#e8f7fc";
+              ctx.fillRect(x, y, 44, 44);
+            }
+          }
+        }
+        // 2nd-floor storefront awnings & neon signs along the top mall wall
+        const shops = [
+          { x: 60, w: 220, color: "#ff5c77", label: "ARCADE" },
+          { x: 460, w: 240, color: "#ffad33", label: "FOOD COURT" },
+          { x: 800, w: 240, color: "#4ac9ff", label: "STAR MART" },
+          { x: 1220, w: 220, color: "#9b6bff", label: "SHOES" }
+        ];
+        for (const s of shops) {
+          pixelBox(s.x, 4, s.w, 26, s.color, "#1d2236", 4);
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 11px 'Courier New', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(s.label, s.x + s.w / 2, 21);
+        }
+        // Subtle "2ND FLOOR" floor stencil
+        ctx.fillStyle = "rgba(48, 86, 118, .26)";
+        ctx.font = "900 16px 'Courier New', monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("2ND FLOOR", 750, 235);
+        ctx.fillStyle = "rgba(110, 88, 60, .25)";
+        ctx.fillText("1ST FLOOR ATRIUM", 750, 415);
+
+        // Animated 8-bit Escalators connecting 1st Floor ↔ 2nd Floor!
+        for (const esc of escalators) {
+          // Metallic escalator housing & side rubber handrails
+          pixelBox(esc.x, esc.y, esc.w, esc.h, "#4a5366", "#1a1f2e", 4);
+          ctx.fillStyle = "#262b38";
+          ctx.fillRect(esc.x + 2, esc.y + 2, 6, esc.h - 4);
+          ctx.fillRect(esc.x + esc.w - 8, esc.y + 2, 6, esc.h - 4);
+          // Moving metallic escalator steps!
+          const stepGap = 14;
+          const scroll = ((elapsed * 68 * esc.dir) % stepGap + stepGap) % stepGap;
+          for (let sy = esc.y + 6 + scroll; sy < esc.y + esc.h - 8; sy += stepGap) {
+            ctx.fillStyle = "#8a96ad";
+            ctx.fillRect(esc.x + 8, Math.round(sy), esc.w - 16, 8);
+            ctx.fillStyle = "#c5d0e3";
+            ctx.fillRect(esc.x + 8, Math.round(sy), esc.w - 16, 2);
+            ctx.fillStyle = "#353c4d";
+            ctx.fillRect(esc.x + 8, Math.round(sy) + 7, esc.w - 16, 2);
+          }
+          // Glowing green UP / amber DOWN chevron arrows!
+          const cx = px(esc.x + esc.w / 2, 2);
+          const cy = px(esc.y + esc.h / 2, 2);
+          ctx.fillStyle = esc.dir < 0 ? "#6eff8d" : "#ffd34d";
+          ctx.font = "900 14px 'Courier New', monospace";
+          ctx.textAlign = "center";
+          ctx.fillText(esc.dir < 0 ? "▲" : "▼", cx, cy + 5);
+          ctx.font = "900 8px 'Courier New', monospace";
+          ctx.fillText(esc.dir < 0 ? "UP" : "DN", cx, esc.dir < 0 ? esc.y + esc.h - 8 : esc.y + 15);
+        }
+
+        // Outer mall border trim
+        ctx.fillStyle = "#262c3d";
+        ctx.fillRect(0, world.height - 20, world.width, 20);
+        ctx.fillRect(0, 0, 20, world.height);
+        ctx.fillRect(world.width - 20, 0, 20, world.height);
+      }
+      function drawMallWall(wall) {
+        if (wall.mallRail) {
+          // Sleek 8-bit glass-and-brass 2nd-floor balcony railing!
+          pixelBox(wall.x, wall.y - 16, wall.w, wall.h + 16, "#88d9f2", "#1e2a42", 4);
+          ctx.fillStyle = "rgba(255, 255, 255, .45)";
+          ctx.fillRect(wall.x + 4, wall.y - 12, wall.w - 8, 12);
+          // Brass top handrail & support posts
+          ctx.fillStyle = "#f2c652";
+          ctx.fillRect(wall.x + 2, wall.y - 16, wall.w - 4, 6);
+          ctx.fillStyle = "#fff0a6";
+          ctx.fillRect(wall.x + 4, wall.y - 16, wall.w - 8, 2);
+          ctx.fillStyle = "#485673";
+          ctx.fillRect(wall.x + 4, wall.y + wall.h - 6, wall.w - 8, 6);
+          for (let pxPost = wall.x + 36; pxPost < wall.x + wall.w - 20; pxPost += 56) {
+            ctx.fillStyle = "#1e2a42";
+            ctx.fillRect(pxPost, wall.y - 14, 6, wall.h + 12);
+            ctx.fillStyle = "#c9a03d";
+            ctx.fillRect(pxPost + 1, wall.y - 14, 4, wall.h + 10);
+          }
+          return;
+        }
+        const lift = 26;
+        // Modern bright shopping mall kiosk / display counter with striped awning!
+        pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "rgba(28, 34, 52, .24)", null, 4);
+        pixelBox(wall.x, wall.y - lift, wall.w, wall.h + lift, "#4f5e7a", "#1c2233", 4);
+        ctx.fillStyle = "#6c7e9e";
+        ctx.fillRect(wall.x + 4, wall.y + wall.h - lift, wall.w - 8, lift - 4);
+        ctx.fillStyle = "#f5f7fc";
+        ctx.fillRect(wall.x + 4, wall.y - lift + 4, wall.w - 8, wall.h - 4);
+        // Colorful striped mall kiosk awning across the top
+        for (let sx = wall.x + 4, idx = 0; sx < wall.x + wall.w - 6; sx += 16, idx++) {
+          ctx.fillStyle = idx % 2 === 0 ? "#ff647f" : "#ffffff";
+          ctx.fillRect(sx, wall.y - lift + 4, Math.min(16, wall.x + wall.w - 4 - sx), 12);
+        }
+      }
+      function drawMallBush(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .55 : 1;
+        // Indoor mall marble planter box + lush tropical palm bush!
+        pixelEllipse(x + 4, y + 10, radius * .92, radius * .62, "rgba(24, 30, 48, .28)", 4);
+        pixelEllipse(x, y + 4, radius * .86, radius * .54, "#c9b89e", 4);
+        pixelRing(x, y + 4, radius * .86, radius * .54, "#362f2a", 4, 4);
+        const by = y - 10;
+        const puffs = [
+          [-.54, .14, .42], [.54, .14, .42], [-.38, -.3, .4], [.38, -.3, .4],
+          [0, -.44, .45], [-.22, .32, .4], [.22, .32, .4], [0, 0, .52]
+        ];
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius, by + oy * radius, r * radius + 4, r * radius * .84 + 4, "#153d28", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius, by + oy * radius + 2, r * radius, r * radius * .82, "#297a4b", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius, by + oy * radius - 2, r * radius * .82, r * radius * .68, "#4cc270", 4);
+        pixelEllipse(x - radius * .18, by - radius * .22, radius * .3, radius * .2, "#9ff5a5", 4);
+        ctx.restore();
+      }
       function drawElectroShield() {
         const owners = [...(player && player.health > 0 && player.electroShield ? [player] : []), ...bots.filter(b => b.health > 0 && b.electroShield)];
         for (const owner of owners) {
@@ -6975,6 +7169,7 @@
         if (selectedMap === "lab") return drawLabBush(x, y, radius);
         if (selectedMap === "slime") return drawSlimeBush(x, y, radius);
         if (selectedMap === "haunted") return drawHauntedBush(x, y, radius);
+        if (selectedMap === "mall") return drawMallBush(x, y, radius);
         ctx.save();
         const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
         ctx.globalAlpha = occupied ? .55 : 1;
