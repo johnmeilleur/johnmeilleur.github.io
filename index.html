@@ -250,6 +250,7 @@
     .map-swatch.castle { background: radial-gradient(circle at 50% 55%, #d65cff 0 18%, #342952 22% 45%, #1c182c 47%); }
     .map-swatch.ironcity { background: linear-gradient(135deg, #4b4e61 0 42%, #ff4747 44% 56%, #ffcf4a 58% 66%, #393c4d 68%); }
     .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 25%, #4df58c 25% 50%, #38cfff 50% 75%, #a8ff3e 75%); }
+    .map-swatch.slime { background: radial-gradient(circle at 35% 40%, #d4ff80 0 18%, #6be830 22% 58%, #2e8c22 62%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .menu-actions { position: relative; }
@@ -356,7 +357,7 @@
     }
     @container (max-height: 200px) {
       .fighters { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
-      .maps { grid-template-columns: repeat(11, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .maps { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
@@ -500,6 +501,7 @@
             <button class="map-choice" data-map="castle"><span class="map-swatch castle"></span><span><span class="map-name">Shadow Castle</span><span class="map-detail">Dark knights patrol & slash</span></span></button>
             <button class="map-choice" data-map="ironcity"><span class="map-swatch ironcity"></span><span><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
             <button class="map-choice" data-map="lab"><span class="map-swatch lab"></span><span><span class="map-name">Potion Lab</span><span class="map-detail">Touch shelves · falling potions</span></span></button>
+            <button class="map-choice" data-map="slime"><span class="map-swatch slime"></span><span><span class="map-name">Slime Pit</span><span class="map-detail">Slow slime · sticky 3s walls</span></span></button>
           </div>
           <div class="friends-panel" id="friends-panel" hidden>
             <div class="friend-search-row">
@@ -1565,6 +1567,22 @@
         droneLaserTimer = 1.6;
         fallingPotions = [];
         potionPuddles = [];
+        if (selectedMap === "slime") {
+          // Slime Pit: all-slime arena where everyone moves slow and touching any wall sticks you for 3s.
+          bushes = [
+            { x: 320, y: 240, radius: 58 }, { x: 1180, y: 240, radius: 58 },
+            { x: 320, y: 700, radius: 58 }, { x: 1180, y: 700, radius: 58 },
+            { x: 750, y: 210, radius: 56 }, { x: 750, y: 730, radius: 56 }
+          ];
+          walls = [
+            { x: 235, y: 175, w: 160, h: 48 }, { x: 1105, y: 175, w: 160, h: 48 },
+            { x: 525, y: 280, w: 72, h: 120 }, { x: 903, y: 280, w: 72, h: 120 },
+            { x: 235, y: 410, w: 66, h: 120 }, { x: 1199, y: 410, w: 66, h: 120 },
+            { x: 525, y: 540, w: 72, h: 120 }, { x: 903, y: 540, w: 72, h: 120 },
+            { x: 235, y: 717, w: 160, h: 48 }, { x: 1105, y: 717, w: 160, h: 48 }
+          ];
+          return;
+        }
         if (selectedMap === "lab") {
           // Potion Lab: tiled alchemy laboratory with potion-packed shelf walls & vapor clouds.
           bushes = [
@@ -1793,6 +1811,8 @@
           player.burning ? "BURNING!" : "",
           player.poison > 0 ? "POISONED!" : "",
           player.zapped ? "PLASMA BURN!" : "",
+          player.slimeStuck > 0 ? `STUCK IN SLIME ${player.slimeStuck.toFixed(1)}s!` : "",
+          selectedMap === "slime" && !(player.slimeStuck > 0) ? "THICK SLIME (SLOW)" : "",
           onIce(player) ? "SLIPPERY ICE!" : "",
           player.cloudFlight ? "CLOUD BOUNCE!" : "",
           flight ? `FLIGHT ${Math.ceil(flight.duration - flight.time)}s` : "",
@@ -2167,6 +2187,23 @@
       }
       function moveOnSurface(entity, dx, dy, dt) {
         if (dt <= 0) return;
+        if (entity.slimeStuck > 0) return;
+        if (selectedMap === "slime") {
+          moveEntity(entity, dx * .54, dy * .54);
+          if ((Math.abs(dx) > .2 || Math.abs(dy) > .2) && Math.random() < .14) {
+            particles.push({
+              x: entity.x + (Math.random() - .5) * 14,
+              y: entity.y + 8,
+              vx: (Math.random() - .5) * 18,
+              vy: -14 - Math.random() * 14,
+              life: .34,
+              maxLife: .34,
+              color: Math.random() < .5 ? "#9dff4d" : "#5be32b",
+              size: 4
+            });
+          }
+          return;
+        }
         if (selectedMap !== "ice") {
           moveEntity(entity, dx, dy);
           return;
@@ -3064,6 +3101,37 @@
         }
         potionPuddles = potionPuddles.filter(p => p.life > 0);
       }
+      function updateSlimeMap(dt, playerAlive) {
+        if (selectedMap !== "slime") return;
+        const fighters = [...(playerAlive ? [player] : []), ...bots.filter(b => b.health > 0 && !b.swallowed)];
+        for (const f of fighters) {
+          if (f.slimeStuck > 0) {
+            f.slimeStuck = Math.max(0, f.slimeStuck - dt);
+            if (Math.random() < .18) {
+              particles.push({
+                x: f.x + (Math.random() - .5) * 20,
+                y: f.y + (Math.random() - .5) * 14,
+                vx: (Math.random() - .5) * 14,
+                vy: -22,
+                life: .35,
+                maxLife: .35,
+                color: Math.random() < .5 ? "#baff66" : "#62e32d",
+                size: 4
+              });
+            }
+          }
+          if (f.slimeImmune > 0) f.slimeImmune = Math.max(0, f.slimeImmune - dt);
+          if (f.slimeStuck > 0 || f.slimeImmune > 0 || f.skyFlight || f.pounce || f.ringFlight) continue;
+          const hitWall = walls.some(w => collidesCircleRect(f.x, f.y, f.radius + 4, w));
+          if (hitWall) {
+            f.slimeStuck = 3.0;
+            f.slimeImmune = 4.6;
+            rings.push({ x: f.x, y: f.y, radius: 10, maxRadius: 42, life: .38, maxLife: .38, color: "#9dff4d" });
+            spawnBurst(f.x, f.y, "#7ef53b", 14);
+            critTexts.push({ x: f.x, y: f.y - 44, life: .95, maxLife: .95, text: "STUCK! 3s", color: "#baff66" });
+          }
+        }
+      }
       function distanceToSegment(px, py, ax, ay, bx, by) {
         const dx = bx - ax, dy = by - ay;
         const t = clamp(((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1);
@@ -3571,13 +3639,14 @@
         updatePortals(dt, playerAlive);
         updateIronDrones(dt, playerAlive);
         updateLabPotions(dt, playerAlive);
+        updateSlimeMap(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
         updateWave(dt);
         updateLava(dt, playerAlive);
         updatePlasma(dt, playerAlive);
         updateCloudContacts();
-        player.healing = !wasPouncing && !wasSkyFlying && !player.skyFlight && !wasCloudFlying && !player.cloudFlight && !player.ringFlight && !player.burning && !(player.poison > 0) && player.health > 0 && player.health < player.maxHealth &&
+        player.healing = !wasPouncing && !wasSkyFlying && !player.skyFlight && !wasCloudFlying && !player.cloudFlight && !player.ringFlight && !player.burning && !(player.poison > 0) && !(player.slimeStuck > 0) && player.health > 0 && player.health < player.maxHealth &&
           Math.hypot(player.x - previousX, player.y - previousY) < .001;
         if (player.healing) player.health = Math.min(player.maxHealth, player.health + 12 * dt);
         updatePlayerHidden();
@@ -4068,7 +4137,7 @@
       function drawWorld() {
         const { width, height } = screen;
         ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : "#5e854c";
+        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : "#5e854c";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -4086,6 +4155,7 @@
         else if (selectedMap === "castle") drawCastleFloor();
         else if (selectedMap === "ironcity") drawIronCityFloor();
         else if (selectedMap === "lab") drawLabFloor();
+        else if (selectedMap === "slime") drawSlimeFloor();
         else {
         // Sunny Meadow: tiled 8-bit grass patches, wildflowers, stone center ring & pixel border.
         ctx.fillStyle = "#9ac06f";
@@ -5214,6 +5284,7 @@
         if (selectedMap === "castle") return drawCastleWall(wall);
         if (selectedMap === "ironcity") return drawIronWall(wall);
         if (selectedMap === "lab") return drawLabWall(wall);
+        if (selectedMap === "slime") return drawSlimeWall(wall);
         const lift = 26;
         // Dark-outlined 8-bit stone ruin block with pixel brick seams & moss tufts.
         pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#29382c48", null, 4);
@@ -5821,6 +5892,101 @@
           ctx.restore();
         }
       }
+      function drawSlimeFloor() {
+        // Thick, glossy, bubbling all-slime 8-bit floor!
+        ctx.fillStyle = "#3ba828";
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let y = 0; y < world.height; y += 64) {
+          for (let x = 0; x < world.width; x += 64) {
+            const alt = ((x / 64 + y / 64) | 0) % 2 === 0;
+            ctx.fillStyle = alt ? "#47bd31" : "#3eb02b";
+            ctx.fillRect(x, y, 64, 64);
+            // Glossy goo highlights
+            if (alt) {
+              ctx.fillStyle = "#79e64c";
+              ctx.fillRect(x + 10, y + 10, 14, 4);
+              ctx.fillRect(x + 10, y + 14, 6, 4);
+            }
+          }
+        }
+        // Deep ooze pools & animated rising slime bubbles across the pit.
+        for (const [ox, oy, rx, ry] of [
+          [750, 470, 118, 88], [380, 355, 76, 46], [1120, 355, 76, 46],
+          [380, 585, 76, 46], [1120, 585, 76, 46]
+        ]) {
+          pixelEllipse(ox, oy, rx + 6, ry + 6, "#277a1c", 4);
+          pixelEllipse(ox, oy, rx, ry, "#5cd936", 4);
+          pixelEllipse(ox - rx * .2, oy - ry * .2, rx * .45, ry * .32, "#a8ff66", 4);
+        }
+        // Swirling bubbles in the central slime vat + random floor bubbles.
+        for (let i = 0; i < 18; i++) {
+          const seed = i * 1.73;
+          const bx = i < 6 ? 750 + Math.cos(elapsed * .9 + i * 1.05) * 58 : 110 + ((i * 211) % (world.width - 220));
+          const by = i < 6 ? 470 + Math.sin(elapsed * .9 + i * 1.05) * 42 : 110 + ((i * 149) % (world.height - 220));
+          const phase = (elapsed * 1.1 + seed) % 1;
+          const r = 4 + Math.sin(phase * Math.PI) * 8;
+          pixelEllipse(bx, by, r + 2, r * .75 + 2, "#1f6116", 2);
+          pixelEllipse(bx, by, r, r * .72, "#9dff57", 2);
+          ctx.fillStyle = "#ecffc4";
+          ctx.fillRect(px(bx - r * .35, 2), px(by - r * .25, 2), 3, 3);
+        }
+        // Thick oozing dark-emerald slime perimeter.
+        ctx.strokeStyle = "#123811";
+        ctx.lineWidth = 28;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#297a20";
+        ctx.lineWidth = 18;
+        ctx.strokeRect(0, 0, world.width, world.height);
+        ctx.strokeStyle = "#8bf748";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(12, 12, world.width - 24, world.height - 24);
+      }
+      function drawSlimeWall(wall) {
+        const lift = 28;
+        // Translucent-style 8-bit sticky jelly wall with animated oozing drips!
+        pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#133b1166", null, 4);
+        pixelBox(wall.x, wall.y - lift, wall.w, wall.h + lift, "#2c8a22", "#103610", 4);
+        // Front gooey face
+        ctx.fillStyle = "#3ca82b";
+        ctx.fillRect(wall.x + 4, wall.y + wall.h - lift, wall.w - 8, lift - 4);
+        // Top shiny slime jelly surface
+        ctx.fillStyle = "#6ee838";
+        ctx.fillRect(wall.x + 4, wall.y - lift + 4, wall.w - 8, wall.h - 4);
+        ctx.fillStyle = "#b8ff73";
+        ctx.fillRect(wall.x + 8, wall.y - lift + 6, wall.w - 16, 6);
+        ctx.fillStyle = "#ecffd1";
+        ctx.fillRect(wall.x + 12, wall.y - lift + 8, Math.min(26, wall.w - 24), 3);
+        // Animated sticky slime drips oozing down the front edge
+        const dripCount = Math.max(2, Math.floor((wall.w - 16) / 24));
+        for (let i = 0; i < dripCount; i++) {
+          const dx = px(wall.x + 12 + (i + .5) * ((wall.w - 24) / dripCount), 2);
+          const dripLen = 8 + Math.round((Math.sin(elapsed * 2.5 + i * 1.9 + wall.x) * .5 + .5) * 12);
+          ctx.fillStyle = "#103610";
+          ctx.fillRect(dx - 4, wall.y + wall.h - lift, 8, dripLen + 2);
+          ctx.fillStyle = "#8bf748";
+          ctx.fillRect(dx - 2, wall.y + wall.h - lift, 4, dripLen);
+          ctx.fillStyle = "#d9ff9e";
+          ctx.fillRect(dx - 2, wall.y + wall.h - lift + dripLen - 4, 2, 2);
+        }
+      }
+      function drawSlimeBush(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .45 : .92;
+        // Giant wobbling 8-bit slime jelly mound you can hide inside!
+        pixelEllipse(x + 3, y + 8, radius * .9, radius * .58, "#16451466", 4);
+        const by = y - 10;
+        const wobble = Math.sin(elapsed * 3.2 + x * .02) * 3;
+        const puffs = [
+          [-.52, .16, .42], [.52, .16, .42], [-.35, -.28, .4], [.35, -.28, .4],
+          [0, -.42, .44], [-.2, .32, .4], [.2, .32, .4], [0, 0, .54]
+        ];
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + wobble * .4, by + oy * radius, r * radius + 4, r * radius * .84 + 4, "#123b11", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + wobble * .4, by + oy * radius + 2, r * radius, r * radius * .82, "#359e26", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + wobble * .4, by + oy * radius - 2, r * radius * .82, r * radius * .68, "#72eb3b", 4);
+        pixelEllipse(x - radius * .18 + wobble * .4, by - radius * .22, radius * .3, radius * .2, "#d8ff99", 4);
+        ctx.restore();
+      }
       function drawElectroShield() {
         if (!player || player.health <= 0 || !player.electroShield) return;
         const s = player.electroShield;
@@ -5963,6 +6129,7 @@
         if (selectedMap === "castle") return drawShadowBush(x, y, radius);
         if (selectedMap === "ironcity") return drawSteamBush(x, y, radius);
         if (selectedMap === "lab") return drawLabBush(x, y, radius);
+        if (selectedMap === "slime") return drawSlimeBush(x, y, radius);
         ctx.save();
         const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
         ctx.globalAlpha = occupied ? .55 : 1;
@@ -6295,6 +6462,17 @@
             const a = elapsed * 8 + i * Math.PI * 2 / 3;
             ctx.beginPath(); ctx.arc(entity.x + Math.cos(a) * 17, entity.y - 26 + Math.sin(a) * 5, 2.5, 0, Math.PI * 2); ctx.fill();
           }
+        }
+        if (entity.slimeStuck > 0) {
+          // Gooey 8-bit green slime blob trapping the fighter's feet + countdown bar!
+          pixelEllipse(visualX, visualY + 6, entity.radius + 10, entity.radius * .62 + 4, "#123811", 4);
+          pixelEllipse(visualX, visualY + 5, entity.radius + 7, entity.radius * .54 + 2, "#6ee838", 4);
+          pixelEllipse(visualX - 5, visualY + 2, entity.radius * .55, entity.radius * .3, "#c4ff7a", 4);
+          const sw = 38, sy = visualY + 18;
+          ctx.fillStyle = "#103610cc";
+          ctx.fillRect(visualX - sw / 2, sy, sw, 4 / viewTilt);
+          ctx.fillStyle = "#9dff4d";
+          ctx.fillRect(visualX - sw / 2, sy, sw * clamp(entity.slimeStuck / 3, 0, 1), 4 / viewTilt);
         }
         if (entity.shield > 0) {
           const pulse = 1 + Math.sin(elapsed * 8) * .04;
