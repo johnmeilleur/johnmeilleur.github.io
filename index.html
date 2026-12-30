@@ -251,6 +251,7 @@
     .map-swatch.ironcity { background: linear-gradient(135deg, #4b4e61 0 42%, #ff4747 44% 56%, #ffcf4a 58% 66%, #393c4d 68%); }
     .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 25%, #4df58c 25% 50%, #38cfff 50% 75%, #a8ff3e 75%); }
     .map-swatch.slime { background: radial-gradient(circle at 35% 40%, #d4ff80 0 18%, #6be830 22% 58%, #2e8c22 62%); }
+    .map-swatch.haunted { background: radial-gradient(circle at 50% 45%, #e8ecff 0 14%, #5d477a 22% 56%, #1b1329 62%); }
     .map-name { display: block; font-size: 13px; font-weight: 900; }
     .map-detail { display: block; color: #a9bad0; font-size: 10px; }
     .menu-actions { position: relative; }
@@ -532,6 +533,7 @@
             <button class="map-choice" data-map="ironcity"><span class="map-swatch ironcity"></span><span><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
             <button class="map-choice" data-map="lab"><span class="map-swatch lab"></span><span><span class="map-name">Potion Lab</span><span class="map-detail">Touch shelves · falling potions</span></span></button>
             <button class="map-choice" data-map="slime"><span class="map-swatch slime"></span><span><span class="map-name">Slime Pit</span><span class="map-detail">Slow slime · sticky 3s walls</span></span></button>
+            <button class="map-choice" data-map="haunted"><span class="map-swatch haunted"></span><span><span class="map-name">Haunted House</span><span class="map-detail">Sticky cobwebs slow you down</span></span></button>
           </div>
           <div class="friends-panel" id="friends-panel" hidden>
             <div class="friend-search-row">
@@ -1604,6 +1606,7 @@
       let portalBolts = [];
       let hauntOrbs = [];
       let managers = [];
+      let cobwebs = [];
       const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
       const nerdWordColors = ["#ffde59", "#63e6ff", "#ff85c0", "#9dff6b", "#ffa34d"];
       let critTexts = [];
@@ -1684,6 +1687,30 @@
         droneLaserTimer = 1.6;
         fallingPotions = [];
         potionPuddles = [];
+        cobwebs = [];
+        if (selectedMap === "haunted") {
+          // Haunted House: creaky gothic mansion with sticky cobweb patches that slow fighters.
+          bushes = [
+            { x: 295, y: 235, radius: 56 }, { x: 1205, y: 235, radius: 56 },
+            { x: 295, y: 705, radius: 56 }, { x: 1205, y: 705, radius: 56 },
+            { x: 750, y: 185, radius: 54 }, { x: 750, y: 755, radius: 54 }
+          ];
+          walls = [
+            { x: 220, y: 165, w: 175, h: 46 }, { x: 1105, y: 165, w: 175, h: 46 },
+            { x: 515, y: 270, w: 115, h: 48 }, { x: 870, y: 270, w: 115, h: 48 },
+            { x: 235, y: 400, w: 62, h: 140 }, { x: 1203, y: 400, w: 62, h: 140 },
+            { x: 515, y: 622, w: 115, h: 48 }, { x: 870, y: 622, w: 115, h: 48 },
+            { x: 220, y: 729, w: 175, h: 46 }, { x: 1105, y: 729, w: 175, h: 46 }
+          ];
+          cobwebs = [
+            { x: 750, y: 470, radius: 76 },
+            { x: 460, y: 470, radius: 66 }, { x: 1040, y: 470, radius: 66 },
+            { x: 440, y: 235, radius: 60 }, { x: 1060, y: 235, radius: 60 },
+            { x: 440, y: 705, radius: 60 }, { x: 1060, y: 705, radius: 60 },
+            { x: 750, y: 310, radius: 56 }, { x: 750, y: 630, radius: 56 }
+          ];
+          return;
+        }
         if (selectedMap === "slime") {
           // Slime Pit: all-slime arena where everyone moves slow and touching any wall sticks you for 3s.
           bushes = [
@@ -1943,6 +1970,7 @@
           player.zapped ? "PLASMA BURN!" : "",
           player.slimeStuck > 0 ? `STUCK IN SLIME ${player.slimeStuck.toFixed(1)}s!` : "",
           selectedMap === "slime" && !(player.slimeStuck > 0) ? "THICK SLIME (SLOW)" : "",
+          inCobweb(player) ? "COBWEB (SLOW!)" : "",
           onIce(player) ? "SLIPPERY ICE!" : "",
           player.cloudFlight ? "CLOUD BOUNCE!" : "",
           flight ? `FLIGHT ${Math.ceil(flight.duration - flight.time)}s` : "",
@@ -2339,9 +2367,29 @@
           return x * x + y * y <= 1;
         });
       }
+      function inCobweb(entity) {
+        if (selectedMap !== "haunted" || !entity || entity.skyFlight || entity.pounce || entity.ringFlight) return false;
+        return cobwebs.some(w => Math.hypot(entity.x - w.x, entity.y - w.y) <= w.radius);
+      }
       function moveOnSurface(entity, dx, dy, dt) {
         if (dt <= 0) return;
         if (entity.slimeStuck > 0) return;
+        if (inCobweb(entity)) {
+          moveEntity(entity, dx * .45, dy * .45);
+          if ((Math.abs(dx) > .2 || Math.abs(dy) > .2) && Math.random() < .18) {
+            particles.push({
+              x: entity.x + (Math.random() - .5) * 16,
+              y: entity.y + 6,
+              vx: (Math.random() - .5) * 14,
+              vy: -10 - Math.random() * 12,
+              life: .32,
+              maxLife: .32,
+              color: Math.random() < .5 ? "#e6ecff" : "#b8c2e0",
+              size: 3
+            });
+          }
+          return;
+        }
         if (selectedMap === "slime") {
           moveEntity(entity, dx * .54, dy * .54);
           if ((Math.abs(dx) > .2 || Math.abs(dy) > .2) && Math.random() < .14) {
@@ -2646,7 +2694,6 @@
             hitFighter(t, dmg, "#ffe19c");
             if (t !== player) t.stun = Math.max(t.stun || 0, .85);
           }
-          shake = Math.max(shake, 8);
           spawnBurst(drop.x, drop.y, "#ffe19c", 22);
           spawnBurst(drop.x, drop.y, "#b5b0b8", 10);
           rings.push({ x: drop.x, y: drop.y, radius: 12, maxRadius: 68, life: .36, maxLife: .36, color: "#fff2cb" });
@@ -4801,12 +4848,10 @@
       function drawWorld() {
         const { width, height } = screen;
         ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : "#5e854c";
+        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : selectedMap === "haunted" ? "#161024" : "#5e854c";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
-        const shaking = shake > 0 || selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0);
-        if (shaking) ctx.translate((Math.random() - .5) * (shake > 0 ? 14 : 5), (Math.random() - .5) * (shake > 0 ? 10 : 4));
         ctx.scale(1, viewTilt);
         ctx.translate(-camera.x, -camera.y);
         if (selectedMap === "reef") drawReefFloor();
@@ -4820,6 +4865,7 @@
         else if (selectedMap === "ironcity") drawIronCityFloor();
         else if (selectedMap === "lab") drawLabFloor();
         else if (selectedMap === "slime") drawSlimeFloor();
+        else if (selectedMap === "haunted") drawHauntedFloor();
         else {
         // Sunny Meadow: tiled 8-bit grass patches, wildflowers, stone center ring & pixel border.
         ctx.fillStyle = "#9ac06f";
@@ -5966,6 +6012,7 @@
         if (selectedMap === "ironcity") return drawIronWall(wall);
         if (selectedMap === "lab") return drawLabWall(wall);
         if (selectedMap === "slime") return drawSlimeWall(wall);
+        if (selectedMap === "haunted") return drawHauntedWall(wall);
         const lift = 26;
         // Dark-outlined 8-bit stone ruin block with pixel brick seams & moss tufts.
         pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#29382c48", null, 4);
@@ -6668,6 +6715,122 @@
         pixelEllipse(x - radius * .18 + wobble * .4, by - radius * .22, radius * .3, radius * .2, "#d8ff99", 4);
         ctx.restore();
       }
+      function drawHauntedFloor() {
+        // Haunted House: creaky dark mahogany floorboards, Victorian carpet runner, and sticky cobwebs!
+        ctx.fillStyle = "#261d36";
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let y = 0; y < world.height; y += 32) {
+          ctx.fillStyle = (y / 32) % 2 === 0 ? "#2e2340" : "#241b33";
+          ctx.fillRect(0, y, world.width, 30);
+          ctx.fillStyle = "#171124";
+          ctx.fillRect(0, y + 30, world.width, 2);
+          const offset = ((y / 32) % 2) * 56;
+          for (let x = offset; x < world.width; x += 112) {
+            ctx.fillRect(x, y, 2, 30);
+            ctx.fillStyle = "#3a2d4f";
+            ctx.fillRect(x + 4, y + 4, 4, 4);
+            ctx.fillStyle = "#171124";
+          }
+        }
+        // Tattered crimson-violet Victorian hall rug in the center
+        pixelBox(world.width / 2 - 230, world.height / 2 - 120, 460, 240, "#4a1c38", "#1a0c1c", 6);
+        pixelBox(world.width / 2 - 216, world.height / 2 - 106, 432, 212, "#632446", "#c49445", 4);
+        pixelBox(world.width / 2 - 196, world.height / 2 - 86, 392, 172, "#521e3c", "#8f6930", 2);
+        // Haunted mansion outer stone border
+        ctx.fillStyle = "#130d1f";
+        ctx.fillRect(0, 0, world.width, 22);
+        ctx.fillRect(0, world.height - 22, world.width, 22);
+        ctx.fillRect(0, 0, 22, world.height);
+        ctx.fillRect(world.width - 22, 0, 22, world.height);
+        ctx.fillStyle = "#52416e";
+        ctx.fillRect(18, 18, world.width - 36, 4);
+        ctx.fillRect(18, world.height - 22, world.width - 36, 4);
+        ctx.fillRect(18, 18, 4, world.height - 36);
+        ctx.fillRect(world.width - 22, 18, 4, world.height - 36);
+        // Sticky 8-bit Cobwebs!
+        for (const w of cobwebs) {
+          ctx.save();
+          pixelEllipse(w.x, w.y, w.radius, w.radius * .92, "rgba(210, 220, 255, .14)", 4);
+          ctx.strokeStyle = "rgba(226, 234, 255, .62)";
+          ctx.lineWidth = 2;
+          // 8 radial silk spokes
+          for (let i = 0; i < 8; i++) {
+            const a = (i / 8) * Math.PI * 2 + .2;
+            ctx.beginPath();
+            ctx.moveTo(w.x, w.y);
+            ctx.lineTo(w.x + Math.cos(a) * w.radius, w.y + Math.sin(a) * w.radius * .92);
+            ctx.stroke();
+          }
+          // 3 concentric web rings
+          for (const frac of [.34, .64, .92]) {
+            ctx.beginPath();
+            for (let i = 0; i <= 8; i++) {
+              const a = (i / 8) * Math.PI * 2 + .2;
+              const rx = w.x + Math.cos(a) * w.radius * frac;
+              const ry = w.y + Math.sin(a) * w.radius * .92 * frac;
+              if (i === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.stroke();
+          }
+          // Tiny 8-bit spider crawling near the edge of the web
+          const sa = elapsed * .55 + w.x * .01;
+          const sx = px(w.x + Math.cos(sa) * w.radius * .48, 2);
+          const sy = px(w.y + Math.sin(sa) * w.radius * .44, 2);
+          ctx.fillStyle = "#120c1c";
+          ctx.fillRect(sx - 4, sy - 3, 8, 6);
+          ctx.fillRect(sx - 6, sy - 5, 2, 2); ctx.fillRect(sx + 4, sy - 5, 2, 2);
+          ctx.fillRect(sx - 6, sy + 3, 2, 2); ctx.fillRect(sx + 4, sy + 3, 2, 2);
+          ctx.fillStyle = "#ff4d6d";
+          ctx.fillRect(sx - 2, sy - 1, 2, 2); ctx.fillRect(sx + 1, sy - 1, 2, 2);
+          ctx.restore();
+        }
+      }
+      function drawHauntedWall(wall) {
+        const lift = 30;
+        // Gothic haunted mansion stone & mahogany walls with flickering candles & corner web wisps.
+        pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "rgba(8, 5, 16, .55)", null, 4);
+        pixelBox(wall.x, wall.y - lift, wall.w, wall.h + lift, "#2c233d", "#110b1c", 4);
+        ctx.fillStyle = "#3a2e52";
+        ctx.fillRect(wall.x + 4, wall.y + wall.h - lift, wall.w - 8, lift - 4);
+        ctx.fillStyle = "#4d3e6b";
+        ctx.fillRect(wall.x + 4, wall.y - lift + 4, wall.w - 8, wall.h - 4);
+        ctx.fillStyle = "#67548c";
+        ctx.fillRect(wall.x + 6, wall.y - lift + 4, wall.w - 12, 6);
+        // Decorative gothic molding & flickering spooky candle on top!
+        const flicker = Math.sin(elapsed * 14 + wall.x) > 0 ? "#ffe066" : "#ff9b38";
+        const cx = px(wall.x + wall.w * .5, 2), cy = px(wall.y - lift + 10, 2);
+        ctx.fillStyle = "#f2ebdc"; ctx.fillRect(cx - 3, cy, 6, 8);
+        ctx.fillStyle = flicker; ctx.fillRect(cx - 2, cy - 5, 4, 5);
+        ctx.fillStyle = "rgba(255, 210, 90, .2)"; ctx.fillRect(cx - 8, cy - 10, 16, 14);
+        // Corner cobweb wisp on wall edge
+        ctx.fillStyle = "rgba(230, 236, 255, .5)";
+        ctx.fillRect(wall.x + 4, wall.y - lift + 4, 12, 2);
+        ctx.fillRect(wall.x + 4, wall.y - lift + 6, 8, 2);
+        ctx.fillRect(wall.x + 4, wall.y - lift + 8, 4, 2);
+      }
+      function drawHauntedBush(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .45 : .88;
+        pixelEllipse(x + 4, y + 9, radius * .92, radius * .6, "rgba(10, 6, 22, .48)", 4);
+        const by = y - 10;
+        const drift = Math.sin(elapsed * 2.6 + x * .02) * 3;
+        const puffs = [
+          [-.52, .16, .42], [.52, .16, .42], [-.36, -.28, .4], [.36, -.28, .4],
+          [0, -.42, .44], [-.22, .34, .4], [.22, .34, .4], [0, 0, .54]
+        ];
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift * .4, by + oy * radius, r * radius + 4, r * radius * .84 + 4, "#150e29", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift * .4, by + oy * radius + 2, r * radius, r * radius * .82, "#352659", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius + drift * .4, by + oy * radius - 2, r * radius * .82, r * radius * .68, "#5c448f", 4);
+        pixelEllipse(x - radius * .16 + drift * .4, by - radius * .2, radius * .28, radius * .2, "#9d85d6", 4);
+        // Tiny glowing ghostly eyes peeking from the shadow mist!
+        const ex = px(x, 2), ey = px(by - 2, 2);
+        ctx.fillStyle = "#b8f7ff";
+        ctx.fillRect(ex - 8, ey, 4, 4);
+        ctx.fillRect(ex + 4, ey, 4, 4);
+        ctx.restore();
+      }
       function drawElectroShield() {
         const owners = [...(player && player.health > 0 && player.electroShield ? [player] : []), ...bots.filter(b => b.health > 0 && b.electroShield)];
         for (const owner of owners) {
@@ -6811,6 +6974,7 @@
         if (selectedMap === "ironcity") return drawSteamBush(x, y, radius);
         if (selectedMap === "lab") return drawLabBush(x, y, radius);
         if (selectedMap === "slime") return drawSlimeBush(x, y, radius);
+        if (selectedMap === "haunted") return drawHauntedBush(x, y, radius);
         ctx.save();
         const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
         ctx.globalAlpha = occupied ? .55 : 1;
