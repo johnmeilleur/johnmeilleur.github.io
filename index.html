@@ -4499,7 +4499,7 @@
             const stepX = s.vx * dt, stepY = s.vy * dt;
             const nx = clamp(s.x + stepX, 24, world.width - 24);
             const ny = clamp(s.y + stepY, 24, world.height - 24);
-            const hitWall = collidesWithWall(nx, ny, 14) || nx !== s.x + stepX || ny !== s.y + stepY;
+            const hitWall = walls.some(w => collidesCircleRect(nx, ny, 14, w)) || nx !== s.x + stepX || ny !== s.y + stepY;
             if (hitWall) {
               s.phase = "suck";
               rings.push({ x: s.x, y: s.y, radius: 10, maxRadius: s.radius, life: .32, maxLife: .32, color: s.col1 });
