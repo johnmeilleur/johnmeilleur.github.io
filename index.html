@@ -510,6 +510,114 @@
       .maps-track { padding: 8px 28px 10px; gap: 8px; }
       .map-choice { flex: 0 0 124px; }
     }
+    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .currency-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 11px; border-radius: 999px;
+      font: 900 12px/1 system-ui, sans-serif; letter-spacing: .04em;
+      border: 1px solid #ffffff28; background: #19263a; color: #f6f7fb;
+      box-shadow: inset 0 1px 0 #ffffff18;
+    }
+    .currency-pill.energy { border-color: #ffd36988; background: linear-gradient(180deg, #3c331c, #241e12); color: #ffe37a; }
+    .currency-pill.tokens { border-color: #5cf2ff88; background: linear-gradient(180deg, #163646, #102330); color: #8cf8ff; }
+    .fighter { position: relative; }
+    .fighter-lvl {
+      position: absolute; top: 4px; right: 5px;
+      padding: 1px 5px; border-radius: 6px;
+      font: 900 8.5px/1.25 system-ui, sans-serif; letter-spacing: .04em;
+      background: #101b2de0; border: 1px solid #7188a488; color: #dce8f8;
+    }
+    .fighter-lvl.maxed {
+      background: linear-gradient(180deg, #ffe27a, #ffb938); border-color: #fff2b8; color: #241808;
+    }
+    .upgrade-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 7px 12px; margin: 0 0 8px; border-radius: 12px;
+      background: linear-gradient(180deg, #1e2d44, #162235);
+      border: 1px solid #ffffff22;
+    }
+    .upgrade-bar[hidden] { display: none; }
+    .upgrade-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+    .upgrade-hero { font-weight: 900; color: #fff; font-size: 13px; }
+    .upgrade-lvl-badge {
+      padding: 2px 8px; border-radius: 999px; font-weight: 900; font-size: 11px;
+      background: #2b3f5e; color: #ffd369; border: 1px solid #ffd36966;
+    }
+    .upgrade-lvl-badge.maxed { background: linear-gradient(180deg, #ffe27a, #ffb938); color: #241808; border-color: #fff2b8; }
+    .upgrade-stats { color: #b9cde3; font-weight: 700; font-size: 11.5px; }
+    .upgrade-btn {
+      padding: 7px 14px; border-radius: 9px; border: 1px solid #ffe488;
+      background: linear-gradient(180deg, #ffd86b, #f0a830); color: #1c1507;
+      font: 900 12px/1 system-ui, sans-serif; letter-spacing: .03em; cursor: pointer;
+      transition: transform .12s, filter .12s; touch-action: manipulation;
+    }
+    .upgrade-btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.06); }
+    .upgrade-btn:disabled { opacity: .5; cursor: not-allowed; filter: grayscale(.35); }
+    .picker-tab { position: relative; }
+    .tab-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 16px; height: 16px; padding: 0 4px; margin-left: 5px;
+      border-radius: 999px; background: #ff4d6d; color: #fff;
+      font: 900 10px/1 system-ui, sans-serif;
+    }
+    .tab-badge[hidden] { display: none; }
+    .token-road {
+      display: flex; flex-direction: column; gap: 8px;
+      flex: 1; min-height: 0; margin: 2px 0 8px;
+      padding: 10px 12px; border-radius: 14px;
+      background: linear-gradient(180deg, #162338, #111b2c);
+      border: 1px solid #5cf2ff38;
+    }
+    .token-road[hidden] { display: none; }
+    .road-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .road-summary { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 800; color: #dce8f8; }
+    .road-next { color: #8cf8ff; font-weight: 800; }
+    .road-track-wrap { position: relative; display: flex; align-items: center; flex: 1; min-height: 0; }
+    .road-track {
+      display: flex; flex-wrap: nowrap; align-items: stretch; gap: 10px;
+      width: 100%; overflow-x: auto; overflow-y: hidden;
+      padding: 8px 6px 10px; scroll-behavior: smooth;
+      scrollbar-width: thin; scrollbar-color: #5cf2ff66 #121d2e;
+    }
+    .road-node {
+      flex: 0 0 132px; display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+      gap: 6px; padding: 10px 8px; border-radius: 13px; text-align: center;
+      border: 1px solid #ffffff22; background: linear-gradient(165deg, #21324b, #172336);
+      color: #f6f7fb; transition: transform .15s, border-color .15s;
+    }
+    .road-node.ready {
+      border-color: #ffd369; background: linear-gradient(165deg, #4b3e24, #28241d);
+      box-shadow: 0 0 0 1px #ffd36955, 0 8px 18px #0004;
+    }
+    .road-node.claimed {
+      border-color: #5be38b66; background: linear-gradient(165deg, #1b382d, #132520); opacity: .82;
+    }
+    .road-req {
+      padding: 2px 8px; border-radius: 999px; font: 900 10.5px/1.2 system-ui, sans-serif;
+      background: #0e1a2b; border: 1px solid #5cf2ff55; color: #8cf8ff;
+    }
+    .road-title { font: 900 11px/1.2 system-ui, sans-serif; color: #dce8f8; }
+    .road-reward { font: 900 16px/1 system-ui, sans-serif; color: #ffe37a; }
+    .road-claim-btn {
+      width: 100%; padding: 6px 8px; border-radius: 8px; border: 1px solid #ffffff28;
+      font: 900 11px/1 system-ui, sans-serif; cursor: pointer; background: #263852; color: #9db2cc;
+    }
+    .road-claim-btn.ready {
+      border-color: #ffe58f; background: linear-gradient(180deg, #ffd86b, #f0a830); color: #1f1606;
+    }
+    .road-claim-btn.claimed {
+      border-color: #5be38b66; background: #1e4a35; color: #8ef5b0; cursor: default;
+    }
+    .match-rewards {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap;
+      margin: 4px auto 8px; padding: 7px 14px; border-radius: 999px;
+      background: #142236; border: 1px solid #ffd36966; font: 900 12.5px/1 system-ui, sans-serif;
+    }
+    .match-rewards[hidden] { display: none; }
+    .match-rewards .rew-tokens { color: #8cf8ff; }
+    .match-rewards .rew-energy { color: #ffe37a; }
   </style>
 </head>
 <body>
@@ -519,7 +627,9 @@
         <div class="brand-mark">✦</div>
         <div><h1>STARFALL SHOWDOWN</h1><div class="subtitle">A pocket-sized arena brawler</div></div>
       </div>
-      <div>
+      <div class="topbar-right">
+        <span class="currency-pill energy" id="energy-pill" title="Energy coins for upgrading fighters to Level 12">⚡ <span id="energy-count">120</span> ENERGY</span>
+        <span class="currency-pill tokens" id="tokens-pill" title="Tokens earned from matches for Token Road">🎟️ <span id="tokens-count">0</span> TOKENS</span>
         <button type="button" class="fullscreen-button" id="fullscreen-button">FULL SCREEN</button>
       </div>
     </header>
@@ -550,11 +660,13 @@
           <div class="eyebrow" id="panel-eyebrow">Welcome to the arena</div>
           <h2 id="panel-title">Ready to rumble?</h2>
           <p id="panel-copy">Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.</p>
+          <div class="match-rewards" id="match-rewards" hidden></div>
           <div class="picker-tabs" id="picker-tabs" role="group" aria-label="Choose fighter and map">
             <input type="text" id="player-name" class="name-input" maxlength="14" placeholder="Your name..." aria-label="Your name" autocomplete="off" spellcheck="false" />
             <button type="button" class="picker-tab" id="fighter-tab" aria-pressed="true" aria-controls="fighters">1. FIGHTER</button>
             <button type="button" class="picker-tab" id="map-tab" aria-pressed="false" aria-controls="maps">2. MAP</button>
             <button type="button" class="picker-tab" id="friends-tab" aria-pressed="false" aria-controls="friends-panel">3. FRIENDS</button>
+            <button type="button" class="picker-tab" id="road-tab" aria-pressed="false" aria-controls="token-road">4. TOKEN ROAD<span class="tab-badge" id="road-badge" hidden>0</span></button>
           </div>
           <div class="fighters" id="fighters">
             <button class="fighter selected" data-hero="astra">
@@ -648,6 +760,14 @@
               <span class="fighter-ability">E · Robo-Cookie</span>
             </button>
           </div>
+          <div class="upgrade-bar" id="upgrade-bar">
+            <div class="upgrade-info">
+              <span class="upgrade-hero" id="upgrade-hero">Astra</span>
+              <span class="upgrade-lvl-badge" id="upgrade-lvl">LV 1 / 12</span>
+              <span class="upgrade-stats" id="upgrade-stats">HP 110 · DMG 10 · SPD 255</span>
+            </div>
+            <button type="button" class="upgrade-btn" id="upgrade-btn">⚡ UPGRADE TO LV 2 (30)</button>
+          </div>
           <div class="maps" id="maps" hidden>
             <button type="button" class="maps-arrow prev" id="maps-prev" aria-label="Scroll maps left">‹</button>
             <div class="maps-track" id="maps-track">
@@ -674,6 +794,19 @@
             </div>
             <div class="friend-status-bar" id="friend-status-bar"></div>
             <div class="friend-results" id="friend-results"></div>
+          </div>
+          <div class="token-road" id="token-road" hidden>
+            <div class="road-header">
+              <div class="road-summary">
+                <span>🎟️ <strong id="road-tokens">0</strong> TOKENS</span>
+                <span>⚡ <strong id="road-energy">120</strong> ENERGY</span>
+                <span class="road-next" id="road-next">Next reward at 25 Tokens</span>
+              </div>
+              <button type="button" class="upgrade-btn" id="road-claim-all" hidden>CLAIM ALL</button>
+            </div>
+            <div class="road-track-wrap">
+              <div class="road-track" id="road-track"></div>
+            </div>
           </div>
           <div class="difficulty-picker" id="difficulty-picker" role="group" aria-label="Choose bot difficulty">
             <span class="difficulty-label">BOTS:</span>
@@ -723,6 +856,22 @@
       const friendStatusBar = document.querySelector("#friend-status-bar");
       const friendResultsEl = document.querySelector("#friend-results");
       const difficultyPicker = document.querySelector("#difficulty-picker");
+      const energyCountEl = document.querySelector("#energy-count");
+      const tokensCountEl = document.querySelector("#tokens-count");
+      const upgradeBar = document.querySelector("#upgrade-bar");
+      const upgradeHeroEl = document.querySelector("#upgrade-hero");
+      const upgradeLvlEl = document.querySelector("#upgrade-lvl");
+      const upgradeStatsEl = document.querySelector("#upgrade-stats");
+      const upgradeBtn = document.querySelector("#upgrade-btn");
+      const roadTab = document.querySelector("#road-tab");
+      const roadBadge = document.querySelector("#road-badge");
+      const tokenRoadEl = document.querySelector("#token-road");
+      const roadTokensEl = document.querySelector("#road-tokens");
+      const roadEnergyEl = document.querySelector("#road-energy");
+      const roadNextEl = document.querySelector("#road-next");
+      const roadClaimAllBtn = document.querySelector("#road-claim-all");
+      const roadTrackEl = document.querySelector("#road-track");
+      const matchRewardsEl = document.querySelector("#match-rewards");
       const playerNameInput = document.querySelector("#player-name");
       let playerName = "";
       let playerId = "";
@@ -2086,11 +2235,142 @@
           { x: 1080, y: 625, w: 75, h: 165 }, { x: 700, y: 510, w: 92, h: 75 }
         ];
       }
+      const MAX_HERO_LEVEL = 12;
+      const UPGRADE_COSTS = [0, 30, 50, 75, 105, 140, 180, 230, 290, 360, 450, 560];
+      const TOKEN_ROAD_TIERS = [
+        { id: "r1", tokens: 25, title: "Starter Spark", energy: 60 },
+        { id: "r2", tokens: 60, title: "Energy Pouch", energy: 90 },
+        { id: "r3", tokens: 100, title: "Power Cell", energy: 120 },
+        { id: "r4", tokens: 160, title: "Arena Chest", energy: 160 },
+        { id: "r5", tokens: 230, title: "Turbo Pack", energy: 200 },
+        { id: "r6", tokens: 320, title: "Star Vault", energy: 260 },
+        { id: "r7", tokens: 430, title: "Mega Energy", energy: 320 },
+        { id: "r8", tokens: 560, title: "Champion Crate", energy: 400 },
+        { id: "r9", tokens: 720, title: "Supernova Drop", energy: 480 },
+        { id: "r10", tokens: 900, title: "Hyper Core", energy: 580 },
+        { id: "r11", tokens: 1120, title: "Legend Cache", energy: 700 },
+        { id: "r12", tokens: 1380, title: "Cosmic Surge", energy: 850 },
+        { id: "r13", tokens: 1680, title: "Mythic Trove", energy: 1000 },
+        { id: "r14", tokens: 2000, title: "Max Road Jackpot", energy: 1400 }
+      ];
+      let progress = { energy: 120, tokens: 0, levels: {}, claimedRoad: [] };
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem("starfall_progress_v1");
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            progress.energy = Math.max(0, Number(parsed.energy) || 0);
+            progress.tokens = Math.max(0, Number(parsed.tokens) || 0);
+            progress.levels = (parsed.levels && typeof parsed.levels === "object") ? parsed.levels : {};
+            progress.claimedRoad = Array.isArray(parsed.claimedRoad) ? parsed.claimedRoad : [];
+          }
+        } catch {}
+      }
+      function saveProgress() {
+        try { localStorage.setItem("starfall_progress_v1", JSON.stringify(progress)); } catch {}
+      }
+      function getHeroLevel(heroId) {
+        return clamp(Math.floor(Number(progress.levels[heroId]) || 1), 1, MAX_HERO_LEVEL);
+      }
+      function getScaledHeroStats(heroId) {
+        const base = heroTypes[heroId];
+        const level = getHeroLevel(heroId);
+        const steps = level - 1;
+        return {
+          ...base,
+          level,
+          maxHealth: Math.round(base.maxHealth * (1 + steps * .06)),
+          damage: Math.max(1, Math.round(base.damage * (1 + steps * .05))),
+          speed: Math.round(base.speed * (1 + steps * .015))
+        };
+      }
+      function getUnclaimedRoadTiers() {
+        return TOKEN_ROAD_TIERS.filter(t => progress.tokens >= t.tokens && !progress.claimedRoad.includes(t.id));
+      }
+      function claimRoadTier(tierId) {
+        const tier = TOKEN_ROAD_TIERS.find(t => t.id === tierId);
+        if (!tier || progress.tokens < tier.tokens || progress.claimedRoad.includes(tier.id)) return false;
+        progress.claimedRoad.push(tier.id);
+        progress.energy += tier.energy;
+        saveProgress();
+        renderProgressUI();
+        return true;
+      }
+      function renderProgressUI() {
+        if (energyCountEl) energyCountEl.textContent = String(progress.energy);
+        if (tokensCountEl) tokensCountEl.textContent = String(progress.tokens);
+        // Update level pills on every fighter card
+        fightersEl.querySelectorAll(".fighter[data-hero]").forEach(btn => {
+          const hid = btn.dataset.hero;
+          const lv = getHeroLevel(hid);
+          let pill = btn.querySelector(".fighter-lvl");
+          if (!pill) {
+            pill = document.createElement("span");
+            pill.className = "fighter-lvl";
+            btn.appendChild(pill);
+          }
+          pill.textContent = lv >= MAX_HERO_LEVEL ? `MAX ${MAX_HERO_LEVEL}` : `LV ${lv}`;
+          pill.classList.toggle("maxed", lv >= MAX_HERO_LEVEL);
+        });
+        // Update selected fighter upgrade bar
+        if (upgradeBar && heroTypes[selectedHero]) {
+          const s = getScaledHeroStats(selectedHero);
+          upgradeHeroEl.textContent = s.name;
+          upgradeLvlEl.textContent = s.level >= MAX_HERO_LEVEL ? `★ MAX LV ${MAX_HERO_LEVEL}` : `LV ${s.level} / ${MAX_HERO_LEVEL}`;
+          upgradeLvlEl.classList.toggle("maxed", s.level >= MAX_HERO_LEVEL);
+          upgradeStatsEl.textContent = `HP ${s.maxHealth} · DMG ${s.damage} · SPD ${s.speed}`;
+          if (s.level >= MAX_HERO_LEVEL) {
+            upgradeBtn.textContent = "★ MAX LEVEL";
+            upgradeBtn.disabled = true;
+          } else {
+            const cost = UPGRADE_COSTS[s.level];
+            upgradeBtn.textContent = `⚡ UPGRADE TO LV ${s.level + 1} (${cost})`;
+            upgradeBtn.disabled = progress.energy < cost;
+          }
+        }
+        // Update Token Road badge + panel
+        const unclaimed = getUnclaimedRoadTiers();
+        if (roadBadge) {
+          roadBadge.textContent = String(unclaimed.length);
+          roadBadge.hidden = unclaimed.length === 0;
+        }
+        if (roadTokensEl) roadTokensEl.textContent = String(progress.tokens);
+        if (roadEnergyEl) roadEnergyEl.textContent = String(progress.energy);
+        if (roadClaimAllBtn) {
+          roadClaimAllBtn.hidden = unclaimed.length === 0;
+          if (unclaimed.length > 0) {
+            const totalEnergy = unclaimed.reduce((sum, t) => sum + t.energy, 0);
+            roadClaimAllBtn.textContent = `CLAIM ALL (+${totalEnergy} ⚡)`;
+          }
+        }
+        if (roadNextEl) {
+          const nextTier = TOKEN_ROAD_TIERS.find(t => progress.tokens < t.tokens);
+          roadNextEl.textContent = nextTier
+            ? `Next: ${nextTier.tokens - progress.tokens} more Tokens for +${nextTier.energy} ⚡`
+            : "All Token Road tiers unlocked!";
+        }
+        if (roadTrackEl) {
+          roadTrackEl.innerHTML = TOKEN_ROAD_TIERS.map(t => {
+            const claimed = progress.claimedRoad.includes(t.id);
+            const ready = !claimed && progress.tokens >= t.tokens;
+            const cls = claimed ? "claimed" : ready ? "ready" : "";
+            const btnLabel = claimed ? "CLAIMED ✓" : ready ? "CLAIM" : `${progress.tokens}/${t.tokens}`;
+            return `<div class="road-node ${cls}">
+              <span class="road-req">🎟️ ${t.tokens}</span>
+              <span class="road-title">${t.title}</span>
+              <span class="road-reward">+${t.energy} ⚡</span>
+              <button type="button" class="road-claim-btn ${cls}" data-road-claim="${t.id}" ${ready ? "" : "disabled"}>${btnLabel}</button>
+            </div>`;
+          }).join("");
+        }
+      }
+      loadProgress();
       function resetGame() {
         resetTouchControls();
         fullscreenStatus.textContent = "";
         makeMap();
-        const stats = heroTypes[selectedHero];
+        const stats = getScaledHeroStats(selectedHero);
         player = { x: 750, y: 470, ...stats, heroId: selectedHero, health: stats.maxHealth, angle: -Math.PI / 2, fireTimer: 0, abilityTimer: 0, invulnerable: 0, pounce: null, moving: false, revealTimer: 0, hidden: false, healing: false };
         const starts = [{ x: 175, y: 140 }, { x: 1320, y: 170 }, { x: 1330, y: 800 }];
         const allHeroIds = Object.keys(heroTypes);
@@ -2142,7 +2422,8 @@
         changeChoice.hidden = true;
         hud.hidden = false;
         overlay.hidden = true;
-        heroName.textContent = playerName ? `${playerName} · ${stats.name}` : stats.name;
+        const lvTag = stats.level >= MAX_HERO_LEVEL ? `MAX ${MAX_HERO_LEVEL}` : `LV ${stats.level}`;
+        heroName.textContent = playerName ? `${playerName} · ${stats.name} (${lvTag})` : `${stats.name} (${lvTag})`;
         abilityName.textContent = stats.ability;
         updateHud();
       }
@@ -2198,6 +2479,19 @@
         touchControls.hidden = true;
         hud.hidden = true;
         overlay.hidden = false;
+        const eliminated = bots.filter(b => b.health <= 0).length;
+        const diffBonus = selectedDifficulty === "hard" ? 2 : selectedDifficulty === "medium" ? 1 : 0;
+        const earnedTokens = won ? (40 + diffBonus * 25) : (15 + eliminated * 10);
+        const earnedEnergy = won ? (50 + diffBonus * 30) : (20 + eliminated * 10);
+        progress.tokens += earnedTokens;
+        progress.energy += earnedEnergy;
+        saveProgress();
+        renderProgressUI();
+        if (matchRewardsEl) {
+          const readyCount = getUnclaimedRoadTiers().length;
+          matchRewardsEl.innerHTML = `<span class="rew-tokens">+${earnedTokens} 🎟️ TOKENS</span><span>·</span><span class="rew-energy">+${earnedEnergy} ⚡ ENERGY</span>${readyCount > 0 ? `<span>·</span><span style="color:#ff94a8">${readyCount} TOKEN ROAD REWARD${readyCount === 1 ? "" : "S"} READY!</span>` : ""}`;
+          matchRewardsEl.hidden = false;
+        }
         document.querySelector("#panel-eyebrow").textContent = won ? "Arena champion" : "Showdown over";
         document.querySelector("#panel-title").textContent = won ? (playerName ? `${playerName} wins!` : "You did it!") : "That was a close one";
         const winner = victory && victory.winner !== player ? `Rival ${heroTypes[victory.heroId].name}` : "A rival";
@@ -2207,8 +2501,10 @@
         victory = null;
         pickerTabs.hidden = true;
         fightersEl.hidden = true;
+        if (upgradeBar) upgradeBar.hidden = true;
         mapsEl.hidden = true;
         if (friendsPanel) friendsPanel.hidden = true;
+        if (tokenRoadEl) tokenRoadEl.hidden = true;
         startButton.textContent = "PLAY AGAIN";
         changeChoice.hidden = false;
       }
@@ -2231,6 +2527,8 @@
         hud.hidden = true;
         overlay.hidden = false;
         pickerTabs.hidden = false;
+        if (matchRewardsEl) matchRewardsEl.hidden = true;
+        renderProgressUI();
         showPicker("fighter");
         document.querySelector("#panel-eyebrow").textContent = "Welcome to the arena";
         document.querySelector("#panel-title").textContent = "Ready to rumble?";
@@ -2244,8 +2542,39 @@
         selectedHero = button.dataset.hero;
         fightersEl.querySelectorAll(".fighter").forEach(el => el.classList.toggle("selected", el === button));
         updatePickerDescription("fighter");
+        renderProgressUI();
         sendPresenceHeartbeat();
       });
+      if (upgradeBtn) {
+        upgradeBtn.addEventListener("click", () => {
+          const lv = getHeroLevel(selectedHero);
+          if (lv >= MAX_HERO_LEVEL) return;
+          const cost = UPGRADE_COSTS[lv];
+          if (progress.energy < cost) return;
+          progress.energy -= cost;
+          progress.levels[selectedHero] = lv + 1;
+          saveProgress();
+          renderProgressUI();
+        });
+      }
+      if (roadTrackEl) {
+        roadTrackEl.addEventListener("click", event => {
+          const btn = event.target.closest("[data-road-claim]");
+          if (!btn || btn.disabled) return;
+          claimRoadTier(btn.dataset.roadClaim);
+        });
+        roadTrackEl.addEventListener("wheel", event => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            event.preventDefault();
+            roadTrackEl.scrollLeft += event.deltaY * 1.4;
+          }
+        }, { passive: false });
+      }
+      if (roadClaimAllBtn) {
+        roadClaimAllBtn.addEventListener("click", () => {
+          for (const t of getUnclaimedRoadTiers()) claimRoadTier(t.id);
+        });
+      }
       function updatePickerDescription(which) {
         const copy = document.querySelector("#panel-copy");
         if (which === "fighter") {
@@ -2256,6 +2585,8 @@
         } else if (which === "map") {
           const button = mapsEl.querySelector(".map-choice.selected");
           copy.textContent = `${button.querySelector(".map-name").textContent}: ${button.querySelector(".map-detail").textContent}`;
+        } else if (which === "road") {
+          copy.textContent = "Earn Tokens every match to unlock Energy coin milestones on the Token Road and upgrade fighters up to Level 12!";
         } else {
           if (!serverReachable) {
             copy.textContent = "Start `node server.js` to connect real players on your Wi-Fi.";
@@ -2272,13 +2603,18 @@
         const fighter = which === "fighter";
         const map = which === "map";
         const friends = which === "friends";
+        const road = which === "road";
         fightersEl.hidden = !fighter;
+        if (upgradeBar) upgradeBar.hidden = !fighter;
         mapsEl.hidden = !map;
         if (friendsPanel) friendsPanel.hidden = !friends;
+        if (tokenRoadEl) tokenRoadEl.hidden = !road;
         fighterTab.setAttribute("aria-pressed", String(fighter));
         mapTab.setAttribute("aria-pressed", String(map));
         if (friendsTab) friendsTab.setAttribute("aria-pressed", String(friends));
+        if (roadTab) roadTab.setAttribute("aria-pressed", String(road));
         if (friends) fetchRealPlayers();
+        if (road) renderProgressUI();
         if (map) {
           requestAnimationFrame(() => {
             const sel = mapsEl.querySelector(".map-choice.selected");
@@ -2311,6 +2647,7 @@
       fighterTab.addEventListener("click", () => showPicker("fighter"));
       mapTab.addEventListener("click", () => showPicker("map"));
       if (friendsTab) friendsTab.addEventListener("click", () => showPicker("friends"));
+      if (roadTab) roadTab.addEventListener("click", () => showPicker("road"));
       mapsEl.addEventListener("click", event => {
         const button = event.target.closest("[data-map]");
         if (!button) return;
