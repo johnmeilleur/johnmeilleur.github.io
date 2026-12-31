@@ -210,7 +210,7 @@
       background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
     }
     .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
-    .fighters { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
+    .fighters { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
     .fighter {
       display: flex;
       flex-direction: column;
@@ -500,7 +500,7 @@
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
-      .fighters { grid-template-columns: repeat(14, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
+      .fighters { grid-template-columns: repeat(15, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
@@ -640,6 +640,12 @@
               <span class="fighter-name">Karen</span><span class="fighter-role">Shopping fury</span>
               <span class="fighter-detail">Heavy handbag swing<br>Summons Manager (8s)</span>
               <span class="fighter-ability">E · Call Manager</span>
+            </button>
+            <button class="fighter" data-hero="crumb">
+              <canvas class="fighter-art" data-portrait="crumb" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Crumb</span><span class="fighter-role">Cookie monster</span>
+              <span class="fighter-detail">Throws chocolate-chip cookies<br>Control Robo-Cookie + chip mines</span>
+              <span class="fighter-ability">E · Robo-Cookie</span>
             </button>
           </div>
           <div class="maps" id="maps" hidden>
@@ -1055,7 +1061,8 @@
         gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 10, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 },
         tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 9, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 },
         boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
-        karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 }
+        karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 },
+        crumb: { name: "Crumb", color: "#2d7aff", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 9.0 }
       };
       const spritePixels = {
         astra: [
@@ -1477,6 +1484,36 @@
           ".......osso..osso...............",
           ".......oddo..oddo...............",
           "......ooooo..ooooo.............."
+        ],
+        crumb: [
+          ".........oo..oo.................",
+          ".......oobboobboo...............",
+          "......oblbbbbblbbo..............",
+          ".....obllbbbbbllbo..............",
+          "....oowwwwoowwwwoo..............",
+          "....owwooowowowwwo..............",
+          "....owwooowowowwwo..............",
+          "....oowwwwoowwwwoo..............",
+          "...oblbbbbbbbbblbo..............",
+          "..obllboooooooobllo.............",
+          "..obbbommmmmmmmbbbo.............",
+          "..obdbommmttmmmbbbo.............",
+          "..obdbommmttmmmbbbo....oooo.....",
+          "...obbboooooooobbbo...oyccyo....",
+          "...obddbbbbbbbbddbo..ockcckco...",
+          "..obllbbbbbbbbbbllbo.occkccco...",
+          "..obbbbbbckcbbbbbbbo.ockcckco...",
+          "..obddbbbbcbbbbddboo..occcco....",
+          "..obddbbbbbbbbbddbo....oooo.....",
+          "...obbdbbbbbbbbddbo.............",
+          "...obbdbbbckbbbddbo.............",
+          "....obddbbbbbbddbo..............",
+          "....obddbbbbbbddbo..............",
+          ".....obddboobddbo...............",
+          ".....obddboobddbo...............",
+          "....oobddboobddboo..............",
+          "....odddddoodddddo..............",
+          "....ooooo....ooooo.............."
         ]
       };
       const emberPalette = {
@@ -1531,11 +1568,15 @@
         r: "#d47872", w: "#ffffff", p: "#f2d5dc", c: "#434b5c", d: "#262b38",
         b: "#7d5642", k: "#4f3224", a: "#ffd34d"
       };
+      const crumbPalette = {
+        o: "#101b36", d: "#174fb5", b: "#2d7aff", l: "#6eb3ff", w: "#ffffff",
+        m: "#240d14", t: "#ff7096", c: "#e3a857", k: "#4a2511", y: "#ffd68a"
+      };
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null) {
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : cheetah
+        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -1733,6 +1774,8 @@
       let portalBolts = [];
       let hauntOrbs = [];
       let managers = [];
+      let chipMines = [];
+      let botRoboCookies = [];
       let cobwebs = [];
       let escalators = [];
       const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
@@ -2088,6 +2131,8 @@
         portalBolts = [];
         hauntOrbs = [];
         managers = [];
+        chipMines = [];
+        botRoboCookies = [];
         critTexts = [];
         rings = [];
         shake = 0;
@@ -2125,6 +2170,7 @@
           player.shield > 0 ? `SHIELD ${Math.ceil(player.shield)}` : "",
           player.burning ? "BURNING!" : "",
           player.haunt ? `HAUNTING ${(heroTypes[player.haunt.target.heroId]?.name || "ENEMY").toUpperCase()} ${player.haunt.time.toFixed(1)}s` : "",
+          player.roboCookie ? `ROBO-COOKIE ${player.roboCookie.time.toFixed(1)}s · E: CHIP MINE (${player.roboCookie.minesLeft})` : "",
           player.poison > 0 ? "POISONED!" : "",
           player.zapped ? "PLASMA BURN!" : "",
           player.slimeStuck > 0 ? `STUCK IN SLIME ${player.slimeStuck.toFixed(1)}s!` : "",
@@ -2454,7 +2500,7 @@
         event.preventDefault();
         if (player.health <= 0) { endGame(false); return; }
         if (touch.superId !== null) return;
-        const canUseSuper = player.skyFlight || player.gulp?.phase === "swallowed" || player.portalStage === 1 || (player.abilityTimer <= 0 && !player.gulp);
+        const canUseSuper = player.skyFlight || player.gulp?.phase === "swallowed" || player.portalStage === 1 || player.roboCookie || (player.abilityTimer <= 0 && !player.gulp);
         if (!canUseSuper) return;
         pointer.active = false;
         pointer.down = false;
@@ -2690,6 +2736,25 @@
           updateHud();
           return;
         }
+        if (player.roboCookie) {
+          const rc = player.roboCookie;
+          if (rc.mineCd <= 0 && rc.minesLeft > 0) {
+            chipMines.push({
+              x: rc.x, y: rc.y, owner: player, ownerSide: "player",
+              triggerRadius: 40, blastRadius: 80, damage: 22, life: 28, armTime: .38
+            });
+            rc.minesLeft--;
+            rc.mineCd = .25;
+            critTexts.push({ x: rc.x, y: rc.y - 34, life: .85, maxLife: .85, text: "CHIP MINE!", color: "#ffd68a" });
+            rings.push({ x: rc.x, y: rc.y, radius: 6, maxRadius: 34, life: .25, maxLife: .25, color: "#7efaff" });
+            spawnBurst(rc.x, rc.y, "#4a2511", 6);
+            if (rc.minesLeft <= 0) {
+              finishRoboCookie();
+            }
+            updateHud();
+          }
+          return;
+        }
         if (player.abilityTimer > 0 || player.gulp) return;
         if (player.skyFlight) {
           skyDrops.push({ x: player.x, y: player.y, age: 0, duration: .5, height: skyFlightLift(player) });
@@ -2819,6 +2884,19 @@
           // Summon a Store Manager who chases and attacks enemies for 8 seconds!
           critTexts.push({ x: player.x, y: player.y - 54, life: 1.5, maxLife: 1.5, text: "I WANT TO SPEAK TO YOUR MANAGER!", color: "#ffe14d" });
           spawnManager(player, "player", player.angle);
+        } else if (player.abilityType === "roboCookie") {
+          // Throw out a controllable Robo-Cookie! Press E again while driving it to plant invisible Chocolate-Chip Land Mines!
+          let sx = clamp(player.x + Math.cos(player.angle) * 38, 42, world.width - 42);
+          let sy = clamp(player.y + Math.sin(player.angle) * 38, 42, world.height - 42);
+          if (walls.some(w => collidesCircleRect(sx, sy, 17, w))) { sx = player.x; sy = player.y; }
+          player.roboCookie = {
+            x: sx, y: sy, radius: 17, speed: 315, angle: player.angle, walk: 0,
+            time: 7.5, maxTime: 7.5, minesLeft: 3, mineCd: .28, zapCd: 0
+          };
+          player.abilityTimer = 0;
+          rings.push({ x: sx, y: sy, radius: 10, maxRadius: 72, life: .36, maxLife: .36, color: "#5cf2ff" });
+          spawnBurst(sx, sy, "#e3a857", 14);
+          critTexts.push({ x: sx, y: sy - 40, life: 1.1, maxLife: 1.1, text: "ROBO-COOKIE! (E: MINE)", color: "#7efaff" });
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
           const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y)
@@ -3220,7 +3298,169 @@
         } else if (type === "manager") {
           critTexts.push({ x: bot.x, y: bot.y - 50, life: 1.35, maxLife: 1.35, text: "I WANT YOUR MANAGER!", color: "#ffe14d" });
           spawnManager(bot, "bot", aim);
+        } else if (type === "roboCookie") {
+          let sx = clamp(bot.x + Math.cos(aim) * 34, 42, world.width - 42);
+          let sy = clamp(bot.y + Math.sin(aim) * 34, 42, world.height - 42);
+          if (walls.some(w => collidesCircleRect(sx, sy, 16, w))) { sx = bot.x; sy = bot.y; }
+          botRoboCookies.push({
+            x: sx, y: sy, radius: 16, speed: 245, angle: aim, walk: 0,
+            life: 4.5, maxLife: 4.5, owner: bot, mineDropped: false
+          });
+          rings.push({ x: sx, y: sy, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#5cf2ff" });
+          spawnBurst(sx, sy, "#e3a857", 10);
         }
+      }
+      function finishRoboCookie() {
+        if (!player || !player.roboCookie) return;
+        const rc = player.roboCookie;
+        rings.push({ x: rc.x, y: rc.y, radius: 10, maxRadius: 64, life: .32, maxLife: .32, color: "#5cf2ff" });
+        spawnBurst(rc.x, rc.y, "#e3a857", 14);
+        player.roboCookie = null;
+        player.abilityTimer = player.abilityCooldown;
+      }
+      function detonateChipMine(mine) {
+        rings.push({ x: mine.x, y: mine.y, radius: 10, maxRadius: mine.blastRadius, life: .38, maxLife: .38, color: "#ffd68a" });
+        rings.push({ x: mine.x, y: mine.y, radius: 8, maxRadius: mine.blastRadius * .65, life: .3, maxLife: .3, color: "#ff6b4a" });
+        spawnBurst(mine.x, mine.y, "#4a2511", 18);
+        spawnBurst(mine.x, mine.y, "#e3a857", 14);
+        critTexts.push({ x: mine.x, y: mine.y - 36, life: .95, maxLife: .95, text: `CHIP BOOM! -${mine.damage}`, color: "#ffd68a" });
+        for (const t of getSuperTargets(mine.owner)) {
+          if (t.skyFlight || t.ringFlight) continue;
+          const dx = t.x - mine.x, dy = t.y - mine.y, d = Math.hypot(dx, dy);
+          if (d > mine.blastRadius + t.radius) continue;
+          hitFighter(t, mine.damage, "#e3a857");
+          if (t !== player) t.stun = Math.max(t.stun || 0, .55);
+          if (d > 0) moveEntity(t, (dx / d) * 56, (dy / d) * 56);
+        }
+        mine.life = 0;
+      }
+      function updateRoboCookiesAndMines(dt, playerAlive) {
+        if (player && player.roboCookie) {
+          const rc = player.roboCookie;
+          rc.time -= dt;
+          rc.mineCd = Math.max(0, rc.mineCd - dt);
+          rc.zapCd = Math.max(0, rc.zapCd - dt);
+          if (!playerAlive || rc.time <= 0) {
+            finishRoboCookie();
+          } else if (rc.zapCd <= 0) {
+            for (const bot of bots) {
+              if (bot.health <= 0 || bot.swallowed) continue;
+              const d = Math.hypot(bot.x - rc.x, bot.y - rc.y);
+              if (d < rc.radius + bot.radius + 8) {
+                damageBot(bot, 7, "#5cf2ff");
+                bot.stun = Math.max(bot.stun || 0, .18);
+                if (d > 0) moveEntity(bot, ((bot.x - rc.x) / d) * 32, ((bot.y - rc.y) / d) * 32);
+                spawnBurst(bot.x, bot.y, "#5cf2ff", 7);
+                rc.zapCd = .45;
+                break;
+              }
+            }
+          }
+        }
+        for (const rc of botRoboCookies) {
+          rc.life -= dt;
+          if (!rc.mineDropped && rc.life < rc.maxLife * .55) {
+            rc.mineDropped = true;
+            chipMines.push({
+              x: rc.x, y: rc.y, owner: rc.owner, ownerSide: "bot",
+              triggerRadius: 36, blastRadius: 70, damage: 13, life: 20, armTime: .45
+            });
+          }
+          let target = null, bestDist = Infinity;
+          for (const t of getSuperTargets(rc.owner)) {
+            const d = Math.hypot(t.x - rc.x, t.y - rc.y);
+            if (d < bestDist) { bestDist = d; target = t; }
+          }
+          if (target) {
+            const dx = target.x - rc.x, dy = target.y - rc.y, d = Math.hypot(dx, dy) || 1;
+            rc.angle = Math.atan2(dy, dx);
+            moveEntity(rc, (dx / d) * rc.speed * dt, (dy / d) * rc.speed * dt);
+            rc.walk += dt * 14;
+            if (d < rc.radius + target.radius + 8) {
+              hitFighter(target, 12, "#e3a857");
+              rings.push({ x: rc.x, y: rc.y, radius: 10, maxRadius: 60, life: .3, maxLife: .3, color: "#5cf2ff" });
+              spawnBurst(rc.x, rc.y, "#e3a857", 14);
+              rc.life = 0;
+            }
+          }
+        }
+        botRoboCookies = botRoboCookies.filter(rc => rc.life > 0);
+        for (const mine of chipMines) {
+          mine.life -= dt;
+          mine.armTime = Math.max(0, mine.armTime - dt);
+          if (mine.life <= 0 || mine.armTime > 0) continue;
+          for (const t of getSuperTargets(mine.owner)) {
+            if (t.skyFlight || t.ringFlight) continue;
+            if (Math.hypot(t.x - mine.x, t.y - mine.y) <= mine.triggerRadius + t.radius) {
+              detonateChipMine(mine);
+              break;
+            }
+          }
+        }
+        chipMines = chipMines.filter(m => m.life > 0);
+      }
+      function drawRoboCookieUnit(rc, isPlayerUnit) {
+        const bob = Math.abs(Math.sin(rc.walk || 0)) * 2;
+        const x = px(rc.x, 2), y = px(rc.y - bob, 2);
+        ctx.save();
+        ctx.fillStyle = "rgba(16, 22, 38, .35)";
+        ctx.fillRect(x - 14, px(rc.y + 8, 2), 28, 8);
+        ctx.translate(x, y);
+        // Spinning robot metal treads
+        ctx.fillStyle = "#161b29";
+        ctx.fillRect(-14, 4, 28, 10);
+        ctx.fillStyle = "#6c7a96";
+        ctx.fillRect(-12, 6, 24, 6);
+        const treadShift = (Math.floor(elapsed * 18) % 2) * 4;
+        ctx.fillStyle = "#2b3447";
+        for (let tx = -10 + treadShift; tx <= 8; tx += 8) ctx.fillRect(tx, 6, 3, 6);
+        // Round golden-brown 8-bit chocolate-chip cookie chassis!
+        ctx.fillStyle = "#1c120d";
+        ctx.fillRect(-14, -18, 28, 24);
+        ctx.fillRect(-18, -14, 36, 16);
+        ctx.fillStyle = "#e3a857";
+        ctx.fillRect(-12, -16, 24, 20);
+        ctx.fillRect(-16, -12, 32, 12);
+        ctx.fillStyle = "#ffd68a";
+        ctx.fillRect(-10, -16, 18, 4);
+        // Chocolate chips on the cookie body
+        ctx.fillStyle = "#4a2511";
+        ctx.fillRect(-12, -10, 4, 4); ctx.fillRect(8, -12, 4, 4);
+        ctx.fillRect(-6, -2, 4, 4); ctx.fillRect(6, -2, 4, 4);
+        // Glowing robot visor!
+        ctx.fillStyle = "#101b36"; ctx.fillRect(-10, -12, 20, 8);
+        ctx.fillStyle = isPlayerUnit ? "#5cf2ff" : "#ff5c6c"; ctx.fillRect(-8, -10, 16, 4);
+        ctx.fillStyle = "#ffffff"; ctx.fillRect(-6, -10, 4, 2); ctx.fillRect(4, -10, 4, 2);
+        // Blinking robot antenna on top
+        ctx.fillStyle = "#161b29"; ctx.fillRect(-2, -26, 4, 8);
+        ctx.fillStyle = Math.sin(elapsed * 16) > 0 ? "#ffd34d" : "#5cf2ff";
+        ctx.fillRect(-3, -30, 6, 4);
+        // Timer bar above Robo-Cookie
+        const ratio = clamp((rc.time ?? rc.life) / (rc.maxTime ?? rc.maxLife), 0, 1);
+        ctx.fillStyle = "#141824"; ctx.fillRect(-18, -38, 36, 5);
+        ctx.fillStyle = isPlayerUnit ? "#5cf2ff" : "#ff5c6c";
+        ctx.fillRect(-16, -37, Math.round(32 * ratio), 3);
+        ctx.restore();
+      }
+      function drawRoboCookiesAndMines() {
+        // Invisible Chocolate-Chip Land Mines: hidden from enemies; faint ghostly chip outline for the owner!
+        for (const m of chipMines) {
+          if (m.ownerSide !== "player") continue;
+          const x = px(m.x, 2), y = px(m.y, 2);
+          ctx.save();
+          ctx.globalAlpha = .34 + Math.sin(elapsed * 7) * .1;
+          pixelRing(m.x, m.y, 20, 14, "#7efaff", 2, 4);
+          // Tiny ghostly chocolate-chip triangle!
+          ctx.fillStyle = "#4a2511";
+          ctx.fillRect(x - 6, y - 2, 12, 6);
+          ctx.fillRect(x - 4, y - 6, 8, 4);
+          ctx.fillRect(x - 2, y - 8, 4, 2);
+          ctx.fillStyle = "#ffd68a";
+          ctx.fillRect(x - 2, y - 4, 2, 2);
+          ctx.restore();
+        }
+        if (player && player.roboCookie) drawRoboCookieUnit(player.roboCookie, true);
+        for (const rc of botRoboCookies) drawRoboCookieUnit(rc, false);
       }
       function spawnManager(owner, ownerSide, angle) {
         let sx = clamp(owner.x + Math.cos(angle) * 42, 42, world.width - 42);
@@ -4194,7 +4434,7 @@
         for (let i = 0; i < count; i++) {
           const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
           const a = angle + offset;
-          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : "normal");
+          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : shooter.heroId === "crumb" ? "cookie" : "normal");
           const word = attackType === "word" ? nerdWords[Math.floor(Math.random() * nerdWords.length)] : null;
           const wordColor = attackType === "word" ? nerdWordColors[Math.floor(Math.random() * nerdWordColors.length)] : null;
           const comicColors = ["#ff4d5a", "#ffd34d", "#38cfff", "#a8ff3e", "#c77dff"];
@@ -4205,7 +4445,7 @@
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
             life: attackType === "comic" ? 2.2 : attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "word" ? 13 : attackType === "comic" ? 10 : attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
+            radius: attackType === "word" ? 13 : attackType === "comic" ? 10 : attackType === "cookie" || attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
             color: comicColor || wordColor || (isPlayer ? shooter.accent : "#ff9b87"), word, owner: isPlayer ? "player" : "bot",
             source: isPlayer ? (shooter.ignoreSelf || player) : shooter.source, attackType,
             pierce: attackType === "pierce" ? 2 : 0, bounces: attackType === "comic" ? 3 : 0, hitTargets
@@ -4355,7 +4595,11 @@
         const wasCloudFlying = !!player.cloudFlight;
         const wasSkyFlying = !!player.skyFlight;
         const controlled = player.haunt && player.haunt.target && player.haunt.target.health > 0 ? player.haunt.target : null;
-        if (controlled) {
+        const rc = player.roboCookie || null;
+        if (rc) {
+          moveOnSurface(rc, moveX / magnitude * rc.speed * dt, moveY / magnitude * rc.speed * dt, dt);
+          if (Math.hypot(moveX, moveY) > .01) rc.walk += dt * 16;
+        } else if (controlled) {
           const speed = Math.max(255, controlled.speed * 1.45);
           moveOnSurface(controlled, moveX / magnitude * speed * dt, moveY / magnitude * speed * dt, dt);
           controlled.moving = Math.hypot(moveX, moveY) > .01;
@@ -4376,17 +4620,22 @@
           const speedScale = player.gulp?.phase === "swallowed" ? .82 : 1;
           moveOnSurface(player, moveX / magnitude * player.speed * speedScale * dt, moveY / magnitude * player.speed * speedScale * dt, dt);
         }
-        followCamera(controlled || (playerAlive ? player : bots.find(bot => bot.health > 0) || player));
-        if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - player.y, pointer.x + camera.x - player.x);
+        followCamera(rc || controlled || (playerAlive ? player : bots.find(bot => bot.health > 0) || player));
+        const aimOrigin = rc || player;
+        if (pointer.active) player.angle = Math.atan2(pointer.y / viewTilt + camera.y - aimOrigin.y, pointer.x + camera.x - aimOrigin.x);
         else if (touch.attackId !== null && playerAlive) applyTouchAim();
         if (controlled) controlled.angle = player.angle;
+        if (rc) rc.angle = player.angle;
         player.fireTimer -= dt;
         player.moving = Math.hypot(player.x - previousX, player.y - previousY) > .001;
         if (player.heroId === "astra" && player.moving) {
           player.trailAngle = Math.atan2((player.y - previousY) * viewTilt, player.x - previousX);
         }
         if (playerAlive && !wasPouncing && !wasSkyFlying && (pointer.down || keys.has(" ") || touch.attackId !== null) && player.fireTimer <= 0) {
-          if (controlled) {
+          if (rc) {
+            shoot({ ...rc, damage: 7, projectileSpeed: 540, attackType: "cookie", accent: "#e3a857" }, rc.angle, true);
+            player.fireTimer = .36;
+          } else if (controlled) {
             shoot({ ...controlled, damage: 9, projectileSpeed: 520, attackType: "normal", accent: "#c77dff", ignoreSelf: controlled }, controlled.angle, true);
             player.fireTimer = .42;
           } else {
@@ -4546,6 +4795,7 @@
         updatePortals(dt, playerAlive);
         updateHaunt(dt, playerAlive);
         updateManagers(dt, playerAlive);
+        updateRoboCookiesAndMines(dt, playerAlive);
         updateIronDrones(dt, playerAlive);
         updateLabPotions(dt, playerAlive);
         updateSlimeMap(dt, playerAlive);
@@ -4588,7 +4838,8 @@
         gloop: { title: "TOXIC GULP!", tagline: "Gloop showers the arena in bubbling ooze", duration: 3.6 },
         tod: { title: "BIG BRAIN!", tagline: "Tod warps through twin portals in a storm of words", duration: 3.6 },
         boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 },
-        karen: { title: "MANAGER CALLED!", tagline: "Karen demands a full refund from the whole arena", duration: 3.6 }
+        karen: { title: "MANAGER CALLED!", tagline: "Karen demands a full refund from the whole arena", duration: 3.6 },
+        crumb: { title: "COOKIE CRUNCH!", tagline: "Crumb leaves nothing behind but chocolate-chip crumbs", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -5286,6 +5537,22 @@
             ctx.textAlign = "center";
             ctx.fillStyle = "#171426";
             ctx.fillText(label, 0, 4);
+          } else if (p.attackType === "cookie") {
+            // Crumb's spinning 8-bit chocolate-chip cookie!
+            ctx.rotate(p.age * 14);
+            ctx.fillStyle = "#1c120d";
+            ctx.fillRect(-9, -11, 18, 22);
+            ctx.fillRect(-11, -9, 22, 18);
+            ctx.fillStyle = "#e3a857";
+            ctx.fillRect(-7, -9, 14, 18);
+            ctx.fillRect(-9, -7, 18, 14);
+            ctx.fillStyle = "#ffd68a";
+            ctx.fillRect(-5, -7, 10, 4);
+            ctx.fillStyle = "#4a2511";
+            ctx.fillRect(-5, -3, 3, 3);
+            ctx.fillRect(3, -5, 3, 3);
+            ctx.fillRect(-2, 3, 3, 3);
+            ctx.fillRect(4, 2, 3, 3);
           } else if (p.attackType === "comic") {
             // Boo's spinning 8-bit bouncing comic book!
             ctx.rotate(p.age * 13);
@@ -5367,6 +5634,7 @@
         drawPortals();
         drawHauntOrbs();
         drawManagers();
+        drawRoboCookiesAndMines();
         ctx.restore();
         drawVictoryBanner();
         if (selectedMap === "volcano" && mode === "playing" && (eruption.warning > 0 || eruption.shots > 0)) {

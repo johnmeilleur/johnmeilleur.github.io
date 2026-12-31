@@ -7,6 +7,14 @@
       "inMatch": false,
       "createdAt": 1798588404911,
       "lastSeen": 1798588404911
+    },
+    "fa63fa97-bfe1-43f4-870b-d16fe6fcb0a6": {
+      "id": "fa63fa97-bfe1-43f4-870b-d16fe6fcb0a6",
+      "name": "test3",
+      "hero": "astra",
+      "inMatch": false,
+      "createdAt": 1798669320809,
+      "lastSeen": 1798681366385
     }
   },
   "requests": [],
