@@ -466,6 +466,7 @@
     .diff-btn.selected[data-diff="easy"] { background: #7ef7aa; color: #12241a; border-color: #7ef7aa; }
     .diff-btn.selected[data-diff="medium"] { background: #ffd369; color: #241c0d; border-color: #ffd369; }
     .diff-btn.selected[data-diff="hard"] { background: #ff7266; color: #290e0c; border-color: #ff7266; }
+    .diff-btn.selected[data-diff="impossible"] { background: linear-gradient(135deg, #c026d3, #ff2255); color: #ffffff; border-color: #ff70cc; box-shadow: 0 0 12px rgba(255, 34, 85, .55); }
     @container (max-width: 540px) {
       .refresh-button span { display: none; }
     }
@@ -964,6 +965,7 @@
             <button type="button" class="diff-btn" data-diff="easy">EASY</button>
             <button type="button" class="diff-btn selected" data-diff="medium">MEDIUM</button>
             <button type="button" class="diff-btn" data-diff="hard">HARD</button>
+            <button type="button" class="diff-btn" data-diff="impossible">IMPOSSIBLE</button>
           </div>
           <div class="menu-actions">
             <button class="primary" id="start-button">ENTER THE ARENA</button>
@@ -2206,7 +2208,7 @@
       let selectedDifficulty = "medium";
       try {
         const savedDiff = localStorage.getItem("starfall_difficulty");
-        if (savedDiff === "easy" || savedDiff === "medium" || savedDiff === "hard") selectedDifficulty = savedDiff;
+        if (savedDiff === "easy" || savedDiff === "medium" || savedDiff === "hard" || savedDiff === "impossible") selectedDifficulty = savedDiff;
       } catch {}
       let wave = { timer: 0, warning: 0, active: 0, duration: 1.8 };
       const waveSpeed = 270;
@@ -2923,23 +2925,38 @@
           const j = Math.floor(Math.random() * (i + 1));
           [allHeroIds[i], allHeroIds[j]] = [allHeroIds[j], allHeroIds[i]];
         }
+        const BOT_GAMERTAGS = [
+          "NovaStrike", "PixelKing", "Kairo99", "TacoSlayer", "ShadowFox", "BlazeX",
+          "MochiPop", "TurboRex", "LunaStar", "FrostBite", "AstroKid", "HyperWolf",
+          "CrispyNug", "Glitchy", "BrawlAce", "CosmicCat", "NeonSpark", "StarChaser",
+          "VexMaster", "SkyJumper", "SaltyDuck", "ChillyBean", "ZeldaVibe", "WafflePro"
+        ];
+        const shuffledNames = [...BOT_GAMERTAGS].sort(() => Math.random() - .5);
         const skillProfiles = {
-          easy: { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .32, fireMin: 1.4, fireRand: .65, superMult: 1.85, dodge: false },
-          medium: { id: "medium", label: "MED", badge: "#ffd369", hp: 92, speedMult: 1.0, aimSpread: .15, fireMin: 1.0, fireRand: .5, superMult: 1.25, dodge: true },
-          hard: { id: "hard", label: "HARD", badge: "#ff7266", hp: 108, speedMult: 1.18, aimSpread: .05, fireMin: .66, fireRand: .36, superMult: .82, dodge: true }
+          easy: { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .30, fireMin: 1.35, fireRand: .62, superMult: 1.85, dodge: false, bulletDodge: false, leadAim: false, damage: 4, projSpeed: 405, healRate: 5, retreatHp: 0, skinChance: .25 },
+          medium: { id: "medium", label: "MED", badge: "#ffd369", hp: 94, speedMult: 1.02, aimSpread: .14, fireMin: .95, fireRand: .48, superMult: 1.22, dodge: true, bulletDodge: false, leadAim: false, damage: 4, projSpeed: 435, healRate: 8, retreatHp: .32, skinChance: .5 },
+          hard: { id: "hard", label: "HARD", badge: "#ff7266", hp: 112, speedMult: 1.20, aimSpread: .05, fireMin: .62, fireRand: .34, superMult: .80, dodge: true, bulletDodge: true, leadAim: true, damage: 5, projSpeed: 480, healRate: 11, retreatHp: .38, skinChance: .72 },
+          impossible: { id: "impossible", label: "IMPOSSIBLE", badge: "#ff4df0", hp: 142, speedMult: 1.38, aimSpread: .015, fireMin: .36, fireRand: .18, superMult: .52, dodge: true, bulletDodge: true, leadAim: true, damage: 7, projSpeed: 540, healRate: 14, retreatHp: .40, skinChance: .9 }
         };
         const chosenSkill = skillProfiles[selectedDifficulty] || skillProfiles.medium;
         bots = starts.map((pos, i) => {
           const bHeroId = allHeroIds[i % allHeroIds.length];
           const bStats = heroTypes[bHeroId];
           const skill = chosenSkill;
+          const heroSkins = SKIN_CATALOG.filter(s => s.heroId === bHeroId);
+          const skinObj = heroSkins.length && Math.random() < skill.skinChance
+            ? heroSkins[Math.floor(Math.random() * heroSkins.length)] : null;
           return {
-            x: pos.x, y: pos.y, radius: Math.min(20, bStats.radius || 18), health: skill.hp, maxHealth: skill.hp,
-            speed: Math.round((126 + i * 4) * skill.speedMult),
+            x: pos.x, y: pos.y, vx: 0, vy: 0, name: shuffledNames[i % shuffledNames.length],
+            skinId: skinObj ? skinObj.id : null,
+            radius: Math.min(20, bStats.radius || 18), health: skill.hp, maxHealth: skill.hp,
+            speed: Math.round((130 + i * 4) * skill.speedMult),
             heroId: bHeroId, abilityType: bStats.abilityType, ability: bStats.ability, abilityCooldown: bStats.abilityCooldown || 8,
-            abilityTimer: (3.0 + Math.random() * 2.2) * skill.superMult, superAnimation: 0, electroShield: null,
-            skill, color: bStats.color, accent: bStats.accent, angle: Math.atan2(player.y - pos.y, player.x - pos.x),
-            fireTimer: .7 + i * .35, strafe: i % 2 ? 1 : -1, wander: Math.random() * 2,
+            abilityTimer: (2.8 + Math.random() * 2.0) * skill.superMult, superAnimation: 0, electroShield: null,
+            skill, color: skinObj ? skinObj.color : bStats.color, accent: skinObj ? skinObj.accent : bStats.accent,
+            angle: Math.atan2(player.y - pos.y, player.x - pos.x),
+            fireTimer: .65 + i * .3, strafe: i % 2 ? 1 : -1, wander: .6 + Math.random() * 1.4,
+            revealTimer: 0, hidden: false, healing: false, retreating: false,
             lastSeen: { x: player.x, y: player.y }
           };
         });
@@ -3027,7 +3044,7 @@
         hud.hidden = true;
         overlay.hidden = false;
         const eliminated = bots.filter(b => b.health <= 0).length;
-        const diffBonus = selectedDifficulty === "hard" ? 2 : selectedDifficulty === "medium" ? 1 : 0;
+        const diffBonus = selectedDifficulty === "impossible" ? 4 : selectedDifficulty === "hard" ? 2 : selectedDifficulty === "medium" ? 1 : 0;
         const earnedTokens = won ? (40 + diffBonus * 25) : (15 + eliminated * 10);
         const earnedEnergy = won ? (50 + diffBonus * 30) : (20 + eliminated * 10);
         progress.tokens += earnedTokens;
@@ -5634,8 +5651,9 @@
         return selectedMap === "savanna" ? close : !player.hidden || close;
       }
       function canSeeSavannaBot(bot, observer) {
-        return selectedMap !== "savanna" ||
-          !!observer && Math.hypot(observer.x - bot.x, observer.y - bot.y) < 85;
+        const close = !!observer && Math.hypot(observer.x - bot.x, observer.y - bot.y) < 85;
+        if (selectedMap === "savanna") return close;
+        return !bot.hidden || close;
       }
       function updatePlayerHidden() {
         player.hidden = inBush(player) && (selectedMap === "savanna" || player.revealTimer <= 0) &&
@@ -5717,6 +5735,8 @@
         if (controlled) controlled.angle = player.angle;
         if (rc) rc.angle = player.angle;
         player.fireTimer -= dt;
+        player.vx = dt > 0 ? (player.x - previousX) / dt : 0;
+        player.vy = dt > 0 ? (player.y - previousY) / dt : 0;
         player.moving = Math.hypot(player.x - previousX, player.y - previousY) > .001;
         if (player.heroId === "astra" && player.moving) {
           player.trailAngle = Math.atan2((player.y - previousY) * viewTilt, player.x - previousX);
@@ -5751,69 +5771,168 @@
 
         for (const bot of bots) {
           if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
+          const prevBX = bot.x, prevBY = bot.y;
+          bot.revealTimer = Math.max(0, (bot.revealTimer || 0) - dt);
           if (bot.cloudFlight) {
             updateCloudFlight(bot, dt);
             continue;
           }
           if (bot.stun > 0) {
             bot.stun = Math.max(0, bot.stun - dt);
+            bot.vx = 0; bot.vy = 0; bot.healing = false;
             if (selectedMap === "ice") moveOnSurface(bot, 0, 0, dt);
             continue;
           }
-          // Free-for-all: chase the nearest visible fighter, player or rival bot.
+          const skill = bot.skill || { id: "medium", aimSpread: .15, fireMin: 1.0, fireRand: .5, dodge: true, bulletDodge: false, leadAim: false, damage: 4, projSpeed: 430, healRate: 8, retreatHp: .32 };
+          bot.superAnimation = Math.max(0, (bot.superAnimation || 0) - dt);
+          bot.abilityTimer = Math.max(0, (bot.abilityTimer || 0) - dt);
+          // Free-for-all: pick best visible target (closer + low-HP targets prioritized like a real player!).
           const targets = bots.filter(other => other !== bot && other.health > 0 && canSeeSavannaBot(other, bot));
           if (playerAlive && canSeePlayer(bot)) targets.push(player);
-          let target = null, best = Infinity;
+          let target = null, bestScore = Infinity;
           for (const candidate of targets) {
             const d = Math.hypot(candidate.x - bot.x, candidate.y - bot.y);
-            if (d < best) { best = d; target = candidate; }
+            const hpRatio = candidate.health / Math.max(1, candidate.maxHealth);
+            const score = d * (.72 + hpRatio * .38);
+            if (score < bestScore) { bestScore = score; target = candidate; }
           }
-          const seesPlayer = !!target;
+          const seesTarget = !!target;
           if (target === player) bot.lastSeen = { x: player.x, y: player.y };
+          // Tactical retreat & bush-healing when low HP (just like a real player!).
+          const hpFrac = bot.health / Math.max(1, bot.maxHealth);
+          if (skill.retreatHp > 0 && !bot.retreating && hpFrac < skill.retreatHp) bot.retreating = true;
+          else if (bot.retreating && hpFrac > .76) bot.retreating = false;
+          const threatDist = seesTarget ? Math.hypot(target.x - bot.x, target.y - bot.y) : 999;
+          let vx = 0, vy = 0, wantStandStillHeal = false;
+          if (bot.retreating && threatDist > 135) {
+            // Find nearest bush away from threat, or back away if no bush nearby
+            let bestBush = null, bestBScore = Infinity;
+            for (const b of bushes) {
+              const bd = Math.hypot(b.x - bot.x, b.y - bot.y);
+              const td = seesTarget ? Math.hypot(b.x - target.x, b.y - target.y) : 400;
+              if (td < 150) continue;
+              const s = bd - td * .35;
+              if (s < bestBScore) { bestBScore = s; bestBush = b; }
+            }
+            if (bestBush && Math.hypot(bestBush.x - bot.x, bestBush.y - bot.y) < bestBush.radius - 10) {
+              wantStandStillHeal = true;
+            } else if (bestBush) {
+              const bdx = bestBush.x - bot.x, bdy = bestBush.y - bot.y, bd = Math.hypot(bdx, bdy) || 1;
+              vx += bdx / bd; vy += bdy / bd;
+            } else if (seesTarget) {
+              vx -= (target.x - bot.x) / threatDist; vy -= (target.y - bot.y) / threatDist;
+            }
+          }
           const goal = target || (playerAlive ? bot.lastSeen : { x: 750, y: 470 });
           const dx = goal.x - bot.x, dy = goal.y - bot.y;
           const distance = Math.hypot(dx, dy) || 1;
           bot.angle = Math.atan2(dy, dx);
           bot.wander -= dt;
-          let vx = 0, vy = 0;
-          if (distance > (seesPlayer ? 285 : 24)) { vx += dx / distance; vy += dy / distance; }
-          else if (seesPlayer && distance < 170) { vx -= dx / distance * .8; vy -= dy / distance * .8; }
-          const skill = bot.skill || { aimSpread: .15, fireMin: 1.0, fireRand: .5, dodge: true };
-          bot.superAnimation = Math.max(0, (bot.superAnimation || 0) - dt);
-          bot.abilityTimer = Math.max(0, (bot.abilityTimer || 0) - dt);
-          if (seesPlayer) {
-            const strafeMult = skill.id === "hard" ? .62 : skill.id === "easy" ? .28 : .45;
-            vx += Math.cos(bot.angle + Math.PI / 2) * bot.strafe * strafeMult;
-            vy += Math.sin(bot.angle + Math.PI / 2) * bot.strafe * strafeMult;
-            if (skill.id === "hard" && bot.wander <= 0) {
-              bot.strafe = -bot.strafe;
-              bot.wander = .85 + Math.random() * 1.1;
+          if (bot.wander <= 0) {
+            if (Math.random() < .68) bot.strafe = -bot.strafe;
+            bot.wander = skill.id === "impossible" ? (.45 + Math.random() * .65) : skill.id === "hard" ? (.65 + Math.random() * .95) : (1.0 + Math.random() * 1.4);
+          }
+          const hasLOS = seesTarget && raycastWall(bot.x, bot.y, bot.angle, distance - 12) >= distance - 20;
+          if (!wantStandStillHeal && !(bot.retreating && threatDist > 135)) {
+            const prefDist = skill.id === "impossible" ? 265 : 285;
+            if (distance > (seesTarget ? prefDist : 28)) { vx += dx / distance; vy += dy / distance; }
+            else if (seesTarget && distance < 175) { vx -= dx / distance * .82; vy -= dy / distance * .82; }
+            if (seesTarget) {
+              const strafeMult = skill.id === "impossible" ? .78 : skill.id === "hard" ? .65 : skill.id === "easy" ? .28 : .48;
+              vx += Math.cos(bot.angle + Math.PI / 2) * bot.strafe * strafeMult;
+              vy += Math.sin(bot.angle + Math.PI / 2) * bot.strafe * strafeMult;
+            }
+            // Wall-aware steering: slide around walls blocking path to target!
+            if (seesTarget && !hasLOS) {
+              vx += Math.cos(bot.angle + Math.PI / 2) * bot.strafe * 1.1;
+              vy += Math.sin(bot.angle + Math.PI / 2) * bot.strafe * 1.1;
             }
           }
-          let norm = Math.hypot(vx, vy) || 1;
-          // Medium & Hard bots steer around lava streams and plasma craters.
-          if (skill.dodge && lavaStreams.length && !onLavaStream(bot.x, bot.y) && onLavaStream(bot.x + vx / norm * 45, bot.y + vy / norm * 45)) {
-            const side = onLavaStream(bot.x - vy / norm * 45, bot.y + vx / norm * 45) ? -1 : 1;
-            [vx, vy] = [-vy * side, vx * side];
-            norm = Math.hypot(vx, vy) || 1;
+          // Real-player projectile dodging (Hard & Impossible bots sidestep incoming shots!).
+          if (skill.bulletDodge) {
+            let dodgeX = 0, dodgeY = 0;
+            const senseRange = skill.id === "impossible" ? 240 : 185;
+            for (const p of projectiles) {
+              if (p.source === bot) continue;
+              const rx = bot.x - p.x, ry = bot.y - p.y;
+              const pd = Math.hypot(rx, ry);
+              if (pd > senseRange || pd < 4) continue;
+              const pSpeed = Math.hypot(p.vx, p.vy) || 1;
+              const pvX = p.vx / pSpeed, pvY = p.vy / pSpeed;
+              const ahead = rx * pvX + ry * pvY;
+              if (ahead < 0) continue; // moving away
+              const perp = rx * (-pvY) + ry * pvX;
+              if (Math.abs(perp) < bot.radius + p.radius + (skill.id === "impossible" ? 30 : 20)) {
+                const dir = perp >= 0 ? 1 : -1;
+                const weight = (1 - pd / senseRange) * (skill.id === "impossible" ? 2.6 : 1.7);
+                dodgeX += (-pvY) * dir * weight;
+                dodgeY += pvX * dir * weight;
+                wantStandStillHeal = false;
+              }
+            }
+            if (dodgeX || dodgeY) { vx += dodgeX; vy += dodgeY; }
           }
-          const hotVent = skill.dodge && vents.find(v => v.state !== "idle" && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + 45);
-          if (hotVent) {
-            vx = bot.x - hotVent.x; vy = bot.y - hotVent.y;
-            norm = Math.hypot(vx, vy) || 1;
+          let norm = Math.hypot(vx, vy);
+          if (norm > .01 && !wantStandStillHeal) {
+            // Steer around walls directly ahead
+            const aheadX = bot.x + (vx / norm) * (bot.radius + 16);
+            const aheadY = bot.y + (vy / norm) * (bot.radius + 16);
+            if (walls.some(w => collidesCircleRect(aheadX, aheadY, bot.radius * .8, w))) {
+              const lx = -vy / norm, ly = vx / norm;
+              const leftBlocked = walls.some(w => collidesCircleRect(bot.x + lx * 28, bot.y + ly * 28, bot.radius * .8, w));
+              const side = leftBlocked ? -1 : 1;
+              vx = lx * side; vy = ly * side;
+              norm = 1;
+            }
+            // Steer around lava streams and plasma craters.
+            if (skill.dodge && lavaStreams.length && !onLavaStream(bot.x, bot.y) && onLavaStream(bot.x + vx / norm * 45, bot.y + vy / norm * 45)) {
+              const side = onLavaStream(bot.x - vy / norm * 45, bot.y + vx / norm * 45) ? -1 : 1;
+              [vx, vy] = [-vy * side, vx * side];
+              norm = Math.hypot(vx, vy) || 1;
+            }
+            const hotVent = skill.dodge && vents.find(v => v.state !== "idle" && Math.hypot(bot.x - v.x, bot.y - v.y) < v.radius + 45);
+            if (hotVent) {
+              vx = bot.x - hotVent.x; vy = bot.y - hotVent.y;
+              norm = Math.hypot(vx, vy) || 1;
+            }
+            moveOnSurface(bot, vx / norm * bot.speed * dt, vy / norm * bot.speed * dt, dt);
+          } else if (selectedMap === "ice") {
+            moveOnSurface(bot, 0, 0, dt);
           }
-          moveOnSurface(bot, vx / norm * bot.speed * dt, vy / norm * bot.speed * dt, dt);
-          bot.moving = Math.hypot(vx, vy) > .01;
+          bot.vx = dt > 0 ? (bot.x - prevBX) / dt : 0;
+          bot.vy = dt > 0 ? (bot.y - prevBY) / dt : 0;
+          bot.moving = Math.hypot(bot.x - prevBX, bot.y - prevBY) > .05;
+          // Stand-still healing (just like the player!)
+          bot.healing = !bot.moving && !bot.burning && !(bot.poison > 0) && !(bot.slimeStuck > 0) && bot.health < bot.maxHealth;
+          if (bot.healing) bot.health = Math.min(bot.maxHealth, bot.health + (skill.healRate || 8) * dt);
+          // Real-player bush stealth for bots
+          bot.hidden = inBush(bot) && (selectedMap === "savanna" || bot.revealTimer <= 0) &&
+            !(playerAlive && Math.hypot(player.x - bot.x, player.y - bot.y) < 85);
           bot.fireTimer -= dt;
-          const superRange = bot.abilityType === "grove" ? 999 : bot.abilityType === "electroShield" || bot.abilityType === "nova" || bot.abilityType === "slam" ? 240 : 480;
-          if (bot.abilityTimer <= 0 && seesPlayer && distance < superRange && !(bot.slimeStuck > 0)) {
+          const superRange = bot.abilityType === "grove" ? 999 : bot.abilityType === "electroShield" || bot.abilityType === "nova" || bot.abilityType === "slam" || bot.abilityType === "gravitySlam" ? 235 : 480;
+          if (bot.abilityTimer <= 0 && seesTarget && distance < superRange && !(bot.slimeStuck > 0) && (hasLOS || bot.abilityType === "grove" || bot.abilityType === "electroShield")) {
             if (bot.abilityType !== "grove" || bot.health < bot.maxHealth * .78 || distance < 130) {
+              bot.revealTimer = 1.2;
+              bot.hidden = false;
               useBotSuper(bot, target, distance);
             }
           }
-          if (bot.fireTimer <= 0 && seesPlayer && distance < 620) {
-            const aim = bot.angle + (Math.random() - .5) * skill.aimSpread;
-            shoot({ ...bot, damage: 4, projectileSpeed: skill.id === "hard" ? 465 : 420, source: bot }, aim, false);
+          const canBounce = bot.heroId === "boo" || bot.heroId === "scrapz";
+          if (bot.fireTimer <= 0 && seesTarget && distance < 630 && (hasLOS || canBounce) && !wantStandStillHeal) {
+            const pSpeed = skill.projSpeed || 430;
+            let aim = bot.angle;
+            // Predictive lead-aiming for Hard & Impossible bots!
+            if (skill.leadAim && target && (target.vx || target.vy)) {
+              const tFlight = Math.min(.75, distance / pSpeed);
+              const leadMult = skill.id === "impossible" ? .92 : .65;
+              const predX = target.x + (target.vx || 0) * tFlight * leadMult;
+              const predY = target.y + (target.vy || 0) * tFlight * leadMult;
+              aim = Math.atan2(predY - bot.y, predX - bot.x);
+            }
+            aim += (Math.random() - .5) * skill.aimSpread;
+            bot.revealTimer = 1.1;
+            bot.hidden = false;
+            shoot({ ...bot, damage: skill.damage || 4, projectileSpeed: pSpeed, source: bot }, aim, false);
             bot.fireTimer = skill.fireMin + Math.random() * skill.fireRand;
           }
         }
@@ -6342,7 +6461,7 @@
       function drawVictoryBanner() {
         if (mode !== "victory") return;
         const v = victory, info = victoryInfo[v.heroId], hero = heroTypes[v.heroId];
-        const name = v.playerWon ? (playerName || hero.name) : `Rival ${hero.name}`;
+        const name = v.playerWon ? (playerName || hero.name) : (v.winner?.name || hero.name);
         const appear = Math.min(1, v.time * 2.5);
         const { width, height } = screen;
         const bw = Math.min(width - 28, 620), bx = Math.round((width - bw) / 2), by = height - 122;
@@ -9271,7 +9390,7 @@
           ctx.fillRect(-25, -54, 50 * Math.max(0, 1 - perch.remaining / perch.total), 3);
         }
         ctx.restore();
-        if (!isBot && entity.healing) {
+        if (entity.healing) {
           ctx.fillStyle = "#e2ffbc";
           const healY = entity.y - entity.radius - 26 - Math.sin(elapsed * 4) * 4;
           ctx.fillRect(entity.x - 5, healY - 2, 10, 4);
@@ -9315,20 +9434,21 @@
             ctx.fillRect(visualX - w / 2, sy, w * Math.min(1, entity.shield / maxShield), 4 / viewTilt);
           }
         }
-        if (isBot && entity.skill) {
-          const tagY = visualY - (entity.shield > 0 ? 70 : 63) / viewTilt;
+        if (isBot && (entity.name || entity.skill)) {
+          const botLabel = entity.name || entity.skill.label;
+          const tagY = visualY - (entity.shield > 0 ? 71 : 64) / viewTilt;
           ctx.save();
           ctx.translate(visualX, tagY);
           ctx.scale(1, 1 / viewTilt);
-          ctx.font = '900 10px "Courier New", monospace';
+          ctx.font = '900 11px "Courier New", monospace';
           ctx.textAlign = "center";
           ctx.fillStyle = "#0b1220";
-          ctx.fillText(entity.skill.label, 1, 1);
-          ctx.fillText(entity.skill.label, -1, 1);
-          ctx.fillText(entity.skill.label, 1, -1);
-          ctx.fillText(entity.skill.label, -1, -1);
-          ctx.fillStyle = entity.skill.badge;
-          ctx.fillText(entity.skill.label, 0, 0);
+          ctx.fillText(botLabel, 1, 1);
+          ctx.fillText(botLabel, -1, 1);
+          ctx.fillText(botLabel, 1, -1);
+          ctx.fillText(botLabel, -1, -1);
+          ctx.fillStyle = entity.skill?.id === "impossible" ? "#ff7ae8" : "#e6f4ff";
+          ctx.fillText(botLabel, 0, 0);
           ctx.restore();
         }
         if (!isBot && playerName) {
