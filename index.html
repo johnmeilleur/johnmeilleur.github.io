@@ -232,29 +232,151 @@
     .fighter-name { display: block; margin-top: 2px; font-size: 13px; font-weight: 900; }
     .fighter-role { display: block; margin-top: 1px; color: #ffd369; font-size: 8.5px; font-weight: 850; letter-spacing: .1em; text-transform: uppercase; }
     .fighter-detail, .fighter-ability { display: none; }
-    .maps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); flex: 1; min-height: 0; gap: 6px; margin: 0 0 8px; }
-    .map-choice {
-      display: flex; align-items: center; justify-content: center; min-width: 0; gap: 8px; padding: 7px 8px; border: 1px solid #ffffff20; border-radius: 12px;
-      color: #f6f7fb; background: #1d2b40; font: inherit; text-align: left; cursor: pointer;
+    .maps {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+      margin: 2px 0 8px;
     }
-    .map-choice.selected { border-color: #7fe3ff; background: #1f3b52; box-shadow: inset 0 0 0 1px #7fe3ff55; }
-    .map-swatch { flex: none; width: 32px; height: 24px; border-radius: 6px; image-rendering: pixelated; }
-    .map-swatch.meadow { background: linear-gradient(90deg, #9fbe76 0 40%, #d6bb86 40% 60%, #6e9b55 60%); }
-    .map-swatch.reef { background: linear-gradient(90deg, #2c8fb7 0 35%, #ff7f8f 35% 55%, #39a9cf 55%); }
-    .map-swatch.volcano { background: linear-gradient(90deg, #3a2c2c 0 35%, #ff6a1f 35% 55%, #4a3634 55%); }
-    .map-swatch.moon { background: radial-gradient(circle at 50% 55%, #6ff3ff 0 18%, #5b5f6e 20% 32%, #a9adb8 34%), #a9adb8; }
-    .map-swatch.ring { background: linear-gradient(0deg, #df4c57 0 15%, #dcecf3 15% 30%, #408ac4 30% 85%, #df4c57 85%); }
-    .map-swatch.savanna { background: repeating-linear-gradient(105deg, #a77728 0 4px, #d6b455 4px 8px, #8b792d 8px 11px); }
-    .map-swatch.ice { background: linear-gradient(135deg, #eafaff 0 35%, #79d5ed 35% 65%, #b8edfa 65%); }
-    .map-swatch.sky { background: radial-gradient(ellipse at 50% 60%, #fff 0 30%, transparent 32%), #79cffa; }
-    .map-swatch.castle { background: radial-gradient(circle at 50% 55%, #d65cff 0 18%, #342952 22% 45%, #1c182c 47%); }
-    .map-swatch.ironcity { background: linear-gradient(135deg, #4b4e61 0 42%, #ff4747 44% 56%, #ffcf4a 58% 66%, #393c4d 68%); }
-    .map-swatch.lab { background: linear-gradient(90deg, #ff4d5a 0 25%, #4df58c 25% 50%, #38cfff 50% 75%, #a8ff3e 75%); }
-    .map-swatch.slime { background: radial-gradient(circle at 35% 40%, #d4ff80 0 18%, #6be830 22% 58%, #2e8c22 62%); }
-    .map-swatch.haunted { background: radial-gradient(circle at 50% 45%, #e8ecff 0 14%, #5d477a 22% 56%, #1b1329 62%); }
-    .map-swatch.mall { background: linear-gradient(180deg, #7be0f5 0 38%, #f5c962 38% 46%, #f2e4d0 46% 100%); }
-    .map-name { display: block; font-size: 13px; font-weight: 900; }
-    .map-detail { display: block; color: #a9bad0; font-size: 10px; }
+    .maps[hidden] { display: none; }
+    .maps-track {
+      display: flex;
+      flex-wrap: nowrap;
+      align-items: stretch;
+      gap: 12px;
+      width: 100%;
+      height: 100%;
+      min-height: 208px;
+      max-height: 250px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scroll-snap-type: x proximity;
+      padding: 10px 36px 12px;
+      scrollbar-width: thin;
+      scrollbar-color: #ffd36966 #152236;
+      -webkit-overflow-scrolling: touch;
+      mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+      -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 32px, #000 calc(100% - 32px), transparent 100%);
+    }
+    .maps-track::-webkit-scrollbar { height: 6px; }
+    .maps-track::-webkit-scrollbar-track { background: #131f31; border-radius: 99px; }
+    .maps-track::-webkit-scrollbar-thumb { background: #ffd36966; border-radius: 99px; }
+    .maps-track::-webkit-scrollbar-thumb:hover { background: #ffd369aa; }
+    .maps-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 4;
+      width: 30px;
+      height: 54px;
+      border: 1px solid #ffffff2e;
+      border-radius: 10px;
+      background: rgba(16, 25, 40, .88);
+      color: #f6f7fb;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px #0006;
+      transition: background .15s, transform .15s, opacity .15s;
+    }
+    .maps-arrow:hover { background: #2b4161; border-color: #ffd36999; color: #ffd369; }
+    .maps-arrow.prev { left: 2px; }
+    .maps-arrow.next { right: 2px; }
+    .maps-arrow:disabled { opacity: .25; pointer-events: none; }
+    .map-choice {
+      position: relative;
+      flex: 0 0 144px;
+      height: 100%;
+      min-height: 186px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 0;
+      border: 2px solid #ffffff24;
+      border-radius: 14px;
+      overflow: hidden;
+      color: #f6f7fb;
+      background: #162235;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      scroll-snap-align: start;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .35);
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
+    }
+    .map-choice:hover {
+      transform: translateY(-5px);
+      border-color: #ffffff66;
+      box-shadow: 0 14px 26px rgba(0, 0, 0, .48);
+    }
+    .map-choice.selected {
+      transform: translateY(-6px);
+      border-color: #ffd369;
+      box-shadow: 0 0 0 2px #ffd36955, 0 14px 30px rgba(0, 0, 0, .55);
+    }
+    .map-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    .map-choice::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 15, 28, .12) 0%, rgba(10, 15, 28, .08) 44%, rgba(10, 15, 28, .86) 74%, rgba(10, 15, 28, .97) 100%);
+      pointer-events: none;
+    }
+    .map-tag {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      z-index: 2;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(12, 18, 32, .78);
+      border: 1px solid #ffffff2b;
+      color: #ffd369;
+      font-size: 8.5px;
+      font-weight: 900;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    .map-choice.selected::before {
+      content: "✓";
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      z-index: 3;
+      width: 20px;
+      height: 20px;
+      border-radius: 99px;
+      background: #ffd369;
+      color: #161c2a;
+      font-size: 12px;
+      font-weight: 950;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 2px 8px #0006;
+    }
+    .map-info {
+      position: relative;
+      z-index: 2;
+      padding: 10px 10px 11px;
+      pointer-events: none;
+    }
+    .map-name { display: block; font-size: 13.5px; font-weight: 900; line-height: 1.15; text-shadow: 0 1px 4px #000a; }
+    .map-detail { display: block; margin-top: 3px; color: #c7d6ea; font-size: 10px; line-height: 1.25; }
     .menu-actions { position: relative; }
     .refresh-button {
       position: absolute; right: 0; top: 0; height: 100%; min-width: 40px;
@@ -363,31 +485,30 @@
       .fighter-name { margin: 0; font-size: 12px; }
       .fighter-role { font-size: 8px; }
       .maps, .fighters { gap: 5px; margin-bottom: 6px; }
-      .map-choice { padding: 5px; gap: 5px; }
-      .map-swatch { width: 26px; height: 22px; }
-      .map-name { font-size: 11px; }
+      .maps-track { min-height: 150px; padding: 6px 32px 8px; gap: 9px; }
+      .map-choice { flex: 0 0 120px; min-height: 138px; }
+      .map-name { font-size: 12px; }
       .map-detail { font-size: 9px; }
       .primary { padding: 7px 14px; font-size: 12px; }
     }
     @container (max-height: 280px) {
-      .eyebrow, .fighter-role, .map-detail { display: none; }
+      .eyebrow, .fighter-role, .map-detail, .map-tag { display: none; }
       .picker-tab { padding: 4px 10px; }
       .fighter-art { width: 25px; height: 25px; }
+      .maps-track { min-height: 96px; }
+      .map-choice { flex: 0 0 100px; min-height: 84px; }
       .primary { padding: 5px 12px; }
     }
     @container (max-height: 200px) {
       .fighters { grid-template-columns: repeat(14, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
-      .maps { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); }
       .fighter { padding: 3px 1px; }
       .fighter-art { width: 20px; height: 20px; }
       .fighter-name { font-size: 7px; max-width: 100%; overflow-wrap: anywhere; }
-      .map-name { font-size: 8px; overflow-wrap: anywhere; }
-      .map-swatch { display: none; }
-      .map-choice { text-align: center; }
+      .map-name { font-size: 9px; overflow-wrap: anywhere; }
     }
     @container (max-width: 500px) {
-      .map-choice { flex-direction: column; gap: 4px; text-align: center; }
-      .map-detail { display: none; }
+      .maps-track { padding: 8px 28px 10px; gap: 8px; }
+      .map-choice { flex: 0 0 124px; }
     }
   </style>
 </head>
@@ -522,20 +643,24 @@
             </button>
           </div>
           <div class="maps" id="maps" hidden>
-            <button class="map-choice selected" data-map="meadow"><span class="map-swatch meadow"></span><span><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
-            <button class="map-choice" data-map="reef"><span class="map-swatch reef"></span><span><span class="map-name">Coral Reef</span><span class="map-detail">Rogue waves · seaweed cover</span></span></button>
-            <button class="map-choice" data-map="volcano"><span class="map-swatch volcano"></span><span><span class="map-name">Magma Peak</span><span class="map-detail">Lava streams · eruptions</span></span></button>
-            <button class="map-choice" data-map="moon"><span class="map-swatch moon"></span><span><span class="map-name">Lunar Base</span><span class="map-detail">Craters erupt plasma</span></span></button>
-            <button class="map-choice" data-map="ring"><span class="map-swatch ring"></span><span><span class="map-name">Boxing Ring</span><span class="map-detail">Ropes launch you to center</span></span></button>
-            <button class="map-choice" data-map="savanna"><span class="map-swatch savanna"></span><span><span class="map-name">Savanna</span><span class="map-detail">Tall grass everywhere · stone walls</span></span></button>
-            <button class="map-choice" data-map="ice"><span class="map-swatch ice"></span><span><span class="map-name">Frostbite Fields</span><span class="map-detail">Slippery ice · frozen walls</span></span></button>
-            <button class="map-choice" data-map="sky"><span class="map-swatch sky"></span><span><span class="map-name">Cloudtop Sky</span><span class="map-detail">Clouds bounce you around</span></span></button>
-            <button class="map-choice" data-map="castle"><span class="map-swatch castle"></span><span><span class="map-name">Shadow Castle</span><span class="map-detail">Dark knights patrol & slash</span></span></button>
-            <button class="map-choice" data-map="ironcity"><span class="map-swatch ironcity"></span><span><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
-            <button class="map-choice" data-map="lab"><span class="map-swatch lab"></span><span><span class="map-name">Potion Lab</span><span class="map-detail">Touch shelves · falling potions</span></span></button>
-            <button class="map-choice" data-map="slime"><span class="map-swatch slime"></span><span><span class="map-name">Slime Pit</span><span class="map-detail">Slow slime · sticky 3s walls</span></span></button>
-            <button class="map-choice" data-map="haunted"><span class="map-swatch haunted"></span><span><span class="map-name">Haunted House</span><span class="map-detail">Sticky cobwebs slow you down</span></span></button>
-            <button class="map-choice" data-map="mall"><span class="map-swatch mall"></span><span><span class="map-name">Shopping Mall</span><span class="map-detail">Escalators to 2nd floor</span></span></button>
+            <button type="button" class="maps-arrow prev" id="maps-prev" aria-label="Scroll maps left">‹</button>
+            <div class="maps-track" id="maps-track">
+              <button class="map-choice selected" data-map="meadow"><canvas class="map-art" data-map-art="meadow" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">CLASSIC</span><span class="map-info"><span class="map-name">Sunny Meadow</span><span class="map-detail">Stone walls · hiding bushes</span></span></button>
+              <button class="map-choice" data-map="reef"><canvas class="map-art" data-map-art="reef" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">WAVES</span><span class="map-info"><span class="map-name">Coral Reef</span><span class="map-detail">Rogue waves · seaweed cover</span></span></button>
+              <button class="map-choice" data-map="volcano"><canvas class="map-art" data-map-art="volcano" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">ERUPTIONS</span><span class="map-info"><span class="map-name">Magma Peak</span><span class="map-detail">Lava streams · eruptions</span></span></button>
+              <button class="map-choice" data-map="moon"><canvas class="map-art" data-map-art="moon" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">PLASMA</span><span class="map-info"><span class="map-name">Lunar Base</span><span class="map-detail">Craters erupt plasma</span></span></button>
+              <button class="map-choice" data-map="ring"><canvas class="map-art" data-map-art="ring" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">BOUNCE</span><span class="map-info"><span class="map-name">Boxing Ring</span><span class="map-detail">Ropes launch you to center</span></span></button>
+              <button class="map-choice" data-map="savanna"><canvas class="map-art" data-map-art="savanna" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">STEALTH</span><span class="map-info"><span class="map-name">Savanna</span><span class="map-detail">Tall grass everywhere · stone walls</span></span></button>
+              <button class="map-choice" data-map="ice"><canvas class="map-art" data-map-art="ice" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">SLIPPERY</span><span class="map-info"><span class="map-name">Frostbite Fields</span><span class="map-detail">Slippery ice · frozen walls</span></span></button>
+              <button class="map-choice" data-map="sky"><canvas class="map-art" data-map-art="sky" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">SKY JUMP</span><span class="map-info"><span class="map-name">Cloudtop Sky</span><span class="map-detail">Clouds bounce you around</span></span></button>
+              <button class="map-choice" data-map="castle"><canvas class="map-art" data-map-art="castle" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">KNIGHTS</span><span class="map-info"><span class="map-name">Shadow Castle</span><span class="map-detail">Dark knights patrol & slash</span></span></button>
+              <button class="map-choice" data-map="ironcity"><canvas class="map-art" data-map-art="ironcity" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">LASERS</span><span class="map-info"><span class="map-name">Iron City</span><span class="map-detail">4 drones link laser webs</span></span></button>
+              <button class="map-choice" data-map="lab"><canvas class="map-art" data-map-art="lab" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">POTIONS</span><span class="map-info"><span class="map-name">Potion Lab</span><span class="map-detail">Touch shelves · falling potions</span></span></button>
+              <button class="map-choice" data-map="slime"><canvas class="map-art" data-map-art="slime" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">STICKY 3S</span><span class="map-info"><span class="map-name">Slime Pit</span><span class="map-detail">Slow slime · sticky 3s walls</span></span></button>
+              <button class="map-choice" data-map="haunted"><canvas class="map-art" data-map-art="haunted" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">COBWEBS</span><span class="map-info"><span class="map-name">Haunted House</span><span class="map-detail">Sticky cobwebs slow you down</span></span></button>
+              <button class="map-choice" data-map="mall"><canvas class="map-art" data-map-art="mall" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">2 FLOORS</span><span class="map-info"><span class="map-name">Shopping Mall</span><span class="map-detail">Escalators to 2nd floor</span></span></button>
+            </div>
+            <button type="button" class="maps-arrow next" id="maps-next" aria-label="Scroll maps right">›</button>
           </div>
           <div class="friends-panel" id="friends-panel" hidden>
             <div class="friend-search-row">
@@ -2108,7 +2233,34 @@
         mapTab.setAttribute("aria-pressed", String(map));
         if (friendsTab) friendsTab.setAttribute("aria-pressed", String(friends));
         if (friends) fetchRealPlayers();
+        if (map) {
+          requestAnimationFrame(() => {
+            const sel = mapsEl.querySelector(".map-choice.selected");
+            if (sel) sel.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+            syncMapArrows();
+          });
+        }
         updatePickerDescription(which);
+      }
+      const mapsTrack = document.getElementById("maps-track");
+      const mapsPrev = document.getElementById("maps-prev");
+      const mapsNext = document.getElementById("maps-next");
+      function syncMapArrows() {
+        if (!mapsTrack || !mapsPrev || !mapsNext) return;
+        mapsPrev.disabled = mapsTrack.scrollLeft <= 4;
+        mapsNext.disabled = mapsTrack.scrollLeft + mapsTrack.clientWidth >= mapsTrack.scrollWidth - 4;
+      }
+      if (mapsTrack && mapsPrev && mapsNext) {
+        mapsPrev.addEventListener("click", () => mapsTrack.scrollBy({ left: -312, behavior: "smooth" }));
+        mapsNext.addEventListener("click", () => mapsTrack.scrollBy({ left: 312, behavior: "smooth" }));
+        mapsTrack.addEventListener("scroll", syncMapArrows, { passive: true });
+        mapsTrack.addEventListener("wheel", event => {
+          if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+            event.preventDefault();
+            mapsTrack.scrollLeft += event.deltaY * 1.4;
+          }
+        }, { passive: false });
+        window.addEventListener("resize", syncMapArrows);
       }
       fighterTab.addEventListener("click", () => showPicker("fighter"));
       mapTab.addEventListener("click", () => showPicker("map"));
@@ -7633,7 +7785,188 @@
         else drawWorld();
         requestAnimationFrame(frame);
       }
+      function drawMapCards() {
+        document.querySelectorAll("[data-map-art]").forEach(cardCanvas => {
+          const mapId = cardCanvas.dataset.mapArt;
+          const c = cardCanvas.getContext("2d");
+          c.imageSmoothingEnabled = false;
+          const W = cardCanvas.width, H = cardCanvas.height;
+          c.clearRect(0, 0, W, H);
+          const rect = (x, y, w, h, col) => { c.fillStyle = col; c.fillRect(x, y, w, h); };
+
+          if (mapId === "meadow") {
+            rect(0, 0, W, 62, "#73c9ff"); rect(0, 44, W, 22, "#a3e0ff");
+            rect(18, 16, 36, 12, "#ffffff"); rect(24, 10, 22, 10, "#ffffff");
+            rect(92, 24, 34, 10, "#ffffff"); rect(98, 18, 20, 8, "#ffffff");
+            rect(0, 62, W, H - 62, "#7db557");
+            for (let y = 62; y < H; y += 16) for (let x = 0; x < W; x += 16) if (((x + y) / 16 | 0) % 2 === 0) rect(x, y, 16, 16, "#94c96b");
+            // Stone ruin wall
+            rect(20, 82, 54, 34, "#2b2118"); rect(24, 86, 46, 26, "#cfa974"); rect(24, 86, 46, 8, "#ebd19d"); rect(24, 102, 46, 10, "#8a7051");
+            // Berry bush
+            rect(84, 96, 40, 28, "#1c381f"); rect(88, 100, 32, 20, "#4e8c3e"); rect(92, 94, 24, 14, "#7cc255");
+            rect(96, 102, 4, 4, "#ffdf78"); rect(108, 108, 4, 4, "#ff82a9");
+          } else if (mapId === "reef") {
+            rect(0, 0, W, H, "#16789e");
+            for (let y = 0; y < H; y += 22) rect(0, y, W, 10, "#1d8db5");
+            // Cresting rogue wave
+            rect(0, 56, W, 18, "#4bd8f5"); rect(0, 52, W, 8, "#d9fbff");
+            for (let x = 6; x < W; x += 18) rect(x, 48, 10, 6, "#ffffff");
+            // Pink & orange coral pillars
+            rect(16, 86, 28, 46, "#4d1a2c"); rect(20, 90, 20, 38, "#ff6f8d"); rect(24, 90, 8, 14, "#ffb8c7");
+            rect(96, 82, 32, 50, "#4d2316"); rect(100, 86, 24, 42, "#ff9752"); rect(104, 86, 8, 14, "#ffd4a8");
+            // Bubbles
+            rect(64, 34, 6, 6, "#b8f7ff"); rect(76, 84, 8, 8, "#b8f7ff"); rect(58, 110, 5, 5, "#ffffff");
+          } else if (mapId === "volcano") {
+            rect(0, 0, W, H, "#1f1216");
+            rect(0, 0, W, 56, "#3b1718");
+            // Erupting volcano silhouette
+            for (let i = 0; i < 6; i++) rect(26 - i * 4, 36 + i * 10, 92 + i * 8, 12, "#2b1d20");
+            rect(54, 34, 36, 12, "#ff6a1f"); rect(60, 30, 24, 8, "#ffe066");
+            // Magma fountain & lava river
+            rect(66, 10, 12, 24, "#ff6a1f"); rect(54, 16, 8, 10, "#ffe066"); rect(84, 14, 8, 12, "#ff9933");
+            rect(56, 46, 28, 96, "#ff5514"); rect(64, 46, 12, 96, "#ffd24d");
+          } else if (mapId === "moon") {
+            rect(0, 0, W, 62, "#070917");
+            for (const [sx, sy] of [[18,16],[44,28],[78,14],[114,22],[128,44],[30,44]]) rect(sx, sy, 4, 4, "#ffffff");
+            // Ringed planet
+            rect(98, 14, 24, 24, "#5d7ce6"); rect(90, 24, 40, 4, "#9ef0ff");
+            // Moon surface + glowing plasma crater
+            rect(0, 62, W, H - 62, "#8f95a6");
+            rect(0, 62, W, 8, "#b7bdcc");
+            rect(34, 92, 76, 36, "#4e5363"); rect(44, 98, 56, 24, "#1e2738");
+            rect(54, 102, 36, 16, "#5cf2ff"); rect(64, 62, 16, 48, "#7efaff"); rect(68, 50, 8, 60, "#ffffff");
+          } else if (mapId === "ring") {
+            rect(0, 0, W, 52, "#141b33");
+            rect(28, 0, 18, 52, "rgba(255,235,140,.18)"); rect(98, 0, 18, 52, "rgba(120,220,255,.18)");
+            // Blue canvas mat & ring ropes
+            rect(0, 52, W, H - 52, "#3982bd");
+            rect(14, 66, W - 28, 84, "#4b97d4");
+            rect(0, 56, W, 6, "#df4c57"); rect(0, 68, W, 6, "#eef6fc"); rect(0, 80, W, 6, "#df4c57");
+            // Corner posts
+            rect(4, 44, 14, 66, "#222940"); rect(6, 46, 10, 16, "#df4c57");
+            rect(W - 18, 44, 14, 66, "#222940"); rect(W - 16, 46, 10, 16, "#3898ff");
+            // Center star emblem
+            rect(64, 100, 16, 16, "#ffd369"); rect(68, 96, 8, 24, "#ffd369");
+          } else if (mapId === "savanna") {
+            rect(0, 0, W, 56, "#f09443"); rect(0, 32, W, 24, "#f7c259");
+            rect(94, 16, 26, 26, "#fff0a6");
+            // Acacia tree silhouette
+            rect(34, 34, 8, 30, "#4a2c1a"); rect(14, 24, 48, 12, "#594a22"); rect(22, 18, 32, 8, "#70602b");
+            // Tall golden striped savanna grass
+            rect(0, 56, W, H - 56, "#c49c3d");
+            for (let x = 0; x < W; x += 12) {
+              rect(x, 64, 6, 76, "#deb854");
+              rect(x + 4, 72, 4, 68, "#9c7524");
+            }
+          } else if (mapId === "ice") {
+            rect(0, 0, W, 56, "#2a567a");
+            rect(10, 12, 124, 10, "#5cf2c8"); rect(24, 24, 96, 8, "#70c8ff");
+            // Gleaming ice rink + crystal walls
+            rect(0, 56, W, H - 56, "#9ce8fa");
+            rect(16, 62, 18, 72, "#e8fdff"); rect(78, 66, 24, 68, "#d4f9ff");
+            // Jagged frozen crystal spires
+            rect(20, 48, 26, 56, "#1f4969"); rect(24, 52, 18, 48, "#58c9f0"); rect(28, 44, 10, 26, "#dffaff");
+            rect(96, 54, 28, 52, "#1f4969"); rect(100, 58, 20, 44, "#58c9f0"); rect(104, 48, 12, 24, "#dffaff");
+          } else if (mapId === "sky") {
+            rect(0, 0, W, H, "#57b8f5");
+            rect(0, 0, W, 54, "#3b9de0");
+            rect(102, 14, 24, 24, "#ffe670");
+            // Fluffy bounce clouds
+            const cloud = (cx, cy, cw) => {
+              rect(cx - 2, cy + 8, cw + 4, 18, "#2b6e9e");
+              rect(cx, cy + 6, cw, 18, "#d9f3ff");
+              rect(cx + 8, cy, cw - 16, 16, "#ffffff");
+              rect(cx + 4, cy + 6, cw - 8, 10, "#ffffff");
+            };
+            cloud(14, 52, 56); cloud(74, 82, 58); cloud(26, 108, 64);
+          } else if (mapId === "castle") {
+            rect(0, 0, W, H, "#1a142e");
+            rect(96, 14, 26, 26, "#e6dcff"); rect(102, 14, 20, 22, "#1a142e");
+            // Castle battlements
+            for (let x = 0; x < W; x += 24) rect(x, 42, 14, 18, "#2f274d");
+            rect(0, 56, W, H - 56, "#251e3d");
+            // Patrol Dark Knight with glowing purple eyes & sword
+            rect(54, 68, 36, 48, "#0f0a1c"); rect(58, 72, 28, 40, "#3b2c63");
+            rect(62, 82, 6, 4, "#e066ff"); rect(76, 82, 6, 4, "#e066ff");
+            rect(92, 62, 10, 44, "#c85cff"); rect(94, 64, 4, 38, "#ffffff");
+          } else if (mapId === "ironcity") {
+            rect(0, 0, W, H, "#282b3b");
+            for (let x = 0; x < W; x += 18) rect(x, 54, 10, 8, x % 36 === 0 ? "#ffd34d" : "#181a24");
+            // Industrial drones + glowing crimson laser link!
+            rect(18, 74, 24, 20, "#12141e"); rect(22, 78, 16, 12, "#737d99"); rect(28, 82, 4, 4, "#ff3b4e");
+            rect(102, 92, 24, 20, "#12141e"); rect(106, 96, 16, 12, "#737d99"); rect(112, 100, 4, 4, "#ff3b4e");
+            c.strokeStyle = "#ff3b4e"; c.lineWidth = 6; c.beginPath(); c.moveTo(36, 84); c.lineTo(108, 102); c.stroke();
+            c.strokeStyle = "#fff0a6"; c.lineWidth = 2; c.beginPath(); c.moveTo(36, 84); c.lineTo(108, 102); c.stroke();
+          } else if (mapId === "lab") {
+            rect(0, 0, W, H, "#1b2e38");
+            for (let y = 0; y < H; y += 20) for (let x = 0; x < W; x += 20) if (((x + y) / 20 | 0) % 2 === 0) rect(x, y, 20, 20, "#223945");
+            // Potion shelf wall with colorful bottles!
+            rect(14, 44, W - 28, 36, "#101c24"); rect(18, 48, W - 36, 28, "#3e5869");
+            const bottles = [["#ff4d5a", 24], ["#4df58c", 48], ["#38cfff", 72], ["#a8ff3e", 96], ["#ff9f38", 112]];
+            for (const [col, bx] of bottles) {
+              rect(bx, 54, 12, 18, "#101c24"); rect(bx + 2, 56, 8, 14, col); rect(bx + 4, 52, 4, 4, "#e6f7ff");
+            }
+            // Glowing puddle below
+            rect(36, 98, 72, 24, "#38cfff66"); rect(48, 102, 48, 16, "#4df58caa");
+          } else if (mapId === "slime") {
+            rect(0, 0, W, H, "#1d5218");
+            for (let y = 0; y < H; y += 24) for (let x = 0; x < W; x += 24) if (((x + y) / 24 | 0) % 2 === 0) rect(x, y, 24, 24, "#25661f");
+            // Dripping neon-green slime wall
+            rect(16, 44, W - 32, 46, "#10330f"); rect(20, 48, W - 40, 38, "#58db2a"); rect(24, 50, W - 48, 10, "#c8ff75");
+            rect(34, 86, 12, 22, "#58db2a"); rect(78, 86, 14, 28, "#72f03c"); rect(104, 86, 10, 16, "#58db2a");
+            // Bubbles
+            rect(26, 114, 14, 14, "#9dff4d"); rect(30, 118, 4, 4, "#ffffff");
+            rect(96, 110, 12, 12, "#7ef03c"); rect(100, 114, 4, 4, "#ffffff");
+          } else if (mapId === "haunted") {
+            rect(0, 0, W, H, "#1e162e");
+            for (let y = 0; y < H; y += 16) { rect(0, y, W, 14, (y / 16) % 2 === 0 ? "#291e3d" : "#201730"); }
+            // Victorian rug strip
+            rect(34, 62, 76, 76, "#5c2142"); rect(38, 66, 68, 68, "#4a1a35");
+            // Flickering candle on gothic wall
+            rect(66, 32, 12, 16, "#f2ebdc"); rect(68, 22, 8, 10, "#ffe066"); rect(70, 18, 4, 6, "#ffffff");
+            // Giant 8-bit Cobweb!
+            c.strokeStyle = "rgba(232,238,255,.78)"; c.lineWidth = 2;
+            const wx = 72, wy = 92;
+            for (let i = 0; i < 8; i++) {
+              const a = (i / 8) * Math.PI * 2;
+              c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + Math.cos(a) * 48, wy + Math.sin(a) * 44); c.stroke();
+            }
+            for (const r of [16, 30, 44]) {
+              c.beginPath();
+              for (let i = 0; i <= 8; i++) {
+                const a = (i / 8) * Math.PI * 2;
+                const rx = wx + Math.cos(a) * r, ry = wy + Math.sin(a) * r * .9;
+                if (i === 0) c.moveTo(rx, ry); else c.lineTo(rx, ry);
+              }
+              c.stroke();
+            }
+            rect(86, 78, 10, 8, "#100a1a"); rect(88, 80, 2, 2, "#ff4d6d"); rect(92, 80, 2, 2, "#ff4d6d");
+          } else if (mapId === "mall") {
+            // 2nd Floor sky-blue balcony (top)
+            rect(0, 0, W, 86, "#d9eef5");
+            for (let y = 0; y < 86; y += 16) for (let x = 0; x < W; x += 16) if (((x + y) / 16 | 0) % 2 === 0) rect(x, y, 16, 16, "#ebf9ff");
+            // Neon storefront sign
+            rect(20, 32, 104, 18, "#1c2236"); rect(22, 34, 100, 14, "#ff5c77");
+            c.fillStyle = "#ffffff"; c.font = "900 9px 'Courier New', monospace"; c.textAlign = "center"; c.fillText("FOOD COURT", 72, 44);
+            // 1st Floor cream atrium (bottom)
+            rect(0, 86, W, H - 86, "#e8dcc8");
+            for (let y = 86; y < H; y += 16) for (let x = 0; x < W; x += 16) if (((x + y) / 16 | 0) % 2 === 0) rect(x, y, 16, 16, "#f4ebdc");
+            // Glass & brass balcony railing
+            rect(0, 74, 42, 16, "#1e2a42"); rect(2, 76, 38, 12, "#88d9f2"); rect(0, 74, 42, 4, "#f2c652");
+            rect(102, 74, 42, 16, "#1e2a42"); rect(104, 76, 38, 12, "#88d9f2"); rect(102, 74, 42, 4, "#f2c652");
+            // Working UP / DN Escalators in the center!
+            rect(44, 66, 26, 60, "#1a1f2e"); rect(48, 70, 18, 52, "#6c7891");
+            rect(74, 66, 26, 60, "#1a1f2e"); rect(78, 70, 18, 52, "#6c7891");
+            for (let sy = 74; sy < 118; sy += 8) {
+              rect(48, sy, 18, 4, "#c5d0e3"); rect(78, sy, 18, 4, "#c5d0e3");
+            }
+            c.fillStyle = "#6eff8d"; c.font = "900 11px 'Courier New', monospace"; c.fillText("▲", 57, 98);
+            c.fillStyle = "#ffd34d"; c.fillText("▼", 87, 98);
+          }
+        });
+      }
       drawPortraits();
+      drawMapCards();
       beginMenu();
       requestAnimationFrame(frame);
     })();
