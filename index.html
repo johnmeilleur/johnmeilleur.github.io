@@ -937,6 +937,7 @@
               <button class="map-choice" data-map="slime"><canvas class="map-art" data-map-art="slime" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">STICKY 3S</span><span class="map-info"><span class="map-name">Slime Pit</span><span class="map-detail">Slow slime · sticky 3s walls</span></span></button>
               <button class="map-choice" data-map="haunted"><canvas class="map-art" data-map-art="haunted" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">COBWEBS</span><span class="map-info"><span class="map-name">Haunted House</span><span class="map-detail">Sticky cobwebs slow you down</span></span></button>
               <button class="map-choice" data-map="mall"><canvas class="map-art" data-map-art="mall" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">2 FLOORS</span><span class="map-info"><span class="map-name">Shopping Mall</span><span class="map-detail">Escalators to 2nd floor</span></span></button>
+              <button class="map-choice" data-map="cookie"><canvas class="map-art" data-map-art="cookie" width="144" height="210" aria-hidden="true"></canvas><span class="map-tag">CONVEYOR</span><span class="map-info"><span class="map-name">Cookie Factory</span><span class="map-detail">Ride cookie belt · eat to heal</span></span></button>
             </div>
             <button type="button" class="maps-arrow next" id="maps-next" aria-label="Scroll maps right">›</button>
           </div>
@@ -2255,6 +2256,8 @@
       let botRoboCookies = [];
       let cobwebs = [];
       let escalators = [];
+      let cookieTracks = [];
+      let trackCookies = [];
       const nerdWords = ["NERD!", "E=MC²", "ZAP!", "POW!", "FACT!", "MATH!", "GEEK!", "BOOM!", "QUIZ!", "DATA!", "LOGIC!", "PING!", "CODE!", "404!", "BRAIN!", "ACK!"];
       const nerdWordColors = ["#ffde59", "#63e6ff", "#ff85c0", "#9dff6b", "#ffa34d"];
       let critTexts = [];
@@ -2337,6 +2340,42 @@
         potionPuddles = [];
         cobwebs = [];
         escalators = [];
+        cookieTracks = [];
+        trackCookies = [];
+        if (selectedMap === "cookie") {
+          // Cookie Factory: continuous clockwise conveyor belt loop carrying healing chocolate-chip cookies!
+          bushes = [
+            { x: 120, y: 120, radius: 52 }, { x: 1380, y: 120, radius: 52 },
+            { x: 120, y: 820, radius: 52 }, { x: 1380, y: 820, radius: 52 },
+            { x: 520, y: 470, radius: 54 }, { x: 980, y: 470, radius: 54 }
+          ];
+          walls = [
+            // Glowing brick cookie ovens along top & bottom outside the belt
+            { x: 530, y: 74, w: 150, h: 52, cookieOven: true },
+            { x: 820, y: 74, w: 150, h: 52, cookieOven: true },
+            { x: 530, y: 814, w: 150, h: 52, cookieOven: true },
+            { x: 820, y: 814, w: 150, h: 52, cookieOven: true },
+            // Center factory dough mixers & cookie crates (clear of the conveyor loop!)
+            { x: 645, y: 345, w: 210, h: 46 },
+            { x: 645, y: 550, w: 210, h: 46 },
+            { x: 390, y: 345, w: 54, h: 105 },
+            { x: 1056, y: 490, w: 54, h: 105 }
+          ];
+          cookieTracks = [
+            // Top belt (→), Right belt (↓), Bottom belt (←), Left belt (↑)
+            { x: 240, y: 180, w: 1020, h: 76, dx: 1, dy: 0, cx: 0, cy: 218 },
+            { x: 1184, y: 256, w: 76, h: 428, dx: 0, dy: 1, cx: 1222, cy: 0 },
+            { x: 240, y: 684, w: 1020, h: 76, dx: -1, dy: 0, cx: 0, cy: 722 },
+            { x: 240, y: 256, w: 76, h: 428, dx: 0, dy: -1, cx: 278, cy: 0 }
+          ];
+          const perim = 2 * ((1222 - 278) + (722 - 218));
+          trackCookies = Array.from({ length: 10 }, (_, i) => ({
+            dist: (i / 10) * perim,
+            respawn: 0,
+            bob: i * .9
+          }));
+          return;
+        }
         if (selectedMap === "mall") {
           // Shopping Mall: 1st-floor atrium below + 2nd-floor balcony at the top connected by moving escalators!
           bushes = [
@@ -2933,7 +2972,7 @@
         ];
         const shuffledNames = [...BOT_GAMERTAGS].sort(() => Math.random() - .5);
         const skillProfiles = {
-          easy: { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .30, fireMin: 1.35, fireRand: .62, superMult: 1.85, dodge: false, bulletDodge: false, leadAim: false, damage: 4, projSpeed: 405, healRate: 5, retreatHp: 0, skinChance: .25 },
+          easy: { id: "easy", label: "EASY", badge: "#7ef7aa", hp: 78, speedMult: .86, aimSpread: .30, fireMin: 1.35, fireRand: .62, superMult: 1.85, dodge: false, bulletDodge: false, leadAim: false, damage: 4, projSpeed: 405, healRate: 6, retreatHp: .35, skinChance: .25 },
           medium: { id: "medium", label: "MED", badge: "#ffd369", hp: 94, speedMult: 1.02, aimSpread: .14, fireMin: .95, fireRand: .48, superMult: 1.22, dodge: true, bulletDodge: false, leadAim: false, damage: 4, projSpeed: 435, healRate: 8, retreatHp: .32, skinChance: .5 },
           hard: { id: "hard", label: "HARD", badge: "#ff7266", hp: 112, speedMult: 1.20, aimSpread: .05, fireMin: .62, fireRand: .34, superMult: .80, dodge: true, bulletDodge: true, leadAim: true, damage: 5, projSpeed: 480, healRate: 11, retreatHp: .38, skinChance: .72 },
           impossible: { id: "impossible", label: "IMPOSSIBLE", badge: "#ff4df0", hp: 142, speedMult: 1.38, aimSpread: .015, fireMin: .36, fireRand: .18, superMult: .52, dodge: true, bulletDodge: true, leadAim: true, damage: 7, projSpeed: 540, healRate: 14, retreatHp: .40, skinChance: .9 }
@@ -3022,11 +3061,12 @@
           selectedMap === "slime" && !(player.slimeStuck > 0) ? "THICK SLIME (SLOW)" : "",
           inCobweb(player) ? "COBWEB (SLOW!)" : "",
           getEscalator(player) ? (getEscalator(player).dir < 0 ? "ESCALATOR ↑" : "ESCALATOR ↓") : (selectedMap === "mall" && player.y < 305 ? "2ND FLOOR" : ""),
+          getCookieBelt(player) ? `CONVEYOR ${getCookieBelt(player).dx > 0 ? "→" : getCookieBelt(player).dx < 0 ? "←" : getCookieBelt(player).dy > 0 ? "↓" : "↑"}` : "",
           onIce(player) ? "SLIPPERY ICE!" : "",
           player.cloudFlight ? "CLOUD BOUNCE!" : "",
           flight ? `FLIGHT ${Math.ceil(flight.duration - flight.time)}s` : "",
           player.hidden ? "HIDDEN" : inBush(player) ? "REVEALED" : "",
-          player.healing ? "HEALING +12 HP/s" : ""
+          player.healing ? "HEALING +6 HP/s" : ""
         ].filter(Boolean).join(" · ") || (player.heroId === "kito" ? "Aim at a wall + E" : player.heroId === "tubbs" ? "Aim where to land + E" : "Stand still to heal");
         if (player.abilityTimer <= 0) {
           abilityKey.textContent = "E READY";
@@ -3557,6 +3597,63 @@
       function getEscalator(entity) {
         if (selectedMap !== "mall" || !entity || entity.skyFlight || entity.pounce || entity.ringFlight) return null;
         return escalators.find(e => entity.x >= e.x && entity.x <= e.x + e.w && entity.y >= e.y && entity.y <= e.y + e.h) || null;
+      }
+      function getCookieBelt(entity) {
+        if (selectedMap !== "cookie" || !entity || entity.skyFlight || entity.pounce || entity.ringFlight) return null;
+        const x = entity.x, y = entity.y;
+        // Seamless clockwise corner turns so fighters follow the entire loop smoothly!
+        if (x >= 1184 && x <= 1260 && y >= 180 && y <= 256) return { dx: 0, dy: 1, cx: 1222, cy: 0 };
+        if (x >= 1184 && x <= 1260 && y >= 684 && y <= 760) return { dx: -1, dy: 0, cx: 0, cy: 722 };
+        if (x >= 240 && x <= 316 && y >= 684 && y <= 760) return { dx: 0, dy: -1, cx: 278, cy: 0 };
+        if (x >= 240 && x <= 316 && y >= 180 && y <= 256) return { dx: 1, dy: 0, cx: 0, cy: 218 };
+        return cookieTracks.find(t => x >= t.x && x <= t.x + t.w && y >= t.y && y <= t.y + t.h) || null;
+      }
+      function cookieTrackPoint(dist) {
+        const L = 278, R = 1222, T = 218, B = 722;
+        const W = R - L, H = B - T, perim = 2 * (W + H);
+        let d = ((dist % perim) + perim) % perim;
+        if (d < W) return { x: L + d, y: T };
+        d -= W;
+        if (d < H) return { x: R, y: T + d };
+        d -= H;
+        if (d < W) return { x: R - d, y: B };
+        d -= W;
+        return { x: L, y: B - d };
+      }
+      function updateCookieFactory(dt, playerAlive) {
+        if (selectedMap !== "cookie") return;
+        const perim = 2 * ((1222 - 278) + (722 - 218));
+        const fighters = [...(playerAlive ? [player] : []), ...bots.filter(b => b.health > 0 && !b.swallowed && !b.spitFlight)];
+        // Carry fighters smoothly along the conveyor belt track!
+        for (const f of fighters) {
+          const belt = getCookieBelt(f);
+          if (!belt) continue;
+          const speed = 152;
+          let mx = belt.dx * speed * dt;
+          let my = belt.dy * speed * dt;
+          if (belt.cy) my += clamp((belt.cy - f.y) * 2.2, -55, 55) * dt;
+          if (belt.cx) mx += clamp((belt.cx - f.x) * 2.2, -55, 55) * dt;
+          moveEntity(f, mx, my);
+        }
+        // Advance cookies along the track & let hurt fighters eat them to heal!
+        for (const c of trackCookies) {
+          c.dist = (c.dist + 115 * dt) % perim;
+          if (c.respawn > 0) { c.respawn = Math.max(0, c.respawn - dt); continue; }
+          const pos = cookieTrackPoint(c.dist);
+          for (const f of fighters) {
+            if (f.health <= 0 || f.health >= f.maxHealth) continue;
+            if (Math.hypot(f.x - pos.x, f.y - pos.y) < f.radius + 20) {
+              const heal = Math.min(24, Math.ceil(f.maxHealth - f.health));
+              f.health = Math.min(f.maxHealth, f.health + 24);
+              c.respawn = 6.5;
+              spawnBurst(pos.x, pos.y, "#e3a857", 10);
+              spawnBurst(pos.x, pos.y, "#7ef7aa", 8);
+              rings.push({ x: pos.x, y: pos.y, radius: 6, maxRadius: 34, life: .28, maxLife: .28, color: "#7ef7aa" });
+              critTexts.push({ x: f.x, y: f.y - 42, life: .95, maxLife: .95, text: `+${heal} HP!`, color: "#7ef7aa" });
+              break;
+            }
+          }
+        }
       }
       function updateMallEscalators(dt, playerAlive) {
         if (selectedMap !== "mall") return;
@@ -5798,29 +5895,27 @@
           }
           const seesTarget = !!target;
           if (target === player) bot.lastSeen = { x: player.x, y: player.y };
-          // Tactical retreat & bush-healing when low HP (just like a real player!).
+          // When low HP, bots stand still to heal (slipping into a nearby bush if one is close, or stopping in place!).
           const hpFrac = bot.health / Math.max(1, bot.maxHealth);
-          if (skill.retreatHp > 0 && !bot.retreating && hpFrac < skill.retreatHp) bot.retreating = true;
-          else if (bot.retreating && hpFrac > .76) bot.retreating = false;
+          const lowThreshold = skill.retreatHp || .35;
+          if (!bot.retreating && hpFrac < lowThreshold) bot.retreating = true;
+          else if (bot.retreating && hpFrac > .74) bot.retreating = false;
           const threatDist = seesTarget ? Math.hypot(target.x - bot.x, target.y - bot.y) : 999;
           let vx = 0, vy = 0, wantStandStillHeal = false;
           if (bot.retreating && threatDist > 135) {
-            // Find nearest bush away from threat, or back away if no bush nearby
-            let bestBush = null, bestBScore = Infinity;
+            let nearBush = null, bestBDist = 160;
             for (const b of bushes) {
               const bd = Math.hypot(b.x - bot.x, b.y - bot.y);
               const td = seesTarget ? Math.hypot(b.x - target.x, b.y - target.y) : 400;
-              if (td < 150) continue;
-              const s = bd - td * .35;
-              if (s < bestBScore) { bestBScore = s; bestBush = b; }
+              if (td < 135) continue;
+              if (bd < bestBDist) { bestBDist = bd; nearBush = b; }
             }
-            if (bestBush && Math.hypot(bestBush.x - bot.x, bestBush.y - bot.y) < bestBush.radius - 10) {
-              wantStandStillHeal = true;
-            } else if (bestBush) {
-              const bdx = bestBush.x - bot.x, bdy = bestBush.y - bot.y, bd = Math.hypot(bdx, bdy) || 1;
+            if (nearBush && Math.hypot(nearBush.x - bot.x, nearBush.y - bot.y) >= nearBush.radius - 10) {
+              const bdx = nearBush.x - bot.x, bdy = nearBush.y - bot.y, bd = Math.hypot(bdx, bdy) || 1;
               vx += bdx / bd; vy += bdy / bd;
-            } else if (seesTarget) {
-              vx -= (target.x - bot.x) / threatDist; vy -= (target.y - bot.y) / threatDist;
+            } else {
+              // Stand still to heal!
+              wantStandStillHeal = true;
             }
           }
           const goal = target || (playerAlive ? bot.lastSeen : { x: 750, y: 470 });
@@ -5832,7 +5927,7 @@
             if (Math.random() < .68) bot.strafe = -bot.strafe;
             bot.wander = skill.id === "impossible" ? (.45 + Math.random() * .65) : skill.id === "hard" ? (.65 + Math.random() * .95) : (1.0 + Math.random() * 1.4);
           }
-          const hasLOS = seesTarget && raycastWall(bot.x, bot.y, bot.angle, distance - 12) >= distance - 20;
+          const hasLOS = seesTarget && !raycastWall(bot.x, bot.y, bot.angle, Math.max(8, distance - 14)).hitWall;
           if (!wantStandStillHeal && !(bot.retreating && threatDist > 135)) {
             const prefDist = skill.id === "impossible" ? 265 : 285;
             if (distance > (seesTarget ? prefDist : 28)) { vx += dx / distance; vy += dy / distance; }
@@ -6038,6 +6133,7 @@
         updateLabPotions(dt, playerAlive);
         updateSlimeMap(dt, playerAlive);
         updateMallEscalators(dt, playerAlive);
+        updateCookieFactory(dt, playerAlive);
         updateSkyDrops(dt);
         updateTidalWaves(dt);
         updateWave(dt);
@@ -6046,7 +6142,7 @@
         updateCloudContacts();
         player.healing = !wasPouncing && !wasSkyFlying && !player.skyFlight && !wasCloudFlying && !player.cloudFlight && !player.ringFlight && !player.burning && !(player.poison > 0) && !(player.slimeStuck > 0) && player.health > 0 && player.health < player.maxHealth &&
           Math.hypot(player.x - previousX, player.y - previousY) < .001;
-        if (player.healing) player.health = Math.min(player.maxHealth, player.health + 12 * dt);
+        if (player.healing) player.health = Math.min(player.maxHealth, player.health + 6 * dt);
         updatePlayerHidden();
         for (const ring of rings) {
           ring.life -= dt;
@@ -6542,7 +6638,7 @@
       function drawWorld() {
         const { width, height } = screen;
         ctx.imageSmoothingEnabled = false;
-        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : selectedMap === "haunted" ? "#161024" : selectedMap === "mall" ? "#2d3345" : "#5e854c";
+        ctx.fillStyle = selectedMap === "reef" ? "#155a7d" : selectedMap === "volcano" ? "#1c1315" : selectedMap === "moon" ? "#070814" : selectedMap === "ring" ? "#151c32" : selectedMap === "savanna" ? "#6c5729" : selectedMap === "ice" ? "#4b7f9c" : selectedMap === "sky" ? "#4c92c4" : selectedMap === "castle" ? "#110e1d" : selectedMap === "ironcity" ? "#232430" : selectedMap === "lab" ? "#17252d" : selectedMap === "slime" ? "#1c4a18" : selectedMap === "haunted" ? "#161024" : selectedMap === "mall" ? "#2d3345" : selectedMap === "cookie" ? "#3b2318" : "#5e854c";
         ctx.fillRect(0, 0, width, height);
         if (selectedMap === "moon") drawStarfield(width, height);
         ctx.save();
@@ -6561,6 +6657,7 @@
         else if (selectedMap === "slime") drawSlimeFloor();
         else if (selectedMap === "haunted") drawHauntedFloor();
         else if (selectedMap === "mall") drawMallFloor();
+        else if (selectedMap === "cookie") drawCookieFloor();
         else {
         // Sunny Meadow: tiled 8-bit grass patches, wildflowers, stone center ring & pixel border.
         ctx.fillStyle = "#9ac06f";
@@ -7895,6 +7992,7 @@
         if (selectedMap === "slime") return drawSlimeWall(wall);
         if (selectedMap === "haunted") return drawHauntedWall(wall);
         if (selectedMap === "mall") return drawMallWall(wall);
+        if (selectedMap === "cookie") return drawCookieWall(wall);
         const lift = 26;
         // Dark-outlined 8-bit stone ruin block with pixel brick seams & moss tufts.
         pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "#29382c48", null, 4);
@@ -8856,6 +8954,152 @@
         pixelEllipse(x - radius * .18, by - radius * .22, radius * .3, radius * .2, "#9ff5a5", 4);
         ctx.restore();
       }
+      function drawCookieFloor() {
+        // Warm bakery factory checkerboard floor (cream & caramel-bisque tiles)
+        ctx.fillStyle = "#e8d2b0";
+        ctx.fillRect(0, 0, world.width, world.height);
+        for (let y = 0; y < world.height; y += 48) {
+          for (let x = 0; x < world.width; x += 48) {
+            if (((x / 48 + y / 48) | 0) % 2 === 0) {
+              ctx.fillStyle = "#f4e3c6";
+              ctx.fillRect(x, y, 48, 48);
+            }
+          }
+        }
+        // Subtle factory border frame
+        ctx.strokeStyle = "#5c3622";
+        ctx.lineWidth = 14;
+        ctx.strokeRect(7, 7, world.width - 14, world.height - 14);
+        // Center bakery emblem
+        pixelEllipse(750, 470, 96, 66, "rgba(181, 118, 60, .16)", 4);
+        pixelRing(750, 470, 96, 66, "#c98b4b", 4, 4);
+        // Animated clockwise 8-bit conveyor belt loop!
+        const scroll = (elapsed * 115) % 28;
+        // Draw dark outer steel track bed
+        ctx.fillStyle = "#2b2f3d";
+        ctx.fillRect(234, 174, 1032, 88);
+        ctx.fillRect(234, 678, 1032, 88);
+        ctx.fillRect(234, 174, 88, 592);
+        ctx.fillRect(1178, 174, 88, 592);
+        // Inner rubber belt surface
+        ctx.fillStyle = "#484f63";
+        ctx.fillRect(244, 184, 1012, 68);
+        ctx.fillRect(244, 688, 1012, 68);
+        ctx.fillRect(244, 184, 68, 572);
+        ctx.fillRect(1188, 184, 68, 572);
+        // Steel side rails (gold/yellow hazard trim)
+        ctx.fillStyle = "#f2b84b";
+        ctx.fillRect(236, 176, 1028, 6); ctx.fillRect(236, 758, 1028, 6);
+        ctx.fillRect(236, 176, 6, 588); ctx.fillRect(1258, 176, 6, 588);
+        ctx.fillRect(314, 254, 872, 6); ctx.fillRect(314, 680, 872, 6);
+        ctx.fillRect(314, 254, 6, 432); ctx.fillRect(1180, 254, 6, 432);
+        // Moving belt slats & glowing direction chevrons!
+        ctx.fillStyle = "#323747";
+        for (let x = 248 + scroll; x < 1244; x += 28) ctx.fillRect(px(x, 2), 188, 6, 60);
+        for (let x = 1244 - scroll; x > 248; x -= 28) ctx.fillRect(px(x, 2), 692, 6, 60);
+        for (let y = 258 + scroll; y < 682; y += 28) ctx.fillRect(1192, px(y, 2), 60, 6);
+        for (let y = 682 - scroll; y > 258; y -= 28) ctx.fillRect(248, px(y, 2), 60, 6);
+        // Golden directional arrows along the belt
+        ctx.fillStyle = "#ffd34d";
+        for (let x = 320 + scroll; x < 1180; x += 84) {
+          const ax = px(x, 2);
+          ctx.fillRect(ax - 8, 214, 14, 8); ctx.fillRect(ax + 4, 208, 6, 20); ctx.fillRect(ax + 10, 214, 6, 8);
+        }
+        for (let x = 1180 - scroll; x > 320; x -= 84) {
+          const ax = px(x, 2);
+          ctx.fillRect(ax - 6, 718, 14, 8); ctx.fillRect(ax - 10, 712, 6, 20); ctx.fillRect(ax - 16, 718, 6, 8);
+        }
+        for (let y = 310 + scroll; y < 640; y += 84) {
+          const ay = px(y, 2);
+          ctx.fillRect(1218, ay - 8, 8, 14); ctx.fillRect(1212, ay + 4, 20, 6); ctx.fillRect(1218, ay + 10, 8, 6);
+        }
+        for (let y = 640 - scroll; y > 310; y -= 84) {
+          const ay = px(y, 2);
+          ctx.fillRect(274, ay - 6, 8, 14); ctx.fillRect(268, ay - 10, 20, 6); ctx.fillRect(274, ay - 16, 8, 6);
+        }
+        // Freshly baked healing chocolate-chip cookies riding the conveyor track!
+        for (const c of trackCookies) {
+          if (c.respawn > 0) continue;
+          const pos = cookieTrackPoint(c.dist);
+          const cx = px(pos.x, 2), cy = px(pos.y + Math.sin(elapsed * 5 + c.bob) * 2, 2);
+          // Soft healing aura glow
+          pixelEllipse(pos.x, pos.y + 4, 18, 12, "rgba(126, 247, 170, .24)", 2);
+          // 8-bit chocolate-chip cookie
+          ctx.fillStyle = "#3b1d0c";
+          ctx.fillRect(cx - 12, cy - 10, 24, 20);
+          ctx.fillRect(cx - 10, cy - 12, 20, 24);
+          ctx.fillStyle = "#e3a857";
+          ctx.fillRect(cx - 10, cy - 8, 20, 16);
+          ctx.fillRect(cx - 8, cy - 10, 16, 20);
+          ctx.fillStyle = "#ffd68a";
+          ctx.fillRect(cx - 8, cy - 8, 12, 6);
+          // Chocolate chips
+          ctx.fillStyle = "#4a2511";
+          ctx.fillRect(cx - 6, cy - 4, 4, 4);
+          ctx.fillRect(cx + 2, cy - 6, 4, 4);
+          ctx.fillRect(cx - 2, cy + 2, 4, 4);
+          ctx.fillRect(cx + 4, cy + 1, 4, 4);
+          // Tiny green healing sparkle
+          if (Math.floor(elapsed * 6 + c.bob) % 2 === 0) {
+            ctx.fillStyle = "#7ef7aa";
+            ctx.fillRect(cx + 8, cy - 14, 4, 4);
+          }
+        }
+      }
+      function drawCookieWall(wall) {
+        const lift = 28;
+        pixelBox(wall.x + 6, wall.y + 8, wall.w, wall.h, "rgba(42, 22, 12, .32)", null, 4);
+        if (wall.cookieOven) {
+          // Glowing 8-bit brick cookie oven!
+          pixelBox(wall.x, wall.y - lift, wall.w, wall.h + lift, "#8f3b28", "#2b130d", 4);
+          ctx.fillStyle = "#b54f36";
+          ctx.fillRect(wall.x + 4, wall.y - lift + 4, wall.w - 8, wall.h - 4);
+          // Brass oven top trim
+          ctx.fillStyle = "#e8b44c";
+          ctx.fillRect(wall.x + 8, wall.y - lift + 8, wall.w - 16, 6);
+          // Glowing amber oven door on front face
+          const winW = Math.min(wall.w - 36, 86);
+          const winX = wall.x + (wall.w - winW) / 2;
+          ctx.fillStyle = "#2b130d";
+          ctx.fillRect(winX - 4, wall.y + wall.h - lift + 2, winW + 8, lift - 8);
+          ctx.fillStyle = Math.floor(elapsed * 4) % 2 === 0 ? "#ff9824" : "#ffb938";
+          ctx.fillRect(winX, wall.y + wall.h - lift + 6, winW, lift - 14);
+          ctx.fillStyle = "#fff1a8";
+          ctx.fillRect(winX + 6, wall.y + wall.h - lift + 8, winW - 12, 4);
+        } else {
+          // Factory stainless-steel dough counter / cookie crate
+          pixelBox(wall.x, wall.y - lift, wall.w, wall.h + lift, "#6b472e", "#29180d", 4);
+          ctx.fillStyle = "#9c6b43";
+          ctx.fillRect(wall.x + 4, wall.y + wall.h - lift, wall.w - 8, lift - 4);
+          ctx.fillStyle = "#d9a96c";
+          ctx.fillRect(wall.x + 4, wall.y - lift + 4, wall.w - 8, wall.h - 4);
+          ctx.fillStyle = "#f5d39a";
+          ctx.fillRect(wall.x + 8, wall.y - lift + 8, wall.w - 16, 6);
+          // Chocolate stripe detail
+          ctx.fillStyle = "#4a2511";
+          ctx.fillRect(wall.x + 12, wall.y - lift + 18, wall.w - 24, 4);
+        }
+      }
+      function drawCookieBush(x, y, radius) {
+        ctx.save();
+        const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
+        ctx.globalAlpha = occupied ? .55 : 1;
+        // Fluffy 8-bit pink & vanilla frosting cloud to hide in!
+        pixelEllipse(x + 4, y + 9, radius * .9, radius * .58, "rgba(56, 22, 34, .25)", 4);
+        const by = y - 10;
+        const puffs = [
+          [-.54, .14, .42], [.54, .14, .42], [-.38, -.3, .4], [.38, -.3, .4],
+          [0, -.44, .46], [-.22, .32, .4], [.22, .32, .4], [0, 0, .54]
+        ];
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius, by + oy * radius, r * radius + 4, r * radius * .84 + 4, "#6b2248", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius, by + oy * radius + 2, r * radius, r * radius * .82, "#ff7eb8", 4);
+        for (const [ox, oy, r] of puffs) pixelEllipse(x + ox * radius, by + oy * radius - 2, r * radius * .82, r * radius * .68, "#ffb8da", 4);
+        // Colorful bakery sprinkles on top!
+        ctx.fillStyle = "#ffe04d"; ctx.fillRect(px(x - 16, 2), px(by - 10, 2), 6, 4);
+        ctx.fillStyle = "#52e5ff"; ctx.fillRect(px(x + 8, 2), px(by - 14, 2), 6, 4);
+        ctx.fillStyle = "#7ef7aa"; ctx.fillRect(px(x - 2, 2), px(by + 4, 2), 6, 4);
+        ctx.restore();
+      }
       function drawElectroShield() {
         const owners = [...(player && player.health > 0 && player.electroShield ? [player] : []), ...bots.filter(b => b.health > 0 && b.electroShield)];
         for (const owner of owners) {
@@ -9001,6 +9245,7 @@
         if (selectedMap === "slime") return drawSlimeBush(x, y, radius);
         if (selectedMap === "haunted") return drawHauntedBush(x, y, radius);
         if (selectedMap === "mall") return drawMallBush(x, y, radius);
+        if (selectedMap === "cookie") return drawCookieBush(x, y, radius);
         ctx.save();
         const occupied = player && inBush(player) && Math.hypot(player.x - x, player.y - y) < radius;
         ctx.globalAlpha = occupied ? .55 : 1;
@@ -9663,6 +9908,23 @@
             }
             c.fillStyle = "#6eff8d"; c.font = "900 11px 'Courier New', monospace"; c.fillText("▲", 57, 98);
             c.fillStyle = "#ffd34d"; c.fillText("▼", 87, 98);
+          } else if (mapId === "cookie") {
+            // Warm bakery checkerboard floor
+            rect(0, 0, W, H, "#e8d2b0");
+            for (let y = 0; y < H; y += 16) for (let x = 0; x < W; x += 16) if (((x + y) / 16 | 0) % 2 === 0) rect(x, y, 16, 16, "#f4e3c6");
+            // Glowing brick cookie oven at top
+            rect(18, 22, 108, 34, "#2b130d"); rect(20, 24, 104, 30, "#a8442e");
+            rect(28, 32, 88, 16, "#2b130d"); rect(30, 34, 84, 12, "#ff9e24"); rect(34, 36, 76, 4, "#fff1a8");
+            // Conveyor belt loop down the middle
+            rect(18, 70, 108, 92, "#2b2f3d"); rect(22, 74, 100, 84, "#484f63");
+            rect(46, 98, 52, 36, "#f4e3c6"); rect(44, 96, 56, 40, "#f2b84b"); rect(48, 100, 48, 32, "#e8d2b0");
+            // Golden healing cookies riding the belt!
+            for (const [cx, cy] of [[42, 84], [100, 84], [108, 128], [46, 146]]) {
+              rect(cx - 8, cy - 8, 16, 16, "#3b1d0c"); rect(cx - 6, cy - 6, 12, 12, "#e3a857");
+              rect(cx - 4, cy - 4, 3, 3, "#4a2511"); rect(cx + 1, cy + 1, 3, 3, "#4a2511");
+              rect(cx + 6, cy - 9, 3, 3, "#7ef7aa");
+            }
+            c.fillStyle = "#ffd34d"; c.font = "900 10px 'Courier New', monospace"; c.textAlign = "center"; c.fillText("→", 72, 88); c.fillText("←", 72, 150);
           }
         });
       }
