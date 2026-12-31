@@ -1819,53 +1819,82 @@
         m: "#240d14", t: "#ff3b6b", c: "#e3a857", k: "#4a2511", y: "#ffd68a"
       };
       const SKIN_CATALOG = [
-        { id: "astra_crimson", heroId: "astra", name: "Crimson Star Astra", filter: "hue-rotate(140deg) saturate(1.4)" },
-        { id: "astra_gold", heroId: "astra", name: "Solar Gold Astra", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "kito_cyber", heroId: "kito", name: "Cyber Neon Kito", filter: "hue-rotate(175deg) saturate(1.45)" },
-        { id: "kito_gold", heroId: "kito", name: "Royal Gold Kito", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "oakley_autumn", heroId: "oakley", name: "Autumn Blaze Oakley", filter: "hue-rotate(-75deg) saturate(1.45)" },
-        { id: "oakley_cherry", heroId: "oakley", name: "Sakura Oakley", filter: "hue-rotate(210deg) saturate(1.4)" },
-        { id: "ember_blue", heroId: "ember", name: "Blue-Flame Ember", filter: "hue-rotate(185deg) saturate(1.4)" },
-        { id: "ember_toxic", heroId: "ember", name: "Plasma Green Ember", filter: "hue-rotate(95deg) saturate(1.4)" },
-        { id: "tubbs_shadow", heroId: "tubbs", name: "Shadow Ninja Tubbs", filter: "hue-rotate(220deg) saturate(1.2) brightness(.88)" },
-        { id: "tubbs_gold", heroId: "tubbs", name: "Golden Master Tubbs", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "riptide_toxic", heroId: "riptide", name: "Venom Riptide", filter: "hue-rotate(-85deg) saturate(1.45)" },
-        { id: "riptide_coral", heroId: "riptide", name: "Coral Pink Riptide", filter: "hue-rotate(125deg) saturate(1.35)" },
-        { id: "frost_lava", heroId: "frost", name: "Magma Frost", filter: "hue-rotate(155deg) saturate(1.5)" },
-        { id: "frost_mint", heroId: "frost", name: "Aurora Mint Frost", filter: "hue-rotate(-45deg) saturate(1.35)" },
-        { id: "skye_phoenix", heroId: "skye", name: "Phoenix Skye", filter: "hue-rotate(35deg) saturate(1.6) brightness(1.08)" },
-        { id: "skye_midnight", heroId: "skye", name: "Midnight Skye", filter: "hue-rotate(205deg) saturate(1.3)" },
-        { id: "nyx_emerald", heroId: "nyx", name: "Emerald Shade Nyx", filter: "hue-rotate(-140deg) saturate(1.5)" },
-        { id: "nyx_gold", heroId: "nyx", name: "Gilded Nyx", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "ironclad_crimson", heroId: "ironclad", name: "Crimson Mech Ironclad", filter: "hue-rotate(-40deg) saturate(1.8)" },
-        { id: "ironclad_gold", heroId: "ironclad", name: "Gold Titan Ironclad", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "gloop_berry", heroId: "gloop", name: "Berry Slime Gloop", filter: "hue-rotate(175deg) saturate(1.4)" },
-        { id: "gloop_lava", heroId: "gloop", name: "Molten Gloop", filter: "hue-rotate(-80deg) saturate(1.5)" },
-        { id: "tod_matrix", heroId: "tod", name: "Hacker Tod", filter: "hue-rotate(80deg) saturate(1.4)" },
-        { id: "tod_gold", heroId: "tod", name: "Honor Roll Gold Tod", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "boo_neon", heroId: "boo", name: "Neon Slime Boo", filter: "hue-rotate(-95deg) saturate(1.5)" },
-        { id: "boo_crimson", heroId: "boo", name: "Poltergeist Red Boo", filter: "hue-rotate(135deg) saturate(1.5)" },
-        { id: "karen_vip", heroId: "karen", name: "VIP Purple Karen", filter: "hue-rotate(245deg) saturate(1.35)" },
-        { id: "karen_gold", heroId: "karen", name: "Platinum Gold Karen", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" },
-        { id: "crumb_mint", heroId: "crumb", name: "Mint Chip Crumb", filter: "hue-rotate(165deg) saturate(1.35)" },
-        { id: "crumb_gold", heroId: "crumb", name: "Golden Cookie Crumb", filter: "sepia(1) saturate(2.8) hue-rotate(10deg) brightness(1.12)" }
+        { id: "astra_crimson", heroId: "astra", name: "Crimson Star Astra", color: "#ff3855", accent: "#ff9ab0" },
+        { id: "astra_gold", heroId: "astra", name: "Solar Gold Astra", color: "#ffc933", accent: "#fff1a8" },
+        { id: "kito_cyber", heroId: "kito", name: "Cyber Neon Kito", color: "#00e5ff", accent: "#a6faff" },
+        { id: "kito_gold", heroId: "kito", name: "Royal Gold Kito", color: "#ffc933", accent: "#fff1a8" },
+        { id: "oakley_autumn", heroId: "oakley", name: "Autumn Blaze Oakley", color: "#ff7a29", accent: "#ffd06b" },
+        { id: "oakley_cherry", heroId: "oakley", name: "Sakura Oakley", color: "#ff6eb4", accent: "#ffc9e6" },
+        { id: "ember_blue", heroId: "ember", name: "Blue-Flame Ember", color: "#2d8cff", accent: "#8ce0ff" },
+        { id: "ember_toxic", heroId: "ember", name: "Plasma Green Ember", color: "#4dff5c", accent: "#c7ff8c" },
+        { id: "tubbs_shadow", heroId: "tubbs", name: "Shadow Ninja Tubbs", color: "#6c48c5", accent: "#b89eff" },
+        { id: "tubbs_gold", heroId: "tubbs", name: "Golden Master Tubbs", color: "#ffc933", accent: "#fff1a8" },
+        { id: "riptide_toxic", heroId: "riptide", name: "Venom Riptide", color: "#4dff5c", accent: "#b8ff7a" },
+        { id: "riptide_coral", heroId: "riptide", name: "Coral Pink Riptide", color: "#ff5c93", accent: "#ffb8d2" },
+        { id: "frost_lava", heroId: "frost", name: "Magma Frost", color: "#ff5229", accent: "#ffb85c" },
+        { id: "frost_mint", heroId: "frost", name: "Aurora Mint Frost", color: "#38f2b4", accent: "#b8ffe8" },
+        { id: "skye_phoenix", heroId: "skye", name: "Phoenix Skye", color: "#ff5a1f", accent: "#ffe066" },
+        { id: "skye_midnight", heroId: "skye", name: "Midnight Skye", color: "#4f5bff", accent: "#a8b4ff" },
+        { id: "nyx_emerald", heroId: "nyx", name: "Emerald Shade Nyx", color: "#2ee67a", accent: "#9effc7" },
+        { id: "nyx_gold", heroId: "nyx", name: "Gilded Nyx", color: "#ffc933", accent: "#fff1a8" },
+        { id: "ironclad_crimson", heroId: "ironclad", name: "Crimson Mech Ironclad", color: "#e63244", accent: "#ff9aa4" },
+        { id: "ironclad_gold", heroId: "ironclad", name: "Gold Titan Ironclad", color: "#ffc933", accent: "#fff1a8" },
+        { id: "gloop_berry", heroId: "gloop", name: "Berry Slime Gloop", color: "#c24dff", accent: "#f0b8ff" },
+        { id: "gloop_lava", heroId: "gloop", name: "Molten Gloop", color: "#ff5a29", accent: "#ffc266" },
+        { id: "tod_matrix", heroId: "tod", name: "Hacker Tod", color: "#2ee66b", accent: "#a8ffc2" },
+        { id: "tod_gold", heroId: "tod", name: "Honor Roll Gold Tod", color: "#ffc933", accent: "#fff1a8" },
+        { id: "boo_neon", heroId: "boo", name: "Neon Slime Boo", color: "#52ff66", accent: "#c7ffd1" },
+        { id: "boo_crimson", heroId: "boo", name: "Poltergeist Red Boo", color: "#ff3855", accent: "#ff9eb0" },
+        { id: "karen_vip", heroId: "karen", name: "VIP Purple Karen", color: "#a84dff", accent: "#e5b8ff" },
+        { id: "karen_gold", heroId: "karen", name: "Platinum Gold Karen", color: "#ffc933", accent: "#fff1a8" },
+        { id: "crumb_mint", heroId: "crumb", name: "Mint Chip Crumb", color: "#38e8a8", accent: "#b8ffe5" },
+        { id: "crumb_gold", heroId: "crumb", name: "Golden Cookie Crumb", color: "#ffc933", accent: "#fff1a8" }
       ];
       const SKIN_BY_ID = Object.fromEntries(SKIN_CATALOG.map(s => [s.id, s]));
+      const skinPaletteCache = new Map();
+      function hexToRgb(hex) {
+        const clean = hex.replace("#", "");
+        const n = parseInt(clean.length === 3 ? clean.split("").map(c => c + c).join("") : clean, 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+      }
+      function tintHexColor(hex, targetRgb) {
+        if (!hex || hex[0] !== "#") return hex;
+        const [r, g, b] = hexToRgb(hex);
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const sat = max === 0 ? 0 : (max - min) / max;
+        // Keep dark outlines & pure white eyes crisp!
+        if (lum < 0.15) return hex;
+        if (lum > 0.90 && sat < 0.12) return hex;
+        const scale = Math.max(0.28, Math.min(1.45, lum * 1.45));
+        const nr = Math.min(255, Math.round(targetRgb[0] * scale + (lum > 0.72 ? (lum - 0.72) * 255 * 0.7 : 0)));
+        const ng = Math.min(255, Math.round(targetRgb[1] * scale + (lum > 0.72 ? (lum - 0.72) * 255 * 0.7 : 0)));
+        const nb = Math.min(255, Math.round(targetRgb[2] * scale + (lum > 0.72 ? (lum - 0.72) * 255 * 0.7 : 0)));
+        return `rgb(${nr},${ng},${nb})`;
+      }
+      function applySkinToPalette(basePalette, heroId, skinObj) {
+        const key = `${heroId}:${skinObj.id}`;
+        if (skinPaletteCache.has(key)) return skinPaletteCache.get(key);
+        const targetRgb = hexToRgb(skinObj.color);
+        const out = {};
+        for (const [k, v] of Object.entries(basePalette)) {
+          out[k] = (k === "o" || k === "w") ? v : tintHexColor(v, targetRgb);
+        }
+        skinPaletteCache.set(key, out);
+        return out;
+      }
       function drawPixelSprite(context, heroId, color, accent, frame = 0, pose = null, skinId = null) {
         const activeSkinId = skinId || pose?.skinId || null;
         const skinObj = activeSkinId ? SKIN_BY_ID[activeSkinId] : null;
-        if (skinObj) {
-          context.save();
-          context.filter = skinObj.filter;
-        }
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const palette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : cheetah
+        const basePalette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
           : { o: "#172334", c: color, a: accent, h: "#fff0ce", s: "#7b653f", w: "#fffbe5", e: "#14252c", r: "#c86354", y: "#ffd34d" };
+        const palette = skinObj ? applySkinToPalette(basePalette, heroId, skinObj) : basePalette;
         const pixels = spritePixels[heroId];
         const size = pixels.length === 28 ? 2 : 3;
         const center = pixels[0].length / 2;
@@ -1997,7 +2026,6 @@
           }
           context.restore();
         }
-        if (skinObj) context.restore();
       }
       function drawPortraits() {
         for (const [heroId, hero] of Object.entries(heroTypes)) {
@@ -2711,7 +2739,9 @@
         fullscreenStatus.textContent = "";
         makeMap();
         const stats = getScaledHeroStats(selectedHero);
-        player = { x: 750, y: 470, ...stats, heroId: selectedHero, skinId: getEquippedSkin(selectedHero), health: stats.maxHealth, angle: -Math.PI / 2, fireTimer: 0, abilityTimer: 0, invulnerable: 0, pounce: null, moving: false, revealTimer: 0, hidden: false, healing: false };
+        const eqSkinId = getEquippedSkin(selectedHero);
+        const eqSkin = eqSkinId ? SKIN_BY_ID[eqSkinId] : null;
+        player = { x: 750, y: 470, ...stats, color: eqSkin ? eqSkin.color : stats.color, accent: eqSkin ? eqSkin.accent : stats.accent, heroId: selectedHero, skinId: eqSkinId, health: stats.maxHealth, angle: -Math.PI / 2, fireTimer: 0, abilityTimer: 0, invulnerable: 0, pounce: null, moving: false, revealTimer: 0, hidden: false, healing: false };
         const starts = [{ x: 175, y: 140 }, { x: 1320, y: 170 }, { x: 1330, y: 800 }];
         const allHeroIds = Object.keys(heroTypes);
         for (let i = allHeroIds.length - 1; i > 0; i--) {
