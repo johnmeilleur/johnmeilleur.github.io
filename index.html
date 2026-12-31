@@ -1391,9 +1391,9 @@
         tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 9, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 },
         boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
         karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 },
-        crumb: { name: "Crumb", color: "#ff64a8", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 9.0 },
-        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 124, speed: 245, damage: 13, count: 1, spread: 0, cooldown: .42, projectileSpeed: 560, radius: 17, attackType: "planetoid", ability: "GRAVITY SLAM", abilityType: "gravitySlam", abilityCooldown: 7.5 },
-        scrapz: { name: "Scrapz", color: "#e86f2c", accent: "#9cff38", maxHealth: 124, speed: 252, damage: 12, cooldown: .54, projectileSpeed: 470, radius: 18, attackType: "garbage", ability: "GARBAGE BURN", abilityType: "garbageBurn", abilityCooldown: 7.2 }
+        crumb: { name: "Crumb", color: "#ff64a8", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 10.5 },
+        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 124, speed: 245, damage: 13, count: 1, spread: 0, cooldown: .42, projectileSpeed: 560, radius: 17, attackType: "planetoid", ability: "GRAVITY SLAM", abilityType: "gravitySlam", abilityCooldown: 9.0 },
+        scrapz: { name: "Scrapz", color: "#e86f2c", accent: "#9cff38", maxHealth: 124, speed: 252, damage: 12, cooldown: .54, projectileSpeed: 470, radius: 18, attackType: "garbage", ability: "GARBAGE BURN", abilityType: "garbageBurn", abilityCooldown: 9.0 }
       };
       const spritePixels = {
         astra: [
@@ -3792,7 +3792,7 @@
           if (rc.mineCd <= 0 && rc.minesLeft > 0) {
             chipMines.push({
               x: rc.x, y: rc.y, owner: player, ownerSide: "player",
-              triggerRadius: 40, blastRadius: 80, damage: 22, life: 28, armTime: .38
+              triggerRadius: 34, blastRadius: 64, damage: 13, life: 22, armTime: .42
             });
             rc.minesLeft--;
             rc.mineCd = .25;
@@ -3941,8 +3941,8 @@
           let sy = clamp(player.y + Math.sin(player.angle) * 38, 42, world.height - 42);
           if (walls.some(w => collidesCircleRect(sx, sy, 17, w))) { sx = player.x; sy = player.y; }
           player.roboCookie = {
-            x: sx, y: sy, radius: 17, speed: 315, angle: player.angle, walk: 0,
-            time: 7.5, maxTime: 7.5, minesLeft: 3, mineCd: .28, zapCd: 0
+            x: sx, y: sy, radius: 17, speed: 265, angle: player.angle, walk: 0,
+            time: 5.5, maxTime: 5.5, minesLeft: 2, mineCd: .35, zapCd: 0
           };
           player.abilityTimer = 0;
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 72, life: .36, maxLife: .36, color: "#5cf2ff" });
@@ -3952,13 +3952,13 @@
           // Puck's Gravity Slam: leaps skyward and slams down with an iridescent cosmic shockwave & asteroids!
           const pSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
           const col1 = pSkin ? pSkin.color : "#2de0d0", col2 = pSkin ? pSkin.accent : "#ffd84d";
-          triggerGravitySlam(player, null, col1, col2, Math.round(34 * (player.damage / 13)), 155);
+          triggerGravitySlam(player, null, col1, col2, Math.round(20 * (player.damage / 13)), 125);
           critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "GRAVITY SLAM!", color: col1 });
         } else if (player.abilityType === "garbageBurn") {
-          // Scrapz's Quick Garbage Burn: instant blazing trash-fire blast + 2s scorching burn zone!
+          // Scrapz's Garbage Burn: 8-bit mouth fire stream!
           const sSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
           const col1 = sSkin ? sSkin.color : "#ff6a18", col2 = sSkin ? sSkin.accent : "#9cff38";
-          triggerGarbageBurn(player, null, col1, col2, Math.round(22 * (player.damage / 12)), 148);
+          triggerGarbageBurn(player, null, col1, col2, Math.round(13 * (player.damage / 12)), 125);
           critTexts.push({ x: player.x, y: player.y - 48, life: 1.05, maxLife: 1.05, text: "GARBAGE BURN!", color: col1 });
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
@@ -4366,15 +4366,15 @@
           let sy = clamp(bot.y + Math.sin(aim) * 34, 42, world.height - 42);
           if (walls.some(w => collidesCircleRect(sx, sy, 16, w))) { sx = bot.x; sy = bot.y; }
           botRoboCookies.push({
-            x: sx, y: sy, radius: 16, speed: 245, angle: aim, walk: 0,
-            life: 4.5, maxLife: 4.5, owner: bot, mineDropped: false
+            x: sx, y: sy, radius: 16, speed: 210, angle: aim, walk: 0,
+            life: 3.5, maxLife: 3.5, owner: bot, mineDropped: false
           });
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 10);
         } else if (type === "gravitySlam") {
-          triggerGravitySlam(bot, bot, "#2de0d0", "#ffd84d", 24, 140);
+          triggerGravitySlam(bot, bot, "#2de0d0", "#ffd84d", 14, 115);
         } else if (type === "garbageBurn") {
-          triggerGarbageBurn(bot, bot, "#ff6a18", "#9cff38", 16, 132);
+          triggerGarbageBurn(bot, bot, "#ff6a18", "#9cff38", 9, 110);
         }
       }
       function triggerGarbageBurn(origin, owner, col1, col2, burstDmg, radius) {
@@ -4382,9 +4382,9 @@
         garbageBurns.push({
           origin, owner: owner || null,
           angle: origin.angle || 0,
-          length: 300,
-          dps: Math.max(26, burstDmg * 2.1),
-          life: 1.85, maxLife: 1.85,
+          length: 225,
+          dps: Math.max(14, burstDmg * 1.45),
+          life: 1.35, maxLife: 1.35,
           col1: isSkinned ? col1 : "#ff6a18",
           col2: isSkinned ? col2 : "#ffd83d",
           outerCol: isSkinned ? col1 : "#c92a14",
@@ -4487,8 +4487,8 @@
                 const dx = t.x - s.x, dy = t.y - s.y, dist = Math.hypot(dx, dy);
                 if (dist <= s.radius + t.radius) {
                   hitFighter(t, s.damage, s.col1);
-                  t.stun = Math.max(t.stun || 0, .55);
-                  if (dist > 1) moveEntity(t, dx / dist * 58, dy / dist * 58);
+                  t.stun = Math.max(t.stun || 0, .3);
+                  if (dist > 1) moveEntity(t, dx / dist * 36, dy / dist * 36);
                 }
               }
             }
@@ -4551,7 +4551,7 @@
             rc.mineDropped = true;
             chipMines.push({
               x: rc.x, y: rc.y, owner: rc.owner, ownerSide: "bot",
-              triggerRadius: 36, blastRadius: 70, damage: 13, life: 20, armTime: .45
+              triggerRadius: 32, blastRadius: 56, damage: 8, life: 16, armTime: .5
             });
           }
           let target = null, bestDist = Infinity;
@@ -4565,7 +4565,7 @@
             moveEntity(rc, (dx / d) * rc.speed * dt, (dy / d) * rc.speed * dt);
             rc.walk += dt * 14;
             if (d < rc.radius + target.radius + 8) {
-              hitFighter(target, 12, "#e3a857");
+              hitFighter(target, 8, "#e3a857");
               rings.push({ x: rc.x, y: rc.y, radius: 10, maxRadius: 60, life: .3, maxLife: .3, color: "#5cf2ff" });
               spawnBurst(rc.x, rc.y, "#e3a857", 14);
               rc.life = 0;
