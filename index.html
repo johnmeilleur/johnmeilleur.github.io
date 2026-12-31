@@ -896,8 +896,14 @@
             <button class="fighter" data-hero="lumi">
               <canvas class="fighter-art" data-portrait="lumi" width="64" height="64" aria-hidden="true"></canvas>
               <span class="fighter-name">Lumi</span><span class="fighter-role">Light sprite</span>
-              <span class="fighter-detail">Fires concentrated star bolts<br>Fast float + radiant explosion</span>
-              <span class="fighter-ability">E · Radiant Nova</span>
+              <span class="fighter-detail">Fires a 5-star radiant burst<br>Random sky-beam strikes</span>
+              <span class="fighter-ability">E · Radiant Beams</span>
+            </button>
+            <button class="fighter" data-hero="scrapz">
+              <canvas class="fighter-art" data-portrait="scrapz" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Scrapz</span><span class="fighter-role">Junkyard brawler</span>
+              <span class="fighter-detail">Throws bouncing exploding garbage<br>Breathes a long 8-bit fire stream</span>
+              <span class="fighter-ability">E · Garbage Burn</span>
             </button>
             </div>
             <button type="button" class="maps-arrow next" id="fighters-next" aria-label="Scroll fighters right">›</button>
@@ -1383,7 +1389,8 @@
         boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
         karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 },
         crumb: { name: "Crumb", color: "#ff64a8", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 9.0 },
-        lumi: { name: "Lumi", color: "#ffe14d", accent: "#fff6b3", maxHealth: 108, speed: 290, damage: 10, cooldown: .42, projectileSpeed: 570, radius: 16, attackType: "starbolt", ability: "RADIANT NOVA", abilityType: "radiantNova", abilityCooldown: 7.5 }
+        lumi: { name: "Lumi", color: "#ffe14d", accent: "#fff6b3", maxHealth: 108, speed: 290, damage: 5, count: 5, spread: .16, cooldown: .5, projectileSpeed: 540, radius: 16, attackType: "starbolt", ability: "RADIANT BEAMS", abilityType: "radiantBeams", abilityCooldown: 7.5 },
+        scrapz: { name: "Scrapz", color: "#e86f2c", accent: "#9cff38", maxHealth: 124, speed: 252, damage: 12, cooldown: .54, projectileSpeed: 470, radius: 18, attackType: "garbage", ability: "GARBAGE BURN", abilityType: "garbageBurn", abilityCooldown: 7.2 }
       };
       const spritePixels = {
         astra: [
@@ -1865,6 +1872,36 @@
           ".............oscoocso...........",
           ".............occoocco...........",
           "..............oo..oo............"
+        ],
+        scrapz: [
+          "............oooooo..............",
+          "...........osllllso.............",
+          ".......oooossssssssoooo.........",
+          "......oslllsssssssssssso........",
+          ".....ooddddddddddddddddoo.......",
+          "......ooffffffffffffffoo........",
+          ".....offddddddddddfffffo........",
+          ".....ofdoogggoodgggodffo........",
+          ".....ofdogwggodgwggodffo........",
+          ".....ofdoogggoodgggodffo........",
+          ".....offddddddddddfffffo........",
+          "......oofffwwffwwffffoo...oo....",
+          ".......ooffoooooofffoo...oyyo...",
+          "......oodrrrrrrrrrrrdoo..obbo...",
+          ".....osldrrrryyrrrrrdlsoobkbo...",
+          "....oslldrrryyyyrrrrdlloobbbbo..",
+          "....oodddrrrrrrrrrrrddooobbkbo..",
+          ".....ooffoddddddddddooooobbbbo..",
+          ".....offoossllllllssoo..obkbo...",
+          "......oo.ossddddddssso...ooo....",
+          ".........osssddddsssso..........",
+          ".........oddddoooddddo..........",
+          ".........oddddoooddddo..........",
+          ".........orrrrooorrrro..........",
+          "........oorrrrooorrrroo.........",
+          "........odddddooodddddo.........",
+          "........oooooo...oooooo.........",
+          "................................"
         ]
       };
       const emberPalette = {
@@ -1927,6 +1964,10 @@
         o: "#2e1b36", w: "#ffffff", c: "#fff9ec", s: "#ead5c4",
         y: "#ffe85c", g: "#f5b52e", d: "#c97b18", p: "#ff6b8b", e: "#24122b"
       };
+      const scrapzPalette = {
+        o: "#1b1822", s: "#8b95a6", l: "#c9d4e3", d: "#4e5666", r: "#e86f2c",
+        f: "#69707d", g: "#9cff38", w: "#ffffff", b: "#597a3a", k: "#364d24", y: "#ffd23f"
+      };
       const SKIN_CATALOG = [
         { id: "astra_crimson", heroId: "astra", name: "Crimson Star Astra", color: "#ff3855", accent: "#ff9ab0" },
         { id: "astra_gold", heroId: "astra", name: "Solar Gold Astra", color: "#ffc933", accent: "#fff1a8" },
@@ -1959,7 +2000,9 @@
         { id: "crumb_mint", heroId: "crumb", name: "Mint Chip Crumb", color: "#38e8a8", accent: "#b8ffe5" },
         { id: "crumb_gold", heroId: "crumb", name: "Golden Cookie Crumb", color: "#ffc933", accent: "#fff1a8" },
         { id: "lumi_eclipse", heroId: "lumi", name: "Eclipse Sprite Lumi", color: "#9b5cff", accent: "#ffd866" },
-        { id: "lumi_aurora", heroId: "lumi", name: "Aurora Sprite Lumi", color: "#38f2d4", accent: "#b8fff5" }
+        { id: "lumi_aurora", heroId: "lumi", name: "Aurora Sprite Lumi", color: "#38f2d4", accent: "#b8fff5" },
+        { id: "scrapz_hazmat", heroId: "scrapz", name: "Hazmat Scrapz", color: "#ffd229", accent: "#8cff3b" },
+        { id: "scrapz_cyber", heroId: "scrapz", name: "Neon Scrap Scrapz", color: "#2ee6ff", accent: "#ff5cc8" }
       ];
       const SKIN_BY_ID = Object.fromEntries(SKIN_CATALOG.map(s => [s.id, s]));
       const skinPaletteCache = new Map();
@@ -2000,7 +2043,7 @@
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const basePalette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : heroId === "lumi" ? lumiPalette : cheetah
+        const basePalette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : heroId === "lumi" ? lumiPalette : heroId === "scrapz" ? scrapzPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -2198,6 +2241,8 @@
       let fallingPotions = [];
       let potionPuddles = [];
       let poisonBlobs = [];
+      let radiantBeams = [];
+      let garbageBurns = [];
       let poisonPools = [];
       let portals = [];
       let portalBolts = [];
@@ -2891,6 +2936,8 @@
         tidalWaves = [];
         shadowBeams = [];
         poisonBlobs = [];
+        radiantBeams = [];
+        garbageBurns = [];
         poisonPools = [];
         portals = [];
         portalBolts = [];
@@ -3007,6 +3054,8 @@
         skyDrops = [];
         tidalWaves = [];
         poisonBlobs = [];
+        radiantBeams = [];
+        garbageBurns = [];
         poisonPools = [];
         portals = [];
         portalBolts = [];
@@ -3770,25 +3819,20 @@
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 72, life: .36, maxLife: .36, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 14);
           critTexts.push({ x: sx, y: sy - 40, life: 1.1, maxLife: 1.1, text: "ROBO-COOKIE! (E: MINE)", color: "#7efaff" });
-        } else if (player.abilityType === "radiantNova") {
-          // Lumi's Radiant Explosion: blinding golden nova damaging and pushing back all nearby enemies!
+        } else if (player.abilityType === "radiantBeams") {
+          // Lumi's Radiant Beams: calls down 8 staggered sky-beams striking random locations!
           const lSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
           const col1 = lSkin ? lSkin.color : "#ffe14d", col2 = lSkin ? lSkin.accent : "#fff9c4";
-          const blastRadius = 175;
-          rings.push({ x: player.x, y: player.y, radius: 14, maxRadius: blastRadius, life: .42, maxLife: .42, color: col1 });
-          rings.push({ x: player.x, y: player.y, radius: 8, maxRadius: blastRadius * .72, life: .32, maxLife: .32, color: col2 });
-          spawnBurst(player.x, player.y, col1, 22);
-          spawnBurst(player.x, player.y, col2, 16);
-          critTexts.push({ x: player.x, y: player.y - 48, life: 1.15, maxLife: 1.15, text: "RADIANT NOVA!", color: col1 });
-          for (const bot of bots) {
-            if (bot.health <= 0 || bot.swallowed || bot.skyFlight) continue;
-            const dx = bot.x - player.x, dy = bot.y - player.y, dist = Math.hypot(dx, dy);
-            if (dist <= blastRadius + bot.radius) {
-              damageBot(bot, Math.round(28 * (player.damage / 10)), col1);
-              bot.stun = Math.max(bot.stun || 0, .45);
-              if (dist > 1) moveEntity(bot, dx / dist * 68, dy / dist * 68);
-            }
-          }
+          spawnRadiantBeams(player, null, 8, col1, col2, Math.round(26 * (player.damage / 5)));
+          rings.push({ x: player.x, y: player.y, radius: 10, maxRadius: 72, life: .32, maxLife: .32, color: col1 });
+          spawnBurst(player.x, player.y, col1, 14);
+          critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "RADIANT BEAMS!", color: col1 });
+        } else if (player.abilityType === "garbageBurn") {
+          // Scrapz's Quick Garbage Burn: instant blazing trash-fire blast + 2s scorching burn zone!
+          const sSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
+          const col1 = sSkin ? sSkin.color : "#ff6a18", col2 = sSkin ? sSkin.accent : "#9cff38";
+          triggerGarbageBurn(player, null, col1, col2, Math.round(22 * (player.damage / 12)), 148);
+          critTexts.push({ x: player.x, y: player.y - 48, life: 1.05, maxLife: 1.05, text: "GARBAGE BURN!", color: col1 });
         } else if (player.abilityType === "slam") {
           // Leap toward the aim point (over walls) and crash down on whoever is below.
           const aimDistance = pointer.active ? Math.hypot(pointer.x + camera.x - player.x, pointer.y / viewTilt + camera.y - player.y)
@@ -4200,22 +4244,136 @@
           });
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 10);
-        } else if (type === "radiantNova") {
-          const blastRadius = 155;
-          rings.push({ x: bot.x, y: bot.y, radius: 12, maxRadius: blastRadius, life: .4, maxLife: .4, color: "#ffe14d" });
-          rings.push({ x: bot.x, y: bot.y, radius: 6, maxRadius: blastRadius * .7, life: .3, maxLife: .3, color: "#fff9c4" });
-          spawnBurst(bot.x, bot.y, "#ffe14d", 18);
-          spawnBurst(bot.x, bot.y, "#ffffff", 10);
-          for (const t of getSuperTargets(bot)) {
+        } else if (type === "radiantBeams") {
+          spawnRadiantBeams(bot, bot, 5, "#ffe14d", "#fff9c4", 20);
+          rings.push({ x: bot.x, y: bot.y, radius: 10, maxRadius: 60, life: .3, maxLife: .3, color: "#ffe14d" });
+          spawnBurst(bot.x, bot.y, "#ffe14d", 10);
+        } else if (type === "garbageBurn") {
+          triggerGarbageBurn(bot, bot, "#ff6a18", "#9cff38", 16, 132);
+        }
+      }
+      function triggerGarbageBurn(origin, owner, col1, col2, burstDmg, radius) {
+        const isSkinned = !owner && !!(origin.skinId && SKIN_BY_ID[origin.skinId]);
+        garbageBurns.push({
+          origin, owner: owner || null,
+          angle: origin.angle || 0,
+          length: 300,
+          dps: Math.max(26, burstDmg * 2.1),
+          life: 1.85, maxLife: 1.85,
+          col1: isSkinned ? col1 : "#ff6a18",
+          col2: isSkinned ? col2 : "#ffd83d",
+          outerCol: isSkinned ? col1 : "#c92a14",
+          skinned: isSkinned
+        });
+        spawnBurst(origin.x + Math.cos(origin.angle || 0) * 20, origin.y + Math.sin(origin.angle || 0) * 20, col1, 10);
+      }
+      function explodeGarbage(p) {
+        if (p._exploded) return;
+        p._exploded = true;
+        const blast = 70;
+        const col1 = p.skinColor || "#e86f2c", col2 = p.skinAccent || "#9cff38";
+        rings.push({ x: p.x, y: p.y, radius: 8, maxRadius: blast, life: .32, maxLife: .32, color: col1 });
+        rings.push({ x: p.x, y: p.y, radius: 5, maxRadius: blast * .65, life: .24, maxLife: .24, color: col2 });
+        spawnBurst(p.x, p.y, col1, 14);
+        spawnBurst(p.x, p.y, col2, 10);
+        const owner = p.owner === "bot" ? p.source : null;
+        for (const t of getSuperTargets(owner)) {
+          if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
+          const dx = t.x - p.x, dy = t.y - p.y, dist = Math.hypot(dx, dy);
+          if (dist <= blast + t.radius) {
+            hitFighter(t, p.damage, col1);
+            if (dist > 1) moveEntity(t, dx / dist * 24, dy / dist * 24);
+          }
+        }
+      }
+      function updateGarbageBurns(dt) {
+        for (const gb of garbageBurns) {
+          gb.life -= dt;
+          if (!gb.origin || gb.origin.health <= 0) { gb.life = 0; continue; }
+          gb.angle = gb.origin.angle || gb.angle;
+          const mx = gb.origin.x + Math.cos(gb.angle) * 18;
+          const my = gb.origin.y + Math.sin(gb.angle) * 18;
+          const progress = 1 - Math.max(0, gb.life) / gb.maxLife;
+          const reachScale = progress < .12 ? progress / .12 : (gb.life < .22 ? gb.life / .22 : 1);
+          const ray = raycastWall(mx, my, gb.angle, gb.length * reachScale);
+          gb.mx = mx; gb.my = my; gb.endX = ray.x; gb.endY = ray.y; gb.dist = ray.dist;
+          const dx = Math.cos(gb.angle), dy = Math.sin(gb.angle);
+          if (Math.random() < .8) {
+            const frac = .15 + Math.random() * .85;
+            const spread = (8 + frac * 26) * (Math.random() - .5);
+            const ex = mx + dx * gb.dist * frac - dy * spread;
+            const ey = my + dy * gb.dist * frac + dx * spread;
+            particles.push({
+              x: ex, y: ey,
+              vx: dx * (45 + Math.random() * 55) + (Math.random() - .5) * 26,
+              vy: dy * (45 + Math.random() * 55) - 24 - Math.random() * 28,
+              life: .28 + Math.random() * .16, maxLife: .44,
+              color: Math.random() < .22 ? "#3d2629" : Math.random() < .55 ? gb.col1 : gb.col2,
+              size: Math.random() < .4 ? 5 : 3
+            });
+          }
+          for (const t of getSuperTargets(gb.owner)) {
             if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
-            const dx = t.x - bot.x, dy = t.y - bot.y, dist = Math.hypot(dx, dy);
-            if (dist <= blastRadius + t.radius) {
-              hitFighter(t, 22, "#ffe14d");
-              t.stun = Math.max(t.stun || 0, .35);
-              if (dist > 1) moveEntity(t, dx / dist * 54, dy / dist * 54);
+            const tx = t.x - mx, ty = t.y - my;
+            const proj = tx * dx + ty * dy;
+            if (proj < -6 || proj > gb.dist + t.radius) continue;
+            const perp = Math.abs(-tx * dy + ty * dx);
+            const coneHalf = 14 + (proj / Math.max(1, gb.length)) * 28;
+            if (perp <= coneHalf + t.radius * .75) {
+              hitFighter(t, gb.dps * dt, gb.col1);
+              moveEntity(t, dx * 42 * dt, dy * 42 * dt);
             }
           }
         }
+        garbageBurns = garbageBurns.filter(gb => gb.life > 0);
+      }
+      function spawnRadiantBeams(origin, owner, count, col1, col2, damage) {
+        for (let i = 0; i < count; i++) {
+          let bx = origin.x, by = origin.y;
+          for (let tries = 0; tries < 12; tries++) {
+            const a = Math.random() * Math.PI * 2;
+            const dist = 55 + Math.random() * 310;
+            const tx = clamp(origin.x + Math.cos(a) * dist, 56, world.width - 56);
+            const ty = clamp(origin.y + Math.sin(a) * dist, 56, world.height - 56);
+            bx = tx; by = ty;
+            if (!walls.some(w => collidesCircleRect(tx, ty, 18, w))) break;
+          }
+          radiantBeams.push({
+            x: bx, y: by, radius: 62, damage, owner: owner || null,
+            col1: col1 || "#ffe14d", col2: col2 || "#fff9c4",
+            delay: i * .16, warn: .38, maxWarn: .38, strike: .32, maxStrike: .32, struck: false
+          });
+        }
+      }
+      function updateRadiantBeams(dt) {
+        for (const b of radiantBeams) {
+          if (b.delay > 0) { b.delay -= dt; continue; }
+          if (!b.struck) {
+            b.warn -= dt;
+            if (Math.random() < .35) {
+              particles.push({ x: b.x + (Math.random() - .5) * b.radius, y: b.y + (Math.random() - .5) * b.radius * .6, vx: 0, vy: -36 - Math.random() * 24, life: .28, maxLife: .28, color: Math.random() < .5 ? b.col1 : "#ffffff", size: 3 });
+            }
+            if (b.warn <= 0) {
+              b.struck = true;
+              rings.push({ x: b.x, y: b.y, radius: 10, maxRadius: b.radius + 16, life: .34, maxLife: .34, color: b.col1 });
+              rings.push({ x: b.x, y: b.y, radius: 6, maxRadius: b.radius * .7, life: .24, maxLife: .24, color: "#ffffff" });
+              spawnBurst(b.x, b.y, b.col1, 16);
+              spawnBurst(b.x, b.y, b.col2, 10);
+              for (const t of getSuperTargets(b.owner)) {
+                if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
+                const dx = t.x - b.x, dy = t.y - b.y, dist = Math.hypot(dx, dy);
+                if (dist <= b.radius + t.radius) {
+                  hitFighter(t, b.damage, b.col1);
+                  t.stun = Math.max(t.stun || 0, .35);
+                  if (dist > 1) moveEntity(t, dx / dist * 34, dy / dist * 34);
+                }
+              }
+            }
+          } else {
+            b.strike -= dt;
+          }
+        }
+        radiantBeams = radiantBeams.filter(b => !b.struck || b.strike > 0);
       }
       function finishRoboCookie() {
         if (!player || !player.roboCookie) return;
@@ -5317,7 +5475,7 @@
           player.revealTimer = 1.2;
           player.hidden = false;
         }
-        const count = isPlayer ? (shooter.count || 1) : 1;
+        const count = isPlayer ? (shooter.count || 1) : (shooter.heroId === "lumi" ? 3 : 1);
         if (isPlayer && shooter.attackType === "kick") return kick(angle);
         if (isPlayer && shooter.attackType === "tail") return kick(angle, true);
         if (isPlayer && shooter.attackType === "dagger") return daggerSlash(angle);
@@ -5343,9 +5501,9 @@
           return;
         }
         for (let i = 0; i < count; i++) {
-          const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
+          const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : (shooter.heroId === "lumi" ? .18 : 0));
           const a = angle + offset;
-          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : shooter.heroId === "crumb" ? "cookie" : shooter.heroId === "lumi" ? "starbolt" : "normal");
+          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : shooter.heroId === "crumb" ? "cookie" : shooter.heroId === "lumi" ? "starbolt" : shooter.heroId === "scrapz" ? "garbage" : "normal");
           const word = attackType === "word" ? nerdWords[Math.floor(Math.random() * nerdWords.length)] : null;
           const wordColor = attackType === "word" ? nerdWordColors[Math.floor(Math.random() * nerdWordColors.length)] : null;
           const comicColors = ["#ff4d5a", "#ffd34d", "#38cfff", "#a8ff3e", "#c77dff"];
@@ -5356,14 +5514,14 @@
           projectiles.push({
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
-            life: attackType === "comic" ? 2.2 : attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "word" ? 13 : attackType === "comic" || attackType === "starbolt" ? 10 : attackType === "cookie" || attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
+            life: attackType === "comic" ? 2.2 : attackType === "garbage" ? 1.65 : attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
+            radius: attackType === "word" ? 13 : attackType === "comic" || attackType === "starbolt" || attackType === "garbage" ? 10 : attackType === "cookie" || attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
             color: shooterSkin ? shooterSkin.color : (comicColor || wordColor || (isPlayer ? shooter.accent : "#ff9b87")),
             skinColor: shooterSkin ? shooterSkin.color : null,
             skinAccent: shooterSkin ? shooterSkin.accent : null,
             word, owner: isPlayer ? "player" : "bot",
             source: isPlayer ? (shooter.ignoreSelf || player) : shooter.source, attackType,
-            pierce: attackType === "pierce" ? 2 : 0, bounces: attackType === "comic" ? 3 : 0, hitTargets
+            pierce: attackType === "pierce" ? 2 : 0, bounces: attackType === "comic" || attackType === "garbage" ? 3 : 0, hitTargets
           });
         }
       }
@@ -5657,7 +5815,7 @@
           projectile.life -= dt;
           const hitWall = walls.some(w => collidesCircleRect(projectile.x, projectile.y, projectile.radius, w));
           if (hitWall) {
-            if (projectile.attackType === "comic" && projectile.bounces > 0) {
+            if ((projectile.attackType === "comic" || projectile.attackType === "garbage") && projectile.bounces > 0) {
               const hitX = walls.some(w => collidesCircleRect(projectile.x, prevY, projectile.radius, w));
               const hitY = walls.some(w => collidesCircleRect(prevX, projectile.y, projectile.radius, w));
               if (hitX) { projectile.x = prevX; projectile.vx = -projectile.vx; }
@@ -5667,6 +5825,9 @@
               projectile.hitTargets.clear();
               spawnBurst(projectile.x, projectile.y, projectile.color, 6);
               rings.push({ x: projectile.x, y: projectile.y, radius: 5, maxRadius: 24, life: .2, maxLife: .2, color: "#fff8d8" });
+            } else if (projectile.attackType === "garbage") {
+              explodeGarbage(projectile);
+              projectile.life = 0;
             } else if (projectile.attackType === "explosive") {
               explodeSeed(projectile);
               projectile.life = 0;
@@ -5677,6 +5838,9 @@
               projectile.hitTargets.add(bot);
               if (projectile.attackType === "explosive") {
                 explodeSeed(projectile);
+                projectile.life = 0;
+              } else if (projectile.attackType === "garbage") {
+                explodeGarbage(projectile);
                 projectile.life = 0;
               } else {
                 damageBot(bot, projectile.damage, player.accent);
@@ -5689,20 +5853,30 @@
             }
           } else if (projectile.owner === "bot" && projectile.life > 0) {
             if (playerAlive && !player.skyFlight && player.invulnerable <= 0 && Math.hypot(player.x - projectile.x, player.y - projectile.y) < player.radius + projectile.radius) {
-              player.health -= projectile.damage;
-              player.revealTimer = 1.2;
-              player.hidden = false;
-              player.invulnerable = .18;
-              projectile.life = 0;
-              spawnBurst(projectile.x, projectile.y, "#ff8c82", 5);
-              if (player.health <= 0) spawnBurst(player.x, player.y, player.color, 24);
+              if (projectile.attackType === "garbage") {
+                explodeGarbage(projectile);
+                projectile.life = 0;
+              } else {
+                player.health -= projectile.damage;
+                player.revealTimer = 1.2;
+                player.hidden = false;
+                player.invulnerable = .18;
+                projectile.life = 0;
+                spawnBurst(projectile.x, projectile.y, "#ff8c82", 5);
+                if (player.health <= 0) spawnBurst(player.x, player.y, player.color, 24);
+              }
             } else {
               const victim = bots.find(other => other !== projectile.source && other.health > 0 && Math.hypot(other.x - projectile.x, other.y - projectile.y) < other.radius + projectile.radius);
               if (victim) {
-                damageBot(victim, projectile.damage, "#ff8c82");
+                if (projectile.attackType === "garbage") explodeGarbage(projectile);
+                else damageBot(victim, projectile.damage, "#ff8c82");
                 projectile.life = 0;
               }
             }
+          }
+          if (projectile.attackType === "garbage" && projectile.life <= 0 && !projectile._exploded) {
+            projectile._exploded = true;
+            explodeGarbage(projectile);
           }
           if (projectile.age >= 1.25 && projectile.attackType === "explosive" && projectile.life > 0) {
             explodeSeed(projectile);
@@ -5725,6 +5899,8 @@
         updateElectroShield(dt, playerAlive);
         updateGulp(dt, playerAlive);
         updatePoisonBlobs(dt);
+        updateRadiantBeams(dt);
+        updateGarbageBurns(dt);
         updatePortals(dt, playerAlive);
         updateHaunt(dt, playerAlive);
         updateManagers(dt, playerAlive);
@@ -5773,7 +5949,8 @@
         boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 },
         karen: { title: "MANAGER CALLED!", tagline: "Karen demands a full refund from the whole arena", duration: 3.6 },
         crumb: { title: "COOKIE CRUNCH!", tagline: "Crumb leaves nothing behind but chocolate-chip crumbs", duration: 3.6 },
-        lumi: { title: "SMALL SPARK. BIG HOPE!", tagline: "Lumi lights up the arena with a blinding Radiant Nova", duration: 3.6 }
+        lumi: { title: "SMALL SPARK. BIG HOPE!", tagline: "Lumi rains Radiant Beams from the sky across the arena", duration: 3.6 },
+        scrapz: { title: "TAKING OUT THE TRASH!", tagline: "Scrapz turns the whole arena into a blazing scrapyard", duration: 3.6 }
       };
       let victory = null;
       function startVictory(winner) {
@@ -5788,6 +5965,8 @@
         fallingPotions = [];
         potionPuddles = [];
         poisonBlobs = [];
+        radiantBeams = [];
+        garbageBurns = [];
         poisonPools = [];
         portals = [];
         portalBolts = [];
@@ -6501,6 +6680,24 @@
             if (Math.random() < .42) {
               particles.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 20, vy: (Math.random() - .5) * 20, life: .22, maxLife: .22, color: Math.random() < .5 ? (sc || "#ffe85c") : "#ffffff", size: 3 });
             }
+          } else if (p.attackType === "garbage") {
+            // Scrapz's spinning bouncing 8-bit stuffed garbage bag that explodes!
+            ctx.rotate(p.age * 13);
+            ctx.fillStyle = "#1b1822";
+            ctx.fillRect(-9, -11, 18, 22);
+            ctx.fillRect(-11, -7, 22, 16);
+            ctx.fillStyle = sc || "#597a3a";
+            ctx.fillRect(-7, -7, 14, 16);
+            ctx.fillRect(-9, -5, 18, 12);
+            ctx.fillStyle = "#364d24";
+            ctx.fillRect(-5, 3, 10, 4);
+            ctx.fillStyle = sa || "#ffd23f";
+            ctx.fillRect(-4, -9, 8, 3);
+            ctx.fillStyle = "#c9d4e3";
+            ctx.fillRect(3, -5, 4, 4);
+            if (Math.random() < .35) {
+              particles.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 18, vy: (Math.random() - .5) * 18, life: .24, maxLife: .24, color: Math.random() < .5 ? (sa || "#9cff38") : (sc || "#e86f2c"), size: 3 });
+            }
           } else if (p.attackType === "comic") {
             // Boo's spinning 8-bit bouncing comic book!
             ctx.rotate(p.age * 13);
@@ -6579,6 +6776,8 @@
         if (selectedMap === "moon") drawPlasmaGeysers();
         drawBombs();
         drawPoisonBlobs();
+        drawRadiantBeams();
+        drawGarbageBurns();
         drawPortals();
         drawHauntOrbs();
         drawManagers();
@@ -6888,6 +7087,116 @@
           ctx.fillStyle = "#ffffff";
           ctx.fillRect(bx - size / 2 + 2, by - size / 2 + 2, 4, 4);
           if (Math.random() < .38) particles.push({ x: blob.x, y: by, vx: (Math.random() - .5) * 20, vy: 15, life: .25, maxLife: .25, color: Math.random() < .6 ? (blob.skinColor || "#7ef03c") : (blob.skinAccent || "#b85cff"), size: 4 });
+        }
+      }
+      function drawRadiantBeams() {
+        for (const b of radiantBeams) {
+          if (b.delay > 0) continue;
+          const bx = px(b.x, 2), by = px(b.y, 2);
+          if (!b.struck) {
+            const p = 1 - Math.max(0, b.warn) / b.maxWarn;
+            pixelEllipse(b.x, b.y, b.radius * p, b.radius * .72 * p, "rgba(255, 232, 92, .24)", 4);
+            pixelRing(b.x, b.y, b.radius, b.radius * .72, "#2e1b36", 4, 4);
+            pixelRing(b.x, b.y, b.radius, b.radius * .72, b.col1, 2, 4);
+            pixelStar(bx, by, px(6 + p * 8, 2), b.col1, "#ffffff", "#2e1b36", 2);
+          } else {
+            const alpha = Math.max(0, b.strike / b.maxStrike);
+            const halfW = px(Math.max(8, 28 * alpha), 2);
+            const coreW = px(Math.max(4, 14 * alpha), 2);
+            const topY = by - 580;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, alpha * 1.35);
+            // Ground impact glow
+            pixelEllipse(b.x, b.y, b.radius * (.7 + (1 - alpha) * .45), b.radius * .52, b.col1, 4);
+            // Massive vertical 8-bit sky-beam striking down!
+            ctx.fillStyle = "#2e1b36";
+            ctx.fillRect(bx - halfW - 4, topY, (halfW + 4) * 2, 586);
+            ctx.fillStyle = b.col1;
+            ctx.fillRect(bx - halfW, topY, halfW * 2, 582);
+            ctx.fillStyle = b.col2;
+            ctx.fillRect(bx - coreW - 4, topY, (coreW + 4) * 2, 580);
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(bx - coreW, topY, coreW * 2, 578);
+            // Impact star burst at ground
+            pixelStar(bx, by, px(16 + alpha * 14, 2), b.col1, "#ffffff", "#2e1b36", 2);
+            ctx.restore();
+          }
+        }
+      }
+      function drawGarbageBurns() {
+        for (const gb of garbageBurns) {
+          if (!gb.dist || gb.dist < 6) continue;
+          const mouthX = gb.mx, mouthY = gb.my - 20 / viewTilt;
+          const dx = Math.cos(gb.angle), dy = Math.sin(gb.angle);
+          const nx = -dy, ny = dx;
+          const segs = Math.max(8, Math.floor(gb.dist / 13));
+          const fade = Math.min(1, gb.life / .22);
+          ctx.save();
+          ctx.globalAlpha = fade;
+          // Ground scorch glow beneath the fire stream
+          for (let i = 1; i <= segs; i += 2) {
+            const t = i / segs;
+            const gx = gb.mx + dx * gb.dist * t, gy = gb.my + dy * gb.dist * t;
+            pixelEllipse(gx, gy + 4, 12 + t * 20, 7 + t * 11, "rgba(255, 90, 20, .16)", 4);
+          }
+          // Pass 1: Dark 8-bit outline & billowing smoke edge
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const wave = Math.sin(elapsed * 26 - t * 12 + i * .7) * (3 + t * 10);
+            const rise = t * 10;
+            const r = px((9 + Math.sin(t * Math.PI * .85) * 18 + (i % 2 ? 3 : 0)) * (1 - t * .12), 2);
+            const fx = px(mouthX + dx * gb.dist * t + nx * wave, 2);
+            const fy = px(mouthY + dy * gb.dist * t + ny * wave - rise, 2);
+            ctx.fillStyle = t > .78 ? "#382428" : "#241114";
+            ctx.fillRect(fx - r - 2, fy - r, (r + 2) * 2, r * 2);
+            ctx.fillRect(fx - r, fy - r - 2, r * 2, (r + 2) * 2);
+          }
+          // Pass 2: Deep crimson outer roaring flames
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const wave = Math.sin(elapsed * 26 - t * 12 + i * .7) * (3 + t * 10);
+            const rise = t * 10;
+            const r = px((8 + Math.sin(t * Math.PI * .85) * 15) * (1 - t * .15), 2);
+            const fx = px(mouthX + dx * gb.dist * t + nx * wave, 2);
+            const fy = px(mouthY + dy * gb.dist * t + ny * wave - rise, 2);
+            ctx.fillStyle = gb.outerCol;
+            ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+            // Flickering pixel flame tongues licking upward
+            if ((i + Math.floor(elapsed * 20)) % 2 === 0 && t > .15) {
+              const lick = px(6 + t * 8, 2);
+              ctx.fillRect(fx - 4, fy - r - lick, 8, lick);
+            }
+          }
+          // Pass 3: Blazing orange mid-flames
+          for (let i = 0; i <= segs; i++) {
+            const t = i / segs;
+            const wave = Math.sin(elapsed * 30 - t * 13 + i * .6) * (2 + t * 7);
+            const rise = t * 8;
+            const r = px(Math.max(4, (6 + Math.sin(t * Math.PI * .8) * 11) * (1 - t * .25)), 2);
+            const fx = px(mouthX + dx * gb.dist * t + nx * wave, 2);
+            const fy = px(mouthY + dy * gb.dist * t + ny * wave - rise, 2);
+            ctx.fillStyle = gb.col1;
+            ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+          }
+          // Pass 4: Golden-yellow inner fire & white-hot mouth core
+          for (let i = 0; i <= Math.floor(segs * .78); i++) {
+            const t = i / segs;
+            const wave = Math.sin(elapsed * 34 - t * 14) * (1 + t * 4);
+            const rise = t * 5;
+            const r = px(Math.max(2, (5 + Math.sin(t * Math.PI) * 6) * (1 - t * .45)), 2);
+            const fx = px(mouthX + dx * gb.dist * t + nx * wave, 2);
+            const fy = px(mouthY + dy * gb.dist * t + ny * wave - rise, 2);
+            ctx.fillStyle = gb.col2;
+            ctx.fillRect(fx - r, fy - r, r * 2, r * 2);
+            if (t < .42) {
+              const cr = Math.max(2, r - 2);
+              ctx.fillStyle = "#fffbe0";
+              ctx.fillRect(fx - cr, fy - cr, cr * 2, cr * 2);
+            }
+          }
+          // Bright pixel muzzle flash right at Scrapz's mouth
+          pixelStar(px(mouthX, 2), px(mouthY, 2), 10, gb.col2, "#ffffff", "#241114", 2);
+          ctx.restore();
         }
       }
       function raycastWall(startX, startY, angle, maxDist) {
@@ -8654,6 +8963,11 @@
               const ph = px(18 + pulse * 22, 2);
               ctx.fillStyle = c2("#fff9c4"); ctx.fillRect(-3, -ph, 6, ph + 8);
               pixelStar(0, -ph / 2, px(10 + pulse * 8, 2), i % 2 ? c1("#ffe14d") : c2("#fff9c4"), "#ffffff", "#2e1b36", 2);
+            } else if (entity.heroId === "scrapz") {
+              const fh = px(14 + pulse * 14, 2);
+              ctx.fillStyle = "#1b1822"; ctx.fillRect(-6, -fh - 2, 12, fh + 10);
+              ctx.fillStyle = i % 2 ? c1("#ff6a18") : c2("#9cff38"); ctx.fillRect(-4, -fh, 8, fh + 6);
+              ctx.fillStyle = "#fff5a8"; ctx.fillRect(-2, -fh + 4, 4, Math.max(4, fh - 4));
             }
             ctx.restore();
           }
@@ -8757,6 +9071,9 @@
             ctx.fillStyle = "#2e1b36"; ctx.fillRect(14, -4, tip - 12, 8);
             ctx.fillStyle = c1("#ffe14d"); ctx.fillRect(16, -2, tip - 16, 4);
             pixelStar(tip, 0, 10, c1("#ffe14d"), c2("#fff9c4"), "#2e1b36", 2);
+          } else if (entity.heroId === "scrapz") {
+            const tip = px(28 + pulse * 14, 2);
+            pixelStar(tip, 0, 8, c1("#e86f2c"), c2("#9cff38"), "#1b1822", 2);
           } else if (entity.heroId === "ember") {
             const tip = px(44 + pulse * 14, 2);
             ctx.fillStyle = "#261012"; ctx.fillRect(16, -10, tip - 14, 20);
