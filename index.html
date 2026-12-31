@@ -893,11 +893,11 @@
               <span class="fighter-detail">Throws chocolate-chip cookies<br>Control Robo-Cookie + chip mines</span>
               <span class="fighter-ability">E · Robo-Cookie</span>
             </button>
-            <button class="fighter" data-hero="lumi">
-              <canvas class="fighter-art" data-portrait="lumi" width="64" height="64" aria-hidden="true"></canvas>
-              <span class="fighter-name">Lumi</span><span class="fighter-role">Light sprite</span>
-              <span class="fighter-detail">Fires a 5-star radiant burst<br>Random sky-beam strikes</span>
-              <span class="fighter-ability">E · Radiant Beams</span>
+            <button class="fighter" data-hero="puck">
+              <canvas class="fighter-art" data-portrait="puck" width="64" height="64" aria-hidden="true"></canvas>
+              <span class="fighter-name">Puck</span><span class="fighter-role">Gas-giant mimic</span>
+              <span class="fighter-detail">Hurls spinning ringed planetoids<br>Cosmic rainbow gravity slam</span>
+              <span class="fighter-ability">E · Gravity Slam</span>
             </button>
             <button class="fighter" data-hero="scrapz">
               <canvas class="fighter-art" data-portrait="scrapz" width="64" height="64" aria-hidden="true"></canvas>
@@ -1389,7 +1389,7 @@
         boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
         karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 },
         crumb: { name: "Crumb", color: "#ff64a8", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 9.0 },
-        lumi: { name: "Lumi", color: "#ffe14d", accent: "#fff6b3", maxHealth: 108, speed: 290, damage: 5, count: 5, spread: .16, cooldown: .5, projectileSpeed: 540, radius: 16, attackType: "starbolt", ability: "RADIANT BEAMS", abilityType: "radiantBeams", abilityCooldown: 7.5 },
+        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 124, speed: 245, damage: 13, count: 1, spread: 0, cooldown: .42, projectileSpeed: 560, radius: 17, attackType: "planetoid", ability: "GRAVITY SLAM", abilityType: "gravitySlam", abilityCooldown: 7.5 },
         scrapz: { name: "Scrapz", color: "#e86f2c", accent: "#9cff38", maxHealth: 124, speed: 252, damage: 12, cooldown: .54, projectileSpeed: 470, radius: 18, attackType: "garbage", ability: "GARBAGE BURN", abilityType: "garbageBurn", abilityCooldown: 7.2 }
       };
       const spritePixels = {
@@ -1843,35 +1843,35 @@
           "....odddddoodddddo..............",
           "....ooooo....ooooo.............."
         ],
-        lumi: [
+        puck: [
+          "................................",
           "............oooooooo............",
-          "..........ooyywwwwyyoo..........",
-          ".........oyg........gyo.........",
-          "..........ooyyggggyyoo..........",
-          "............oooooooo............",
-          "..............ooyoo.............",
-          "..oooo.......oyycyyo......oooo..",
-          ".oywwyoo...oocccccccoo..ooywwyo.",
-          ".oyywwwyooocccccccccccoooywwwyyo",
-          "..ogyyyyyocccccccccccccoyyyyygo.",
-          "..oogyyyocccceeeccceeeccoyyygoo.",
-          "...oogygocceeyyeceeyyeccogygoo..",
-          "....ooggocceywyeceywyeccoggoo...",
-          ".....ooocccceyyecceyyecscooo....",
-          ".......occcceeeccceeeccsso......",
-          ".......occcccccoppoccccsso......",
-          "........occccccpoopccssso.......",
-          "....ooo..osccccooooosssso.......",
-          "...oyyyoo.oodggyyyyggdoo........",
-          "..oyywwygoooddgywwygddoo........",
-          "..ogyyyggoooddgywwygddoo........",
-          "...oogggooocodggyyggdoco........",
-          ".....oooooccooddddddoocco.......",
-          ".........occoosccccsoocco.......",
-          "..........oo.osccccso.oo........",
-          ".............oscoocso...........",
-          ".............occoocco...........",
-          "..............oo..oo............"
+          ".........oootttttttooo..ooo.....",
+          "........otttccccccytttoobblo....",
+          ".......ottyyccccyyytttoobbko....",
+          "......oppyyyyyyyycccttpoooo.....",
+          ".....oppppttyyycccccctppo.......",
+          ".....ottttooooccccooooppo.ooooo.",
+          "....oppppttooooccoooovppooyyccyo",
+          "....ottttoovwwoocovwwootpooyttcy",
+          "....oytttoovwwoocovwwootpo..oycy",
+          "...ooyyttoovwwocccvwwoccto..oycy",
+          "..olgooyyccoooccccooooccco.oytcy",
+          "..oggootttcccccccccccccttooytcyo",
+          "....oooppptoooccccooottttoytcyo.",
+          "...oo..opppowwwwwwwottttoytcyo..",
+          "..oyyo.otttoswwwwwsottttytcyoo..",
+          ".oytcyooppptooooooootttytcyo..l.",
+          ".oyctyoopppptttttttyyyytcyo.ommo",
+          ".oytyyccyyyyyyyyyyycccyyyo.ooto.",
+          "..ooyyyccccccccccccyyyyoo.ootco.",
+          "....oooopppvvvvvvpppooo....ooto.",
+          "....o..ooovvaaaavvooo.......oo..",
+          ".......m.oopppppppoo............",
+          ".........ootto.ootto............",
+          ".........otcco.otcco............",
+          ".........ooooo.ooooo............",
+          "................................"
         ],
         scrapz: [
           "............oooooo..............",
@@ -1960,9 +1960,10 @@
         o: "#381028", d: "#c9387a", b: "#ff64a8", l: "#ffa6cf", w: "#ffffff",
         m: "#240d14", t: "#ff3b6b", c: "#e3a857", k: "#4a2511", y: "#ffd68a"
       };
-      const lumiPalette = {
-        o: "#2e1b36", w: "#ffffff", c: "#fff9ec", s: "#ead5c4",
-        y: "#ffe85c", g: "#f5b52e", d: "#c97b18", p: "#ff6b8b", e: "#24122b"
+      const puckPalette = {
+        o: "#0d0f24", c: "#42e8d8", t: "#1fb5b5", d: "#166d85", p: "#5f52b8",
+        v: "#362c78", y: "#ffe066", a: "#d9a24b", w: "#f4ffdf", s: "#b8e8d8",
+        b: "#c9a682", k: "#8a6d56", g: "#7e92b8", l: "#c2d4f2", m: "#b47aff"
       };
       const scrapzPalette = {
         o: "#1b1822", s: "#8b95a6", l: "#c9d4e3", d: "#4e5666", r: "#e86f2c",
@@ -1999,8 +2000,8 @@
         { id: "karen_gold", heroId: "karen", name: "Platinum Gold Karen", color: "#ffc933", accent: "#fff1a8" },
         { id: "crumb_mint", heroId: "crumb", name: "Mint Chip Crumb", color: "#38e8a8", accent: "#b8ffe5" },
         { id: "crumb_gold", heroId: "crumb", name: "Golden Cookie Crumb", color: "#ffc933", accent: "#fff1a8" },
-        { id: "lumi_eclipse", heroId: "lumi", name: "Eclipse Sprite Lumi", color: "#9b5cff", accent: "#ffd866" },
-        { id: "lumi_aurora", heroId: "lumi", name: "Aurora Sprite Lumi", color: "#38f2d4", accent: "#b8fff5" },
+        { id: "puck_magma", heroId: "puck", name: "Magma Giant Puck", color: "#ff5a29", accent: "#ffd84d" },
+        { id: "puck_nebula", heroId: "puck", name: "Void Nebula Puck", color: "#a84dff", accent: "#38f2ff" },
         { id: "scrapz_hazmat", heroId: "scrapz", name: "Hazmat Scrapz", color: "#ffd229", accent: "#8cff3b" },
         { id: "scrapz_cyber", heroId: "scrapz", name: "Neon Scrap Scrapz", color: "#2ee6ff", accent: "#ff5cc8" }
       ];
@@ -2043,7 +2044,7 @@
         const hawk = heroId === "skye";
         const serpent = heroId === "riptide";
         const cheetah = heroId === "kito";
-        const basePalette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : heroId === "lumi" ? lumiPalette : heroId === "scrapz" ? scrapzPalette : cheetah
+        const basePalette = heroId === "ember" ? emberPalette : heroId === "astra" ? astraPalette : heroId === "tubbs" ? tubbsPalette : heroId === "oakley" ? oakleyPalette : heroId === "nyx" ? nyxPalette : heroId === "ironclad" ? ironcladPalette : heroId === "gloop" ? gloopPalette : heroId === "tod" ? todPalette : heroId === "boo" ? booPalette : heroId === "karen" ? karenPalette : heroId === "crumb" ? crumbPalette : heroId === "puck" ? puckPalette : heroId === "scrapz" ? scrapzPalette : cheetah
           ? { o: "#181329", c: color, y: "#ffda52", s: "#692522", w: "#ffebc7", d: "#35304e", r: "#fa252f", b: "#1075d8", h: "#38eaff", i: "#eaffff" }
           : serpent ? riptidePalette : heroId === "frost" ? frostPalette : hawk
           ? { o: "#211a32", c: color, a: accent, h: "#ffe3b6", s: "#512838", w: "#fffaf0", r: "#e32e26", y: "#ffe065", f: "#ff8124", t: "#d5986b", b: "#1462ce", l: "#54baff", d: "#173679" }
@@ -2241,7 +2242,7 @@
       let fallingPotions = [];
       let potionPuddles = [];
       let poisonBlobs = [];
-      let radiantBeams = [];
+      let puckSlams = [];
       let garbageBurns = [];
       let poisonPools = [];
       let portals = [];
@@ -2950,7 +2951,7 @@
         tidalWaves = [];
         shadowBeams = [];
         poisonBlobs = [];
-        radiantBeams = [];
+        puckSlams = [];
         garbageBurns = [];
         poisonPools = [];
         portals = [];
@@ -3068,7 +3069,7 @@
         skyDrops = [];
         tidalWaves = [];
         poisonBlobs = [];
-        radiantBeams = [];
+        puckSlams = [];
         garbageBurns = [];
         poisonPools = [];
         portals = [];
@@ -3833,14 +3834,12 @@
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 72, life: .36, maxLife: .36, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 14);
           critTexts.push({ x: sx, y: sy - 40, life: 1.1, maxLife: 1.1, text: "ROBO-COOKIE! (E: MINE)", color: "#7efaff" });
-        } else if (player.abilityType === "radiantBeams") {
-          // Lumi's Radiant Beams: calls down 8 staggered sky-beams striking random locations!
-          const lSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
-          const col1 = lSkin ? lSkin.color : "#ffe14d", col2 = lSkin ? lSkin.accent : "#fff9c4";
-          spawnRadiantBeams(player, null, 8, col1, col2, Math.round(26 * (player.damage / 5)));
-          rings.push({ x: player.x, y: player.y, radius: 10, maxRadius: 72, life: .32, maxLife: .32, color: col1 });
-          spawnBurst(player.x, player.y, col1, 14);
-          critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "RADIANT BEAMS!", color: col1 });
+        } else if (player.abilityType === "gravitySlam") {
+          // Puck's Gravity Slam: leaps skyward and slams down with an iridescent cosmic shockwave & asteroids!
+          const pSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
+          const col1 = pSkin ? pSkin.color : "#2de0d0", col2 = pSkin ? pSkin.accent : "#ffd84d";
+          triggerGravitySlam(player, null, col1, col2, Math.round(34 * (player.damage / 13)), 155);
+          critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "GRAVITY SLAM!", color: col1 });
         } else if (player.abilityType === "garbageBurn") {
           // Scrapz's Quick Garbage Burn: instant blazing trash-fire blast + 2s scorching burn zone!
           const sSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
@@ -4258,10 +4257,8 @@
           });
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 10);
-        } else if (type === "radiantBeams") {
-          spawnRadiantBeams(bot, bot, 5, "#ffe14d", "#fff9c4", 20);
-          rings.push({ x: bot.x, y: bot.y, radius: 10, maxRadius: 60, life: .3, maxLife: .3, color: "#ffe14d" });
-          spawnBurst(bot.x, bot.y, "#ffe14d", 10);
+        } else if (type === "gravitySlam") {
+          triggerGravitySlam(bot, bot, "#2de0d0", "#ffd84d", 24, 140);
         } else if (type === "garbageBurn") {
           triggerGarbageBurn(bot, bot, "#ff6a18", "#9cff38", 16, 132);
         }
@@ -4341,53 +4338,51 @@
         }
         garbageBurns = garbageBurns.filter(gb => gb.life > 0);
       }
-      function spawnRadiantBeams(origin, owner, count, col1, col2, damage) {
-        for (let i = 0; i < count; i++) {
-          let bx = origin.x, by = origin.y;
-          for (let tries = 0; tries < 12; tries++) {
-            const a = Math.random() * Math.PI * 2;
-            const dist = 55 + Math.random() * 310;
-            const tx = clamp(origin.x + Math.cos(a) * dist, 56, world.width - 56);
-            const ty = clamp(origin.y + Math.sin(a) * dist, 56, world.height - 56);
-            bx = tx; by = ty;
-            if (!walls.some(w => collidesCircleRect(tx, ty, 18, w))) break;
-          }
-          radiantBeams.push({
-            x: bx, y: by, radius: 62, damage, owner: owner || null,
-            col1: col1 || "#ffe14d", col2: col2 || "#fff9c4",
-            delay: i * .16, warn: .38, maxWarn: .38, strike: .32, maxStrike: .32, struck: false
-          });
-        }
+      function triggerGravitySlam(origin, owner, col1, col2, damage, radius) {
+        origin.puckLeap = .38;
+        origin.puckLeapMax = .38;
+        rings.push({ x: origin.x, y: origin.y, radius: 12, maxRadius: 56, life: .28, maxLife: .28, color: col2 || "#ffd84d" });
+        spawnBurst(origin.x, origin.y, "#b5c0d4", 10);
+        puckSlams.push({
+          origin, owner: owner || null, x: origin.x, y: origin.y,
+          radius: radius || 150, damage: damage || 32,
+          col1: col1 || "#2de0d0", col2: col2 || "#ffd84d",
+          delay: .36, maxDelay: .36, wave: .46, maxWave: .46, slammed: false,
+          rocks: Array.from({ length: 8 }, (_, i) => ({
+            angle: (Math.PI * 2 * i) / 8 + (Math.random() - .5) * .35,
+            speed: 140 + Math.random() * 85, size: 4 + (i % 3) * 2
+          }))
+        });
       }
-      function updateRadiantBeams(dt) {
-        for (const b of radiantBeams) {
-          if (b.delay > 0) { b.delay -= dt; continue; }
-          if (!b.struck) {
-            b.warn -= dt;
-            if (Math.random() < .35) {
-              particles.push({ x: b.x + (Math.random() - .5) * b.radius, y: b.y + (Math.random() - .5) * b.radius * .6, vx: 0, vy: -36 - Math.random() * 24, life: .28, maxLife: .28, color: Math.random() < .5 ? b.col1 : "#ffffff", size: 3 });
-            }
-            if (b.warn <= 0) {
-              b.struck = true;
-              rings.push({ x: b.x, y: b.y, radius: 10, maxRadius: b.radius + 16, life: .34, maxLife: .34, color: b.col1 });
-              rings.push({ x: b.x, y: b.y, radius: 6, maxRadius: b.radius * .7, life: .24, maxLife: .24, color: "#ffffff" });
-              spawnBurst(b.x, b.y, b.col1, 16);
-              spawnBurst(b.x, b.y, b.col2, 10);
-              for (const t of getSuperTargets(b.owner)) {
+      function updatePuckSlams(dt) {
+        for (const s of puckSlams) {
+          if (s.origin && s.origin.puckLeap > 0) s.origin.puckLeap = Math.max(0, s.origin.puckLeap - dt);
+          if (!s.slammed) {
+            if (s.origin && s.origin.health > 0) { s.x = s.origin.x; s.y = s.origin.y; }
+            s.delay -= dt;
+            if (s.delay <= 0) {
+              s.slammed = true;
+              rings.push({ x: s.x, y: s.y, radius: 16, maxRadius: s.radius + 14, life: .42, maxLife: .42, color: s.col1 });
+              rings.push({ x: s.x, y: s.y, radius: 10, maxRadius: s.radius * .86, life: .36, maxLife: .36, color: "#ff5ce1" });
+              rings.push({ x: s.x, y: s.y, radius: 8, maxRadius: s.radius * .68, life: .3, maxLife: .3, color: s.col2 });
+              spawnBurst(s.x, s.y, s.col1, 18);
+              spawnBurst(s.x, s.y, "#ff5ce1", 12);
+              spawnBurst(s.x, s.y, s.col2, 12);
+              for (const t of getSuperTargets(s.owner)) {
                 if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
-                const dx = t.x - b.x, dy = t.y - b.y, dist = Math.hypot(dx, dy);
-                if (dist <= b.radius + t.radius) {
-                  hitFighter(t, b.damage, b.col1);
-                  t.stun = Math.max(t.stun || 0, .35);
-                  if (dist > 1) moveEntity(t, dx / dist * 34, dy / dist * 34);
+                const dx = t.x - s.x, dy = t.y - s.y, dist = Math.hypot(dx, dy);
+                if (dist <= s.radius + t.radius) {
+                  hitFighter(t, s.damage, s.col1);
+                  t.stun = Math.max(t.stun || 0, .55);
+                  if (dist > 1) moveEntity(t, dx / dist * 58, dy / dist * 58);
                 }
               }
             }
           } else {
-            b.strike -= dt;
+            s.wave -= dt;
           }
         }
-        radiantBeams = radiantBeams.filter(b => !b.struck || b.strike > 0);
+        puckSlams = puckSlams.filter(s => !s.slammed || s.wave > 0);
       }
       function finishRoboCookie() {
         if (!player || !player.roboCookie) return;
@@ -5489,7 +5484,7 @@
           player.revealTimer = 1.2;
           player.hidden = false;
         }
-        const count = isPlayer ? (shooter.count || 1) : (shooter.heroId === "lumi" ? 3 : 1);
+        const count = isPlayer ? (shooter.count || 1) : 1;
         if (isPlayer && shooter.attackType === "kick") return kick(angle);
         if (isPlayer && shooter.attackType === "tail") return kick(angle, true);
         if (isPlayer && shooter.attackType === "dagger") return daggerSlash(angle);
@@ -5515,9 +5510,9 @@
           return;
         }
         for (let i = 0; i < count; i++) {
-          const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : (shooter.heroId === "lumi" ? .18 : 0));
+          const offset = (i - (count - 1) / 2) * (isPlayer ? (shooter.spread || 0) : 0);
           const a = angle + offset;
-          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : shooter.heroId === "crumb" ? "cookie" : shooter.heroId === "lumi" ? "starbolt" : shooter.heroId === "scrapz" ? "garbage" : "normal");
+          const attackType = isPlayer ? shooter.attackType : (shooter.heroId === "boo" ? "comic" : shooter.heroId === "crumb" ? "cookie" : shooter.heroId === "puck" ? "planetoid" : shooter.heroId === "scrapz" ? "garbage" : "normal");
           const word = attackType === "word" ? nerdWords[Math.floor(Math.random() * nerdWords.length)] : null;
           const wordColor = attackType === "word" ? nerdWordColors[Math.floor(Math.random() * nerdWordColors.length)] : null;
           const comicColors = ["#ff4d5a", "#ffd34d", "#38cfff", "#a8ff3e", "#c77dff"];
@@ -5529,7 +5524,7 @@
             x: shooter.x + Math.cos(a) * (shooter.radius + 8), y: shooter.y + Math.sin(a) * (shooter.radius + 8),
             vx: Math.cos(a) * shooter.projectileSpeed, vy: Math.sin(a) * shooter.projectileSpeed,
             life: attackType === "comic" ? 2.2 : attackType === "garbage" ? 1.65 : attackType === "claw" ? .6 : attackType === "feather" ? .85 : 1.5, age: 0, damage: shooter.damage,
-            radius: attackType === "word" ? 13 : attackType === "comic" || attackType === "starbolt" || attackType === "garbage" ? 10 : attackType === "cookie" || attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
+            radius: attackType === "word" ? 13 : attackType === "comic" || attackType === "planetoid" || attackType === "garbage" ? 11 : attackType === "cookie" || attackType === "explosive" || attackType === "lava" || attackType === "snowball" || attackType === "hammer" ? 9 : attackType === "pierce" ? 6 : 5,
             color: shooterSkin ? shooterSkin.color : (comicColor || wordColor || (isPlayer ? shooter.accent : "#ff9b87")),
             skinColor: shooterSkin ? shooterSkin.color : null,
             skinAccent: shooterSkin ? shooterSkin.accent : null,
@@ -5726,13 +5721,14 @@
         if (player.heroId === "astra" && player.moving) {
           player.trailAngle = Math.atan2((player.y - previousY) * viewTilt, player.x - previousX);
         }
-        if (player.heroId === "lumi" && player.moving && Math.random() < .45) {
-          const ls = player.skinId ? SKIN_BY_ID[player.skinId] : null;
+        if (player.heroId === "puck" && player.moving && Math.random() < .48) {
+          const ps = player.skinId ? SKIN_BY_ID[player.skinId] : null;
+          const colors = ps ? [ps.color, ps.accent, "#ffffff"] : ["#4cf0e0", "#ffd84d", "#a870ff", "#ffffff"];
           particles.push({
-            x: player.x + (Math.random() - .5) * 14, y: player.y + (Math.random() - .5) * 10,
-            vx: (Math.random() - .5) * 18, vy: -12 - Math.random() * 14,
-            life: .38, maxLife: .38,
-            color: Math.random() < .55 ? (ls ? ls.color : "#ffe85c") : (ls ? ls.accent : "#ffffff"),
+            x: player.x + (Math.random() - .5) * 16, y: player.y + (Math.random() - .5) * 10,
+            vx: (Math.random() - .5) * 20, vy: -8 - Math.random() * 14,
+            life: .36, maxLife: .36,
+            color: colors[Math.floor(Math.random() * colors.length)],
             size: Math.random() < .5 ? 4 : 3
           });
         }
@@ -5913,7 +5909,7 @@
         updateElectroShield(dt, playerAlive);
         updateGulp(dt, playerAlive);
         updatePoisonBlobs(dt);
-        updateRadiantBeams(dt);
+        updatePuckSlams(dt);
         updateGarbageBurns(dt);
         updatePortals(dt, playerAlive);
         updateHaunt(dt, playerAlive);
@@ -5963,7 +5959,7 @@
         boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 },
         karen: { title: "MANAGER CALLED!", tagline: "Karen demands a full refund from the whole arena", duration: 3.6 },
         crumb: { title: "COOKIE CRUNCH!", tagline: "Crumb leaves nothing behind but chocolate-chip crumbs", duration: 3.6 },
-        lumi: { title: "SMALL SPARK. BIG HOPE!", tagline: "Lumi rains Radiant Beams from the sky across the arena", duration: 3.6 },
+        puck: { title: "OUT OF THIS WORLD!", tagline: "Puck crushes the arena with Cosmic Gravity Slams", duration: 3.6 },
         scrapz: { title: "TAKING OUT THE TRASH!", tagline: "Scrapz turns the whole arena into a blazing scrapyard", duration: 3.6 }
       };
       let victory = null;
@@ -5979,7 +5975,7 @@
         fallingPotions = [];
         potionPuddles = [];
         poisonBlobs = [];
-        radiantBeams = [];
+        puckSlams = [];
         garbageBurns = [];
         poisonPools = [];
         portals = [];
@@ -6681,18 +6677,42 @@
             ctx.fillRect(3, -5, 3, 3);
             ctx.fillRect(-2, 3, 3, 3);
             ctx.fillRect(4, 2, 3, 3);
-          } else if (p.attackType === "starbolt") {
-            // Lumi's concentrated glowing 8-bit star bolt with sparkling light tail!
-            ctx.fillStyle = sa || "#fff9c4";
-            ctx.fillRect(-20, -2, 10, 4);
-            ctx.fillStyle = sc || "#ffe14d";
-            ctx.fillRect(-14, -4, 8, 8);
-            ctx.rotate(p.age * 10);
-            pixelStar(2, 0, 12, sc || "#ffe14d", sa || "#fff9c4", "#2e1b36", 2);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(0, -2, 4, 4);
-            if (Math.random() < .42) {
-              particles.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 20, vy: (Math.random() - .5) * 20, life: .22, maxLife: .22, color: Math.random() < .5 ? (sc || "#ffe85c") : "#ffffff", size: 3 });
+          } else if (p.attackType === "planetoid") {
+            // Puck's spinning ringed mini-planet with golden-cyan sonic rings trailing behind!
+            const cBody = sc || "#1db8b8", cBand = sa || "#ffd84d", cHi = sc ? "#ffffff" : "#4cf0e0";
+            // Trailing sonic rings behind the projectile
+            ctx.fillStyle = "rgba(255, 216, 77, .45)";
+            ctx.fillRect(-26, -7, 3, 14);
+            ctx.fillStyle = "rgba(76, 240, 224, .65)";
+            ctx.fillRect(-16, -9, 3, 18);
+            // Back half of diagonal Saturn ring
+            ctx.save();
+            ctx.rotate(-.45);
+            ctx.fillStyle = "#13172b"; ctx.fillRect(-16, -4, 32, 8);
+            ctx.fillStyle = cBand; ctx.fillRect(-14, -2, 28, 4);
+            ctx.restore();
+            // Striped 8-bit planet sphere
+            ctx.fillStyle = "#13172b";
+            ctx.fillRect(-9, -9, 18, 18);
+            ctx.fillRect(-11, -5, 22, 10);
+            ctx.fillRect(-5, -11, 10, 22);
+            ctx.fillStyle = cBody;
+            ctx.fillRect(-7, -7, 14, 14);
+            ctx.fillRect(-9, -5, 18, 10);
+            ctx.fillStyle = cHi;
+            ctx.fillRect(-7, -5, 14, 3);
+            ctx.fillStyle = "#4c4699";
+            ctx.fillRect(-7, 2, 14, 4);
+            ctx.fillStyle = cBand;
+            ctx.fillRect(-5, -7, 10, 2);
+            // Front sweep of diagonal Saturn ring
+            ctx.save();
+            ctx.rotate(-.45);
+            ctx.fillStyle = cBand; ctx.fillRect(-14, 0, 28, 3);
+            ctx.fillStyle = "#fff9db"; ctx.fillRect(-8, 0, 16, 2);
+            ctx.restore();
+            if (Math.random() < .35) {
+              particles.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 18, vy: (Math.random() - .5) * 18, life: .22, maxLife: .22, color: Math.random() < .5 ? cBand : cHi, size: 3 });
             }
           } else if (p.attackType === "garbage") {
             // Scrapz's spinning bouncing 8-bit stuffed garbage bag that explodes!
@@ -6790,7 +6810,7 @@
         if (selectedMap === "moon") drawPlasmaGeysers();
         drawBombs();
         drawPoisonBlobs();
-        drawRadiantBeams();
+        drawPuckSlams();
         drawGarbageBurns();
         drawPortals();
         drawHauntOrbs();
@@ -7103,36 +7123,36 @@
           if (Math.random() < .38) particles.push({ x: blob.x, y: by, vx: (Math.random() - .5) * 20, vy: 15, life: .25, maxLife: .25, color: Math.random() < .6 ? (blob.skinColor || "#7ef03c") : (blob.skinAccent || "#b85cff"), size: 4 });
         }
       }
-      function drawRadiantBeams() {
-        for (const b of radiantBeams) {
-          if (b.delay > 0) continue;
-          const bx = px(b.x, 2), by = px(b.y, 2);
-          if (!b.struck) {
-            const p = 1 - Math.max(0, b.warn) / b.maxWarn;
-            pixelEllipse(b.x, b.y, b.radius * p, b.radius * .72 * p, "rgba(255, 232, 92, .24)", 4);
-            pixelRing(b.x, b.y, b.radius, b.radius * .72, "#2e1b36", 4, 4);
-            pixelRing(b.x, b.y, b.radius, b.radius * .72, b.col1, 2, 4);
-            pixelStar(bx, by, px(6 + p * 8, 2), b.col1, "#ffffff", "#2e1b36", 2);
+      function drawPuckSlams() {
+        for (const s of puckSlams) {
+          if (!s.slammed) {
+            // Telegraph shadow & expanding ground ring while Puck leaps up
+            const p = 1 - Math.max(0, s.delay) / s.maxDelay;
+            pixelEllipse(s.x, s.y, s.radius * p * .85, s.radius * .55 * p, "rgba(76, 240, 224, .22)", 4);
+            pixelRing(s.x, s.y, s.radius, s.radius * .65, "#13172b", 4, 4);
+            pixelRing(s.x, s.y, s.radius, s.radius * .65, s.col1, 2, 4);
           } else {
-            const alpha = Math.max(0, b.strike / b.maxStrike);
-            const halfW = px(Math.max(8, 28 * alpha), 2);
-            const coreW = px(Math.max(4, 14 * alpha), 2);
-            const topY = by - 580;
+            // Iridescent rainbow-cosmic Gravity Slam shockwave + flying rocky asteroids!
+            const prog = 1 - Math.max(0, s.wave) / s.maxWave;
+            const alpha = Math.max(0, s.wave / s.maxWave);
+            const r = s.radius * (.35 + prog * .75);
             ctx.save();
-            ctx.globalAlpha = Math.min(1, alpha * 1.35);
-            // Ground impact glow
-            pixelEllipse(b.x, b.y, b.radius * (.7 + (1 - alpha) * .45), b.radius * .52, b.col1, 4);
-            // Massive vertical 8-bit sky-beam striking down!
-            ctx.fillStyle = "#2e1b36";
-            ctx.fillRect(bx - halfW - 4, topY, (halfW + 4) * 2, 586);
-            ctx.fillStyle = b.col1;
-            ctx.fillRect(bx - halfW, topY, halfW * 2, 582);
-            ctx.fillStyle = b.col2;
-            ctx.fillRect(bx - coreW - 4, topY, (coreW + 4) * 2, 580);
-            ctx.fillStyle = "#ffffff";
-            ctx.fillRect(bx - coreW, topY, coreW * 2, 578);
-            // Impact star burst at ground
-            pixelStar(bx, by, px(16 + alpha * 14, 2), b.col1, "#ffffff", "#2e1b36", 2);
+            ctx.globalAlpha = Math.min(1, alpha * 1.3);
+            pixelEllipse(s.x, s.y, r * .92, r * .58, "rgba(255, 92, 225, .20)", 4);
+            pixelRing(s.x, s.y, r, r * .64, "#13172b", 6, 4);
+            pixelRing(s.x, s.y, r, r * .64, s.col1, 4, 4);
+            pixelRing(s.x, s.y, r * .84, r * .53, "#ff5ce1", 4, 4);
+            pixelRing(s.x, s.y, r * .66, r * .42, s.col2, 4, 4);
+            pixelStar(px(s.x, 2), px(s.y, 2), px(14 + alpha * 16, 2), s.col2, "#ffffff", "#13172b", 2);
+            // Orbiting rocky asteroid chunks blasting outward
+            for (const rk of s.rocks) {
+              const dist = prog * rk.speed * .72;
+              const rx = px(s.x + Math.cos(rk.angle) * dist, 2);
+              const ry = px(s.y + Math.sin(rk.angle) * dist * .64 - Math.sin(prog * Math.PI) * 32, 2);
+              ctx.fillStyle = "#13172b"; ctx.fillRect(rx - rk.size - 2, ry - rk.size - 2, (rk.size + 2) * 2, (rk.size + 2) * 2);
+              ctx.fillStyle = "#8c7a6b"; ctx.fillRect(rx - rk.size, ry - rk.size, rk.size * 2, rk.size * 2);
+              ctx.fillStyle = "#c7b8a8"; ctx.fillRect(rx - rk.size, ry - rk.size, rk.size, rk.size);
+            }
             ctx.restore();
           }
         }
@@ -8972,11 +8992,9 @@
               pixelStar(0, 0, px(10 + pulse * 7, 2), i % 2 ? c1("#ffd34d") : c2("#ff6b6b"), "#ffffff", "#1b1828", 2);
             } else if (entity.heroId === "crumb") {
               pixelStar(0, 0, px(9 + pulse * 6, 2), i % 2 ? c1("#ff64a8") : c2("#ffd68a"), "#ffffff", "#381028", 2);
-            } else if (entity.heroId === "lumi") {
-              // Radiant Nova: soaring golden light pillars & sparkling stars!
-              const ph = px(18 + pulse * 22, 2);
-              ctx.fillStyle = c2("#fff9c4"); ctx.fillRect(-3, -ph, 6, ph + 8);
-              pixelStar(0, -ph / 2, px(10 + pulse * 8, 2), i % 2 ? c1("#ffe14d") : c2("#fff9c4"), "#ffffff", "#2e1b36", 2);
+            } else if (entity.heroId === "puck") {
+              // Gravity Slam: orbiting rainbow-cosmic planetary shards & glowing rings!
+              pixelStar(0, 0, px(10 + pulse * 8, 2), i % 3 === 0 ? c1("#2de0d0") : i % 3 === 1 ? "#ff5ce1" : c2("#ffd84d"), "#ffffff", "#13172b", 2);
             } else if (entity.heroId === "scrapz") {
               const fh = px(14 + pulse * 14, 2);
               ctx.fillStyle = "#1b1822"; ctx.fillRect(-6, -fh - 2, 12, fh + 10);
@@ -9080,11 +9098,11 @@
           } else if (entity.heroId === "crumb") {
             const tip = px(28 + pulse * 14, 2);
             pixelStar(tip, 0, 8, c1("#e3a857"), c2("#ffd68a"), "#381028", 2);
-          } else if (entity.heroId === "lumi") {
-            const tip = px(30 + pulse * 18, 2);
-            ctx.fillStyle = "#2e1b36"; ctx.fillRect(14, -4, tip - 12, 8);
-            ctx.fillStyle = c1("#ffe14d"); ctx.fillRect(16, -2, tip - 16, 4);
-            pixelStar(tip, 0, 10, c1("#ffe14d"), c2("#fff9c4"), "#2e1b36", 2);
+          } else if (entity.heroId === "puck") {
+            const tip = px(28 + pulse * 16, 2);
+            ctx.fillStyle = c2("#ffd84d"); ctx.fillRect(14, -6, 4, 12);
+            ctx.fillStyle = c1("#4cf0e0"); ctx.fillRect(20, -8, 4, 16);
+            pixelStar(tip, 0, 9, c1("#2de0d0"), c2("#ffd84d"), "#13172b", 2);
           } else if (entity.heroId === "scrapz") {
             const tip = px(28 + pulse * 14, 2);
             pixelStar(tip, 0, 8, c1("#e86f2c"), c2("#9cff38"), "#1b1822", 2);
@@ -9128,8 +9146,9 @@
         const frostJump = entity.heroId === "frost" && entity.superAnimation > .58
           ? Math.sin((.8 - entity.superAnimation) / .22 * Math.PI) * 24 / viewTilt : 0;
         const booHover = entity.heroId === "boo" ? ((entity.haunt ? 34 : 6) + Math.sin(elapsed * 5.5) * 4) / viewTilt : 0;
-        const lumiHover = entity.heroId === "lumi" ? (7 + Math.sin(elapsed * 6.5) * 4 + (entity.superAnimation > 0 ? Math.sin(entity.superAnimation / .8 * Math.PI) * 14 : 0)) / viewTilt : 0;
-        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump - booHover - lumiHover;
+        const puckLeapLift = entity.puckLeap > 0 ? Math.sin((1 - entity.puckLeap / (entity.puckLeapMax || .38)) * Math.PI) * 56 / viewTilt : 0;
+        const puckHover = entity.heroId === "puck" ? (6 + Math.sin(elapsed * 5.8) * 3.5) / viewTilt + puckLeapLift : 0;
+        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump - booHover - puckHover;
         ctx.fillStyle = "#24372850";
         ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
         if (entity.haunted) {
