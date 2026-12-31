@@ -618,6 +618,60 @@
     .match-rewards[hidden] { display: none; }
     .match-rewards .rew-tokens { color: #8cf8ff; }
     .match-rewards .rew-energy { color: #ffe37a; }
+    .match-rewards .rew-open-btn {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid #fff0a8;
+      background: linear-gradient(180deg, #ffd86b, #f0a830); color: #1c1406;
+      font: 900 11.5px/1 system-ui, sans-serif; cursor: pointer;
+    }
+    .chest-modal {
+      position: absolute; inset: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at center, rgba(22, 34, 58, .92), rgba(9, 14, 26, .97));
+      backdrop-filter: blur(4px);
+    }
+    .chest-modal[hidden] { display: none; }
+    .chest-stage {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 12px; width: min(380px, 90%); padding: 22px 20px; border-radius: 20px;
+      background: linear-gradient(165deg, #21324f, #131d30);
+      border: 2px solid #ffd36988; box-shadow: 0 24px 60px #000a;
+      text-align: center; user-select: none;
+    }
+    .chest-eyebrow { font: 900 11px/1 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #8cf8ff; }
+    .chest-title { margin: 0; font: 900 22px/1.1 system-ui, sans-serif; color: #fff; }
+    .chest-tap-area {
+      position: relative; display: flex; align-items: center; justify-content: center;
+      width: 190px; height: 190px; border-radius: 50%; border: 0; padding: 0;
+      background: radial-gradient(circle, rgba(255, 211, 105, .26), rgba(255, 211, 105, 0) 70%);
+      cursor: pointer; touch-action: manipulation; transition: transform .08s;
+    }
+    .chest-tap-area:active { transform: scale(.93); }
+    .chest-tap-area.pop { animation: chestPop .26s cubic-bezier(.22, 1.5, .45, 1); }
+    .chest-tap-area.burst { animation: chestBurst .42s cubic-bezier(.18, 1.6, .35, 1); }
+    @keyframes chestPop {
+      0% { transform: scale(1) rotate(0deg); }
+      30% { transform: scale(1.16) rotate(-6deg); }
+      65% { transform: scale(.95) rotate(5deg); }
+      100% { transform: scale(1.04) rotate(0deg); }
+    }
+    @keyframes chestBurst {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); }
+      100% { transform: scale(1.06); }
+    }
+    .chest-canvas { width: 168px; height: 168px; image-rendering: pixelated; pointer-events: none; }
+    .chest-dots { display: flex; gap: 10px; }
+    .chest-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      background: #101a2b; border: 2px solid #7188a4; transition: transform .15s, background .15s;
+    }
+    .chest-dot.lit { background: #ffd369; border-color: #fff2b8; box-shadow: 0 0 10px #ffd369aa; transform: scale(1.18); }
+    .chest-prompt { font: 900 14px/1.2 system-ui, sans-serif; letter-spacing: .06em; color: #ffe37a; min-height: 20px; }
+    .chest-reward-pop {
+      font: 900 28px/1.1 system-ui, sans-serif; color: #ffe37a;
+      text-shadow: 0 3px 0 #4a2d08, 0 0 18px #ffd36988;
+    }
+    .chest-reward-pop[hidden] { display: none; }
   </style>
 </head>
 <body>
@@ -827,6 +881,21 @@
           <div class="controls"><span><kbd>WASD</kbd> or arrow keys move</span><span><kbd>Mouse</kbd> aim & fire</span><span><kbd>E</kbd> use signature ability</span><span>Bushes hide you · Stand still to heal</span><span class="mobile-note">Left thumb moves · Drag attack or super to aim · Tap to auto-aim</span></div>
         </div>
       </div>
+      <div class="chest-modal" id="chest-modal" hidden role="dialog" aria-modal="true" aria-labelledby="chest-title">
+        <div class="chest-stage">
+          <div class="chest-eyebrow" id="chest-eyebrow">TOKEN ROAD CHEST</div>
+          <h3 class="chest-title" id="chest-title">Starter Spark</h3>
+          <button type="button" class="chest-tap-area" id="chest-tap-area" aria-label="Tap chest to open">
+            <canvas class="chest-canvas" id="chest-canvas" width="96" height="96" aria-hidden="true"></canvas>
+          </button>
+          <div class="chest-dots" id="chest-dots">
+            <span class="chest-dot"></span><span class="chest-dot"></span><span class="chest-dot"></span>
+          </div>
+          <div class="chest-reward-pop" id="chest-reward-pop" hidden>+60 ⚡ ENERGY!</div>
+          <div class="chest-prompt" id="chest-prompt">TAP! TAP! TAP! (3 LEFT)</div>
+          <button type="button" class="upgrade-btn" id="chest-continue-btn" hidden>COLLECT!</button>
+        </div>
+      </div>
     </section>
   </main>
   <script>
@@ -872,6 +941,16 @@
       const roadClaimAllBtn = document.querySelector("#road-claim-all");
       const roadTrackEl = document.querySelector("#road-track");
       const matchRewardsEl = document.querySelector("#match-rewards");
+      const chestModal = document.querySelector("#chest-modal");
+      const chestEyebrow = document.querySelector("#chest-eyebrow");
+      const chestTitle = document.querySelector("#chest-title");
+      const chestTapArea = document.querySelector("#chest-tap-area");
+      const chestCanvas = document.querySelector("#chest-canvas");
+      const chestCtx = chestCanvas ? chestCanvas.getContext("2d") : null;
+      const chestDots = document.querySelector("#chest-dots");
+      const chestRewardPop = document.querySelector("#chest-reward-pop");
+      const chestPrompt = document.querySelector("#chest-prompt");
+      const chestContinueBtn = document.querySelector("#chest-continue-btn");
       const playerNameInput = document.querySelector("#player-name");
       let playerName = "";
       let playerId = "";
@@ -2288,6 +2367,163 @@
       function getUnclaimedRoadTiers() {
         return TOKEN_ROAD_TIERS.filter(t => progress.tokens >= t.tokens && !progress.claimedRoad.includes(t.id));
       }
+      let chestQueue = [];
+      let activeChest = null; // { tier, taps, opened }
+      function playChestTone(step) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ac = playChestTone.ac || (playChestTone.ac = new AC());
+          const now = ac.currentTime;
+          const notes = step === 3 ? [523, 659, 784, 1046] : [step === 1 ? 392 : 523];
+          notes.forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const gain = ac.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, now + i * 0.06);
+            gain.gain.setValueAtTime(0.06, now + i * 0.06);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.06 + (step === 3 ? 0.22 : 0.11));
+            osc.connect(gain); gain.connect(ac.destination);
+            osc.start(now + i * 0.06); osc.stop(now + i * 0.06 + 0.24);
+          });
+        } catch {}
+      }
+      function drawChestArt(taps, opened) {
+        if (!chestCtx) return;
+        const c = chestCtx;
+        c.imageSmoothingEnabled = false;
+        c.clearRect(0, 0, 96, 96);
+        // Glowing rays behind chest as taps increase
+        if (taps > 0 || opened) {
+          c.save();
+          c.translate(48, 52);
+          const rays = opened ? 10 : taps * 4;
+          c.fillStyle = opened ? "rgba(255, 227, 122, .42)" : "rgba(255, 211, 105, .24)";
+          for (let i = 0; i < rays; i++) {
+            c.save();
+            c.rotate((i / rays) * Math.PI * 2 + taps * .3);
+            c.fillRect(-3, -44, 6, 44);
+            c.restore();
+          }
+          c.restore();
+        }
+        // Floor shadow
+        c.fillStyle = "rgba(0,0,0,.35)";
+        c.fillRect(18, 76, 60, 8);
+        // Chest base box
+        c.fillStyle = "#1c120b"; c.fillRect(18, 44, 60, 34);
+        c.fillStyle = "#8a4b20"; c.fillRect(22, 48, 52, 26);
+        c.fillStyle = "#a85f2a"; c.fillRect(22, 48, 52, 10);
+        // Gold metal trim & bands
+        c.fillStyle = "#ffd369";
+        c.fillRect(20, 46, 6, 30); c.fillRect(70, 46, 6, 30);
+        c.fillRect(20, 70, 56, 6);
+        c.fillStyle = "#fff2b8";
+        c.fillRect(22, 48, 2, 24); c.fillRect(72, 48, 2, 24);
+        if (opened) {
+          // Popped-open lid tilted back + bright Energy light bursting out!
+          c.fillStyle = "#1c120b"; c.fillRect(16, 16, 64, 20);
+          c.fillStyle = "#6e3814"; c.fillRect(20, 20, 56, 12);
+          c.fillStyle = "#ffd369"; c.fillRect(18, 18, 60, 4); c.fillRect(18, 30, 60, 4);
+          // Golden energy glow inside chest
+          c.fillStyle = "#ffe37a"; c.fillRect(26, 36, 44, 14);
+          c.fillStyle = "#ffffff"; c.fillRect(34, 38, 28, 8);
+          // Lightning bolt icon rising out!
+          c.fillStyle = "#1c120b"; c.fillRect(42, 12, 14, 28);
+          c.fillStyle = "#ffd369";
+          c.fillRect(46, 14, 8, 10); c.fillRect(42, 22, 14, 6); c.fillRect(46, 26, 8, 12);
+          c.fillStyle = "#ffffff"; c.fillRect(48, 16, 4, 6);
+          // Confetti sparks!
+          const sparks = [[14,22,"#5cf2ff"],[78,18,"#ff64a8"],[12,42,"#ffe37a"],[82,38,"#7ef7aa"],[28,8,"#ffd369"],[68,10,"#5cf2ff"],[22,28,"#fff"],[74,28,"#ffe37a"]];
+          for (const [sx, sy, col] of sparks) { c.fillStyle = col; c.fillRect(sx, sy, 4, 4); }
+        } else {
+          // Closed lid (lifts slightly on tap 2!)
+          const lift = taps === 2 ? -5 : taps === 1 ? -2 : 0;
+          if (taps > 0) {
+            // Glowing crack under the lid!
+            c.fillStyle = taps === 2 ? "#ffffff" : "#ffe37a";
+            c.fillRect(24, 44 + lift + 2, 48, 5 - lift);
+          }
+          c.fillStyle = "#1c120b"; c.fillRect(16, 26 + lift, 64, 22);
+          c.fillStyle = "#a85f2a"; c.fillRect(20, 30 + lift, 56, 14);
+          c.fillStyle = "#c97a3a"; c.fillRect(22, 30 + lift, 52, 6);
+          c.fillStyle = "#ffd369";
+          c.fillRect(18, 28 + lift, 60, 4);
+          c.fillRect(20, 28 + lift, 6, 18); c.fillRect(70, 28 + lift, 6, 18);
+          // Center golden clasp
+          c.fillStyle = "#1c120b"; c.fillRect(41, 40 + lift, 14, 14);
+          c.fillStyle = "#ffd369"; c.fillRect(43, 42 + lift, 10, 10);
+          c.fillStyle = "#5cf2ff"; c.fillRect(46, 45 + lift, 4, 4);
+          if (taps >= 1) {
+            c.fillStyle = "#ffe37a"; c.fillRect(12, 32, 4, 4); c.fillRect(80, 30, 4, 4);
+          }
+          if (taps >= 2) {
+            c.fillStyle = "#5cf2ff"; c.fillRect(16, 18, 4, 4); c.fillRect(76, 16, 4, 4);
+            c.fillStyle = "#fff"; c.fillRect(46, 14, 4, 4);
+          }
+        }
+      }
+      function updateChestModalUI() {
+        if (!activeChest || !chestModal) return;
+        const { tier, taps, opened } = activeChest;
+        chestEyebrow.textContent = chestQueue.length > 0 ? `TOKEN ROAD CHEST · ${chestQueue.length + 1} TO OPEN` : "TOKEN ROAD CHEST";
+        chestTitle.textContent = tier.title;
+        const dots = chestDots.querySelectorAll(".chest-dot");
+        dots.forEach((d, i) => d.classList.toggle("lit", i < taps));
+        drawChestArt(taps, opened);
+        if (opened) {
+          chestRewardPop.textContent = `+${tier.energy} ⚡ ENERGY!`;
+          chestRewardPop.hidden = false;
+          chestPrompt.textContent = "CHEST OPENED!";
+          chestContinueBtn.textContent = chestQueue.length > 0 ? `NEXT CHEST (${chestQueue.length} LEFT)` : "COLLECT!";
+          chestContinueBtn.hidden = false;
+        } else {
+          chestRewardPop.hidden = true;
+          chestContinueBtn.hidden = true;
+          const left = 3 - taps;
+          chestPrompt.textContent = taps === 0 ? "TAP! TAP! TAP! (3 LEFT)" : taps === 1 ? "TAP AGAIN! (2 LEFT)" : "ONE MORE TAP! (1 LEFT)";
+        }
+      }
+      function startNextChest() {
+        if (chestQueue.length === 0) {
+          activeChest = null;
+          if (chestModal) chestModal.hidden = true;
+          return;
+        }
+        const tier = chestQueue.shift();
+        activeChest = { tier, taps: 0, opened: false };
+        if (chestModal) chestModal.hidden = false;
+        chestTapArea.classList.remove("pop", "burst");
+        updateChestModalUI();
+      }
+      function openChestQueue(tiers) {
+        const eligible = tiers.filter(t => t && progress.tokens >= t.tokens && !progress.claimedRoad.includes(t.id));
+        if (eligible.length === 0) return;
+        chestQueue.push(...eligible);
+        if (!activeChest) startNextChest();
+      }
+      function tapActiveChest() {
+        if (!activeChest) return;
+        if (activeChest.opened) {
+          startNextChest();
+          return;
+        }
+        activeChest.taps = Math.min(3, activeChest.taps + 1);
+        chestTapArea.classList.remove("pop", "burst");
+        void chestTapArea.offsetWidth;
+        if (activeChest.taps >= 3) {
+          activeChest.opened = true;
+          chestTapArea.classList.add("burst");
+          playChestTone(3);
+          claimRoadTier(activeChest.tier.id);
+        } else {
+          chestTapArea.classList.add("pop");
+          playChestTone(activeChest.taps);
+        }
+        updateChestModalUI();
+      }
+      if (chestTapArea) chestTapArea.addEventListener("click", tapActiveChest);
+      if (chestContinueBtn) chestContinueBtn.addEventListener("click", startNextChest);
       function claimRoadTier(tierId) {
         const tier = TOKEN_ROAD_TIERS.find(t => t.id === tierId);
         if (!tier || progress.tokens < tier.tokens || progress.claimedRoad.includes(tier.id)) return false;
@@ -2340,8 +2576,7 @@
         if (roadClaimAllBtn) {
           roadClaimAllBtn.hidden = unclaimed.length === 0;
           if (unclaimed.length > 0) {
-            const totalEnergy = unclaimed.reduce((sum, t) => sum + t.energy, 0);
-            roadClaimAllBtn.textContent = `CLAIM ALL (+${totalEnergy} ⚡)`;
+            roadClaimAllBtn.textContent = `🎁 OPEN ALL CHESTS (${unclaimed.length})`;
           }
         }
         if (roadNextEl) {
@@ -2355,7 +2590,7 @@
             const claimed = progress.claimedRoad.includes(t.id);
             const ready = !claimed && progress.tokens >= t.tokens;
             const cls = claimed ? "claimed" : ready ? "ready" : "";
-            const btnLabel = claimed ? "CLAIMED ✓" : ready ? "CLAIM" : `${progress.tokens}/${t.tokens}`;
+            const btnLabel = claimed ? "OPENED ✓" : ready ? "🎁 OPEN CHEST" : `${progress.tokens}/${t.tokens}`;
             return `<div class="road-node ${cls}">
               <span class="road-req">🎟️ ${t.tokens}</span>
               <span class="road-title">${t.title}</span>
@@ -2488,9 +2723,11 @@
         saveProgress();
         renderProgressUI();
         if (matchRewardsEl) {
-          const readyCount = getUnclaimedRoadTiers().length;
-          matchRewardsEl.innerHTML = `<span class="rew-tokens">+${earnedTokens} 🎟️ TOKENS</span><span>·</span><span class="rew-energy">+${earnedEnergy} ⚡ ENERGY</span>${readyCount > 0 ? `<span>·</span><span style="color:#ff94a8">${readyCount} TOKEN ROAD REWARD${readyCount === 1 ? "" : "S"} READY!</span>` : ""}`;
+          const readyTiers = getUnclaimedRoadTiers();
+          const readyCount = readyTiers.length;
+          matchRewardsEl.innerHTML = `<span class="rew-tokens">+${earnedTokens} 🎟️ TOKENS</span><span>·</span><span class="rew-energy">+${earnedEnergy} ⚡ ENERGY</span>${readyCount > 0 ? `<span>·</span><span style="color:#ffd369">🎁 ${readyCount} CHEST${readyCount === 1 ? "" : "S"} UNLOCKED!</span>` : ""}`;
           matchRewardsEl.hidden = false;
+          if (readyCount > 0) openChestQueue(readyTiers);
         }
         document.querySelector("#panel-eyebrow").textContent = won ? "Arena champion" : "Showdown over";
         document.querySelector("#panel-title").textContent = won ? (playerName ? `${playerName} wins!` : "You did it!") : "That was a close one";
@@ -2561,7 +2798,8 @@
         roadTrackEl.addEventListener("click", event => {
           const btn = event.target.closest("[data-road-claim]");
           if (!btn || btn.disabled) return;
-          claimRoadTier(btn.dataset.roadClaim);
+          const tier = TOKEN_ROAD_TIERS.find(t => t.id === btn.dataset.roadClaim);
+          if (tier) openChestQueue([tier]);
         });
         roadTrackEl.addEventListener("wheel", event => {
           if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
@@ -2572,7 +2810,7 @@
       }
       if (roadClaimAllBtn) {
         roadClaimAllBtn.addEventListener("click", () => {
-          for (const t of getUnclaimedRoadTiers()) claimRoadTier(t.id);
+          openChestQueue(getUnclaimedRoadTiers());
         });
       }
       function updatePickerDescription(which) {
@@ -2690,6 +2928,13 @@
       window.addEventListener("keydown", event => {
         if (document.activeElement === playerNameInput || document.activeElement === friendSearchInput) return;
         const key = event.key.toLowerCase();
+        if (activeChest) {
+          if ((key === " " || key === "enter") && !event.repeat) {
+            event.preventDefault();
+            tapActiveChest();
+          }
+          return;
+        }
         if (["w", "a", "s", "d", "arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(key)) event.preventDefault();
         keys.add(key);
         if (key === "e" && !event.repeat && mode === "playing" && player.health > 0) activateAbility();
