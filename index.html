@@ -897,8 +897,8 @@
             <button class="fighter" data-hero="puck">
               <canvas class="fighter-art" data-portrait="puck" width="64" height="64" aria-hidden="true"></canvas>
               <span class="fighter-name">Puck</span><span class="fighter-role">Gas-giant mimic</span>
-              <span class="fighter-detail">Hurls spinning ringed planetoids<br>Cosmic rainbow gravity slam</span>
-              <span class="fighter-ability">E · Gravity Slam</span>
+              <span class="fighter-detail">Hurls spinning ringed planetoids<br>Throws a black hole that sucks &amp; launches foes</span>
+              <span class="fighter-ability">E · Black Hole</span>
             </button>
             <button class="fighter" data-hero="scrapz">
               <canvas class="fighter-art" data-portrait="scrapz" width="64" height="64" aria-hidden="true"></canvas>
@@ -1392,7 +1392,7 @@
         boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
         karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 },
         crumb: { name: "Crumb", color: "#ff64a8", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 10.5 },
-        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 124, speed: 245, damage: 13, count: 1, spread: 0, cooldown: .42, projectileSpeed: 560, radius: 17, attackType: "planetoid", ability: "GRAVITY SLAM", abilityType: "gravitySlam", abilityCooldown: 9.0 },
+        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 124, speed: 245, damage: 13, count: 1, spread: 0, cooldown: .42, projectileSpeed: 560, radius: 17, attackType: "planetoid", ability: "BLACK HOLE", abilityType: "blackHole", abilityCooldown: 9.0 },
         scrapz: { name: "Scrapz", color: "#e86f2c", accent: "#9cff38", maxHealth: 124, speed: 252, damage: 12, cooldown: .54, projectileSpeed: 470, radius: 18, attackType: "garbage", ability: "GARBAGE BURN", abilityType: "garbageBurn", abilityCooldown: 9.0 }
       };
       const spritePixels = {
@@ -3948,12 +3948,12 @@
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 72, life: .36, maxLife: .36, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 14);
           critTexts.push({ x: sx, y: sy - 40, life: 1.1, maxLife: 1.1, text: "ROBO-COOKIE! (E: MINE)", color: "#7efaff" });
-        } else if (player.abilityType === "gravitySlam") {
-          // Puck's Gravity Slam: leaps skyward and slams down with an iridescent cosmic shockwave & asteroids!
+        } else if (player.abilityType === "blackHole") {
+          // Puck's Black Hole: throws a swirling singularity that sucks up nearby enemies, then shoots them out!
           const pSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
-          const col1 = pSkin ? pSkin.color : "#2de0d0", col2 = pSkin ? pSkin.accent : "#ffd84d";
-          triggerGravitySlam(player, null, col1, col2, Math.round(20 * (player.damage / 13)), 125);
-          critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "GRAVITY SLAM!", color: col1 });
+          const col1 = pSkin ? pSkin.color : "#a855ff", col2 = pSkin ? pSkin.accent : "#2de0d0";
+          triggerBlackHole(player, null, col1, col2, Math.round(16 * (player.damage / 13)), 135);
+          critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "BLACK HOLE!", color: col1 });
         } else if (player.abilityType === "garbageBurn") {
           // Scrapz's Garbage Burn: 8-bit mouth fire stream!
           const sSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
@@ -4371,8 +4371,8 @@
           });
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 10);
-        } else if (type === "gravitySlam") {
-          triggerGravitySlam(bot, bot, "#2de0d0", "#ffd84d", 14, 115);
+        } else if (type === "blackHole") {
+          triggerBlackHole(bot, bot, "#a855ff", "#2de0d0", 11, 120);
         } else if (type === "garbageBurn") {
           triggerGarbageBurn(bot, bot, "#ff6a18", "#9cff38", 9, 110);
         }
@@ -4452,43 +4452,117 @@
         }
         garbageBurns = garbageBurns.filter(gb => gb.life > 0);
       }
-      function triggerGravitySlam(origin, owner, col1, col2, damage, radius) {
-        origin.puckLeap = .38;
-        origin.puckLeapMax = .38;
-        rings.push({ x: origin.x, y: origin.y, radius: 12, maxRadius: 56, life: .28, maxLife: .28, color: col2 || "#ffd84d" });
-        spawnBurst(origin.x, origin.y, "#b5c0d4", 10);
+      function triggerBlackHole(origin, owner, col1, col2, damage, radius) {
+        const ang = origin.angle || 0;
+        const speed = 460;
+        rings.push({ x: origin.x, y: origin.y, radius: 10, maxRadius: 48, life: .26, maxLife: .26, color: col1 || "#a855ff" });
+        spawnBurst(origin.x, origin.y, col1 || "#a855ff", 8);
         puckSlams.push({
-          origin, owner: owner || null, x: origin.x, y: origin.y,
-          radius: radius || 150, damage: damage || 32,
-          col1: col1 || "#2de0d0", col2: col2 || "#ffd84d",
-          delay: .36, maxDelay: .36, wave: .46, maxWave: .46, slammed: false,
-          rocks: Array.from({ length: 8 }, (_, i) => ({
-            angle: (Math.PI * 2 * i) / 8 + (Math.random() - .5) * .35,
-            speed: 140 + Math.random() * 85, size: 4 + (i % 3) * 2
+          origin, owner: owner || null,
+          x: origin.x + Math.cos(ang) * 20, y: origin.y + Math.sin(ang) * 20,
+          vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
+          travel: 0, maxTravel: 235,
+          radius: radius || 135, damage: damage || 16,
+          col1: col1 || "#a855ff", col2: col2 || "#2de0d0",
+          phase: "throw", suckTime: 1.15, maxSuckTime: 1.15,
+          wave: .42, maxWave: .42, spin: 0,
+          caught: new Set(),
+          debris: Array.from({ length: 10 }, (_, i) => ({
+            angle: (Math.PI * 2 * i) / 10 + Math.random() * .4,
+            dist: .35 + (i % 4) * .18, size: 3 + (i % 3) * 2
           }))
         });
       }
       function updatePuckSlams(dt) {
+        // Update any fighters currently being shot out of a Black Hole
+        const allF = [...(player ? [player] : []), ...bots];
+        for (const f of allF) {
+          if (!f || !f.bhLaunch) continue;
+          const l = f.bhLaunch;
+          l.time -= dt;
+          const frac = Math.max(0, l.time / l.maxTime);
+          if (f.health > 0) {
+            moveEntity(f, l.vx * frac * dt, l.vy * frac * dt);
+            if (Math.random() < .6) {
+              particles.push({
+                x: f.x + (Math.random() - .5) * 14, y: f.y + (Math.random() - .5) * 10,
+                vx: (Math.random() - .5) * 45, vy: (Math.random() - .5) * 45 - 20,
+                life: .22, maxLife: .22, color: l.color || "#c77dff", size: 4
+              });
+            }
+          }
+          if (l.time <= 0 || f.health <= 0) f.bhLaunch = null;
+        }
         for (const s of puckSlams) {
-          if (s.origin && s.origin.puckLeap > 0) s.origin.puckLeap = Math.max(0, s.origin.puckLeap - dt);
-          if (!s.slammed) {
-            if (s.origin && s.origin.health > 0) { s.x = s.origin.x; s.y = s.origin.y; }
-            s.delay -= dt;
-            if (s.delay <= 0) {
-              s.slammed = true;
-              rings.push({ x: s.x, y: s.y, radius: 16, maxRadius: s.radius + 14, life: .42, maxLife: .42, color: s.col1 });
-              rings.push({ x: s.x, y: s.y, radius: 10, maxRadius: s.radius * .86, life: .36, maxLife: .36, color: "#ff5ce1" });
-              rings.push({ x: s.x, y: s.y, radius: 8, maxRadius: s.radius * .68, life: .3, maxLife: .3, color: s.col2 });
+          s.spin += dt * 7.5;
+          if (s.phase === "throw") {
+            const stepX = s.vx * dt, stepY = s.vy * dt;
+            const nx = clamp(s.x + stepX, 24, world.width - 24);
+            const ny = clamp(s.y + stepY, 24, world.height - 24);
+            const hitWall = collidesWithWall(nx, ny, 14) || nx !== s.x + stepX || ny !== s.y + stepY;
+            if (hitWall) {
+              s.phase = "suck";
+              rings.push({ x: s.x, y: s.y, radius: 10, maxRadius: s.radius, life: .32, maxLife: .32, color: s.col1 });
+            } else {
+              s.x = nx; s.y = ny;
+              s.travel += Math.hypot(stepX, stepY);
+              if (Math.random() < .65) {
+                particles.push({
+                  x: s.x + (Math.random() - .5) * 10, y: s.y + (Math.random() - .5) * 10,
+                  vx: -s.vx * .08, vy: -s.vy * .08,
+                  life: .22, maxLife: .22, color: Math.random() < .5 ? s.col1 : s.col2, size: 4
+                });
+              }
+              if (s.travel >= s.maxTravel) {
+                s.phase = "suck";
+                rings.push({ x: s.x, y: s.y, radius: 10, maxRadius: s.radius, life: .32, maxLife: .32, color: s.col1 });
+              }
+            }
+          } else if (s.phase === "suck") {
+            s.suckTime -= dt;
+            // Suck nearby enemies inward with a subtle vortex swirl
+            for (const t of getSuperTargets(s.owner)) {
+              if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
+              const dx = s.x - t.x, dy = s.y - t.y, dist = Math.hypot(dx, dy);
+              if (dist <= s.radius + t.radius) {
+                s.caught.add(t);
+                const pull = dist > 18 ? 275 * (0.55 + 0.45 * (1 - Math.min(1, dist / s.radius))) : 60;
+                const nx = dist > 1 ? dx / dist : 0, ny = dist > 1 ? dy / dist : 0;
+                const swirlX = -ny * 95, swirlY = nx * 95;
+                moveEntity(t, (nx * pull + swirlX) * dt, (ny * pull + swirlY) * dt);
+                t.revealTimer = Math.max(t.revealTimer || 0, .5);
+              }
+            }
+            if (Math.random() < .75) {
+              const a = Math.random() * Math.PI * 2;
+              const r = s.radius * (.65 + Math.random() * .35);
+              particles.push({
+                x: s.x + Math.cos(a) * r, y: s.y + Math.sin(a) * r * .7,
+                vx: -Math.cos(a) * 170, vy: -Math.sin(a) * 120,
+                life: .26, maxLife: .26, color: Math.random() < .5 ? s.col1 : s.col2, size: 4
+              });
+            }
+            if (s.suckTime <= 0) {
+              s.phase = "burst";
+              rings.push({ x: s.x, y: s.y, radius: 14, maxRadius: s.radius + 22, life: .4, maxLife: .4, color: s.col1 });
+              rings.push({ x: s.x, y: s.y, radius: 10, maxRadius: s.radius * .82, life: .34, maxLife: .34, color: s.col2 });
               spawnBurst(s.x, s.y, s.col1, 18);
-              spawnBurst(s.x, s.y, "#ff5ce1", 12);
               spawnBurst(s.x, s.y, s.col2, 12);
+              let idx = 0;
               for (const t of getSuperTargets(s.owner)) {
                 if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
                 const dx = t.x - s.x, dy = t.y - s.y, dist = Math.hypot(dx, dy);
-                if (dist <= s.radius + t.radius) {
+                if (dist <= s.radius * .92 + t.radius || (s.caught.has(t) && dist <= s.radius * 1.15)) {
                   hitFighter(t, s.damage, s.col1);
-                  t.stun = Math.max(t.stun || 0, .3);
-                  if (dist > 1) moveEntity(t, dx / dist * 36, dy / dist * 36);
+                  t.stun = Math.max(t.stun || 0, .24);
+                  const outAng = dist > 6 ? Math.atan2(dy, dx) : (idx * 2.1 + s.spin);
+                  const launchSpeed = 620;
+                  t.bhLaunch = {
+                    vx: Math.cos(outAng) * launchSpeed,
+                    vy: Math.sin(outAng) * launchSpeed,
+                    time: .36, maxTime: .36, color: s.col1
+                  };
+                  idx++;
                 }
               }
             }
@@ -4496,7 +4570,7 @@
             s.wave -= dt;
           }
         }
-        puckSlams = puckSlams.filter(s => !s.slammed || s.wave > 0);
+        puckSlams = puckSlams.filter(s => s.phase !== "burst" || s.wave > 0);
       }
       function finishRoboCookie() {
         if (!player || !player.roboCookie) return;
@@ -6004,7 +6078,7 @@
           bot.hidden = inBush(bot) && (selectedMap === "savanna" || bot.revealTimer <= 0) &&
             !(playerAlive && Math.hypot(player.x - bot.x, player.y - bot.y) < 85);
           bot.fireTimer -= dt;
-          const superRange = bot.abilityType === "grove" ? 999 : bot.abilityType === "electroShield" || bot.abilityType === "nova" || bot.abilityType === "slam" || bot.abilityType === "gravitySlam" ? 235 : 480;
+          const superRange = bot.abilityType === "grove" ? 999 : bot.abilityType === "electroShield" || bot.abilityType === "nova" || bot.abilityType === "slam" ? 235 : 480;
           if (bot.abilityTimer <= 0 && seesTarget && distance < superRange && !(bot.slimeStuck > 0) && (hasLOS || bot.abilityType === "grove" || bot.abilityType === "electroShield")) {
             if (bot.abilityType !== "grove" || bot.health < bot.maxHealth * .78 || distance < 130) {
               bot.revealTimer = 1.2;
@@ -6174,7 +6248,7 @@
         boo: { title: "SPOOKTACULAR!", tagline: "Boo haunts the arena in a storm of comic books", duration: 3.6 },
         karen: { title: "MANAGER CALLED!", tagline: "Karen demands a full refund from the whole arena", duration: 3.6 },
         crumb: { title: "COOKIE CRUNCH!", tagline: "Crumb leaves nothing behind but chocolate-chip crumbs", duration: 3.6 },
-        puck: { title: "OUT OF THIS WORLD!", tagline: "Puck crushes the arena with Cosmic Gravity Slams", duration: 3.6 },
+        puck: { title: "OUT OF THIS WORLD!", tagline: "Puck pulls foes into a cosmic Black Hole", duration: 3.6 },
         scrapz: { title: "TAKING OUT THE TRASH!", tagline: "Scrapz turns the whole arena into a blazing scrapyard", duration: 3.6 }
       };
       let victory = null;
@@ -7341,34 +7415,53 @@
       }
       function drawPuckSlams() {
         for (const s of puckSlams) {
-          if (!s.slammed) {
-            // Telegraph shadow & expanding ground ring while Puck leaps up
-            const p = 1 - Math.max(0, s.delay) / s.maxDelay;
-            pixelEllipse(s.x, s.y, s.radius * p * .85, s.radius * .55 * p, "rgba(76, 240, 224, .22)", 4);
-            pixelRing(s.x, s.y, s.radius, s.radius * .65, "#13172b", 4, 4);
-            pixelRing(s.x, s.y, s.radius, s.radius * .65, s.col1, 2, 4);
+          if (s.phase === "throw") {
+            // Thrown mini-singularity orb flying to target spot
+            const ox = px(s.x, 2), oy = px(s.y - 10, 2);
+            pixelEllipse(s.x, s.y + 4, 14, 7, "rgba(18, 10, 36, .45)", 2);
+            pixelRing(ox, oy, 18, 14, s.col1, 4, 2);
+            pixelRing(ox, oy, 13, 10, s.col2, 2, 2);
+            pixelEllipse(ox, oy, 10, 10, "#090612", 2);
+            pixelStar(ox, oy, 6, "#ffffff", s.col2, "#090612", 2);
+          } else if (s.phase === "suck") {
+            // Swirling 8-bit Black Hole sucking in nearby enemies!
+            const prog = 1 - Math.max(0, s.suckTime) / s.maxSuckTime;
+            const pulse = 1 + Math.sin(elapsed * 22) * .08;
+            const coreR = (18 + prog * 10) * pulse;
+            // Gravity pull field on the ground
+            pixelEllipse(s.x, s.y, s.radius * .92, s.radius * .58, "rgba(74, 24, 130, .20)", 4);
+            pixelRing(s.x, s.y, s.radius, s.radius * .64, "#1a0b2e", 4, 4);
+            pixelRing(s.x, s.y, s.radius, s.radius * .64, s.col1, 2, 4);
+            // Swirling inner gravity rings
+            const r2 = s.radius * (.72 - ((elapsed * .9) % .52));
+            pixelRing(s.x, s.y, r2, r2 * .64, s.col2, 2, 4);
+            // Orbiting pixel debris spiraling inward
+            for (const d of s.debris) {
+              const ang = d.angle + s.spin * (1.2 + (1 - d.dist));
+              const dist = s.radius * ((d.dist + 1 - (prog * 1.4) % 1) % 1) * .9;
+              const rx = px(s.x + Math.cos(ang) * dist, 2);
+              const ry = px(s.y + Math.sin(ang) * dist * .64, 2);
+              ctx.fillStyle = "#130a24"; ctx.fillRect(rx - d.size - 2, ry - d.size - 2, (d.size + 2) * 2, (d.size + 2) * 2);
+              ctx.fillStyle = (d.size % 4 === 0) ? s.col2 : s.col1;
+              ctx.fillRect(rx - d.size, ry - d.size, d.size * 2, d.size * 2);
+            }
+            // Glowing accretion disk & pitch-black event horizon core
+            pixelRing(s.x, s.y, coreR + 12, (coreR + 12) * .68, s.col1, 4, 2);
+            pixelRing(s.x, s.y, coreR + 6, (coreR + 6) * .68, "#ff6ef5", 4, 2);
+            pixelEllipse(s.x, s.y, coreR, coreR * .78, "#06030d", 2);
+            pixelRing(s.x, s.y, coreR, coreR * .78, s.col2, 2, 2);
           } else {
-            // Iridescent rainbow-cosmic Gravity Slam shockwave + flying rocky asteroids!
+            // Black Hole collapse & shoot-out blast!
             const prog = 1 - Math.max(0, s.wave) / s.maxWave;
             const alpha = Math.max(0, s.wave / s.maxWave);
-            const r = s.radius * (.35 + prog * .75);
+            const r = s.radius * (.32 + prog * .82);
             ctx.save();
-            ctx.globalAlpha = Math.min(1, alpha * 1.3);
-            pixelEllipse(s.x, s.y, r * .92, r * .58, "rgba(255, 92, 225, .20)", 4);
-            pixelRing(s.x, s.y, r, r * .64, "#13172b", 6, 4);
+            ctx.globalAlpha = Math.min(1, alpha * 1.35);
+            pixelEllipse(s.x, s.y, r * .88, r * .56, "rgba(168, 85, 255, .22)", 4);
+            pixelRing(s.x, s.y, r, r * .64, "#130a24", 6, 4);
             pixelRing(s.x, s.y, r, r * .64, s.col1, 4, 4);
-            pixelRing(s.x, s.y, r * .84, r * .53, "#ff5ce1", 4, 4);
-            pixelRing(s.x, s.y, r * .66, r * .42, s.col2, 4, 4);
-            pixelStar(px(s.x, 2), px(s.y, 2), px(14 + alpha * 16, 2), s.col2, "#ffffff", "#13172b", 2);
-            // Orbiting rocky asteroid chunks blasting outward
-            for (const rk of s.rocks) {
-              const dist = prog * rk.speed * .72;
-              const rx = px(s.x + Math.cos(rk.angle) * dist, 2);
-              const ry = px(s.y + Math.sin(rk.angle) * dist * .64 - Math.sin(prog * Math.PI) * 32, 2);
-              ctx.fillStyle = "#13172b"; ctx.fillRect(rx - rk.size - 2, ry - rk.size - 2, (rk.size + 2) * 2, (rk.size + 2) * 2);
-              ctx.fillStyle = "#8c7a6b"; ctx.fillRect(rx - rk.size, ry - rk.size, rk.size * 2, rk.size * 2);
-              ctx.fillStyle = "#c7b8a8"; ctx.fillRect(rx - rk.size, ry - rk.size, rk.size, rk.size);
-            }
+            pixelRing(s.x, s.y, r * .78, r * .50, s.col2, 4, 4);
+            pixelStar(px(s.x, 2), px(s.y, 2), px(12 + alpha * 18, 2), s.col2, "#ffffff", "#130a24", 2);
             ctx.restore();
           }
         }
@@ -9510,9 +9603,9 @@
         const frostJump = entity.heroId === "frost" && entity.superAnimation > .58
           ? Math.sin((.8 - entity.superAnimation) / .22 * Math.PI) * 24 / viewTilt : 0;
         const booHover = entity.heroId === "boo" ? ((entity.haunt ? 34 : 6) + Math.sin(elapsed * 5.5) * 4) / viewTilt : 0;
-        const puckLeapLift = entity.puckLeap > 0 ? Math.sin((1 - entity.puckLeap / (entity.puckLeapMax || .38)) * Math.PI) * 56 / viewTilt : 0;
-        const puckHover = entity.heroId === "puck" ? (6 + Math.sin(elapsed * 5.8) * 3.5) / viewTilt + puckLeapLift : 0;
-        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump - booHover - puckHover;
+        const bhLift = entity.bhLaunch ? Math.sin((entity.bhLaunch.time / entity.bhLaunch.maxTime) * Math.PI) * 34 / viewTilt : 0;
+        const puckHover = entity.heroId === "puck" ? (6 + Math.sin(elapsed * 5.8) * 3.5) / viewTilt : 0;
+        const visualY = (perch ? perch.y : entity.y) - lift - flightLift - spitLift - skyLift - frostJump - booHover - puckHover - bhLift;
         ctx.fillStyle = "#24372850";
         ctx.beginPath(); ctx.ellipse(entity.x, entity.y + 9, entity.radius, entity.radius * .35, 0, 0, Math.PI * 2); ctx.fill();
         if (entity.haunted) {
