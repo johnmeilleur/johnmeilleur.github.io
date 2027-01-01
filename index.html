@@ -138,7 +138,8 @@
       width: min(920px, 100%);
       height: 100%;
       max-height: 100%;
-      overflow: hidden;
+      overflow-y: auto;
+      overflow-x: hidden;
       display: flex;
       flex-direction: column;
       padding: clamp(10px, 2vw, 20px);
@@ -151,7 +152,7 @@
     .eyebrow { color: #ffd369; font-size: 11px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
     .panel h2 { margin: 8px 0 6px; font-size: clamp(26px, 5vw, 42px); letter-spacing: -.055em; }
     .panel p { margin: 0 auto; max-width: 430px; color: #b4c0d0; font-size: 14px; line-height: 1.55; }
-    .picker-tabs { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+    .picker-tabs { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; flex-shrink: 0; gap: 6px; margin: 6px 0; }
     .picker-tabs[hidden], .fighters[hidden], .maps[hidden], .friends-panel[hidden] { display: none; }
     .friends-panel {
       display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; margin: 0 0 8px; text-align: left;
@@ -197,25 +198,75 @@
     .friend-btn.accept { border-color: #6bea9a; background: #6bea9a; color: #10251c; }
     .friend-btn.decline { border-color: #ff7b7b88; background: #3a1f28; color: #ff9a9a; padding: 7px 9px; }
     .friend-btn.pending { border-color: #7188a4; background: #223247; color: #bfd0e6; }
+    .friend-btn.fight {
+      border-color: #ff5c8a; background: linear-gradient(135deg, #ff4d79, #ff8a3d);
+      color: #fff; box-shadow: 0 0 10px #ff4d7955;
+    }
     .friend-btn:disabled { opacity: .55; cursor: not-allowed; }
     .friend-empty { grid-column: 1 / -1; text-align: center; color: #9fb4cc; font-size: 13px; padding: 18px 8px; line-height: 1.5; }
+    .name-box { display: inline-flex; align-items: center; gap: 5px; }
     .name-input {
-      width: clamp(124px, 24vw, 180px); padding: 7px 11px; border: 1px solid #7188a4; border-radius: 8px;
-      color: #f6f7fb; background: #1a283b; font: 800 12px system-ui, sans-serif; outline: none;
+      width: clamp(92px, 16vw, 138px); padding: 6px 9px; border: 1px solid #7188a4; border-radius: 8px;
+      color: #f6f7fb; background: #1a283b; font: 800 11.5px system-ui, sans-serif; outline: none;
+    }
+    .name-input.locked {
+      border-color: #6bea9a66; background: #162433; color: #d8f5e5; cursor: default;
     }
     .name-input::placeholder { color: #8fa4be; font-weight: 700; }
     .name-input:focus { border-color: #ffd369; box-shadow: 0 0 0 2px #ffd36944; }
+    .name-action-btn, .name-cancel-btn {
+      padding: 7px 10px; border: 1px solid #ffd369; border-radius: 8px;
+      background: #ffd369; color: #1a2330; font: 900 11px system-ui, sans-serif;
+      letter-spacing: .03em; cursor: pointer; white-space: nowrap; touch-action: manipulation;
+    }
+    .name-action-btn.rename {
+      border-color: #ffd36988; background: #2d261a; color: #ffd369;
+    }
+    .name-cancel-btn {
+      border-color: #7188a4; background: #223247; color: #cfdcf0; padding: 7px 8px;
+    }
+    .social-popup-stack {
+      position: absolute; top: 12px; right: 12px; z-index: 60;
+      display: flex; flex-direction: column; gap: 8px; width: min(305px, calc(100% - 24px));
+      pointer-events: none;
+    }
+    .social-popup {
+      pointer-events: auto; padding: 11px 13px; border-radius: 13px;
+      border: 1.5px solid #ffd369cc; background: linear-gradient(155deg, #213049f5, #141e30f5);
+      box-shadow: 0 12px 30px #0009, 0 0 18px #ffd36928;
+      text-align: left; color: #f6f7fb; animation: popIn .22s ease-out;
+    }
+    .social-popup.fight {
+      border-color: #ff5c8a; background: linear-gradient(155deg, #3b1932f5, #181a30f5);
+      box-shadow: 0 12px 32px #000a, 0 0 22px #ff4d7944;
+    }
+    .social-popup.notice {
+      border-color: #6bea9a99; background: linear-gradient(155deg, #1b3430f5, #14222ef5);
+    }
+    .social-popup-tag {
+      font-size: 10px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase;
+      color: #ffd369; margin-bottom: 3px;
+    }
+    .social-popup.fight .social-popup-tag { color: #ff7ba5; }
+    .social-popup.notice .social-popup-tag { color: #7ef7aa; }
+    .social-popup-text { font-size: 12.5px; font-weight: 700; line-height: 1.38; color: #e8f0fc; }
+    .social-popup-actions { display: flex; gap: 7px; margin-top: 9px; }
+    .social-popup-actions .friend-btn { flex: 1; text-align: center; padding: 7px 10px; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(-8px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
     .picker-tab {
-      padding: 7px 14px; border: 1px solid #7188a4; border-radius: 8px; color: #dce8f8;
-      background: #26354a; font: 800 12px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
+      padding: 6px 11px; border: 1px solid #7188a4; border-radius: 8px; color: #dce8f8;
+      background: #26354a; font: 800 11.5px system-ui, sans-serif; cursor: pointer; touch-action: manipulation;
     }
     .picker-tab[aria-pressed="true"] { border-color: #ffd369; color: #1c2531; background: #ffd369; }
     .fighters {
       position: relative;
       display: flex;
       align-items: center;
-      flex: 1;
-      min-height: 0;
+      flex: 1 0 auto;
+      min-height: 155px;
       margin: 2px 0 8px;
     }
     .fighters-track {
@@ -788,6 +839,7 @@
         <button type="button" class="touch-button touch-attack" id="touch-attack" aria-label="Attack: hold to fire, drag to aim">ATTACK</button>
         <button type="button" class="touch-button touch-super" id="touch-super" aria-label="Super: tap to use, drag to aim and release">SUPER</button>
       </div>
+      <div class="social-popup-stack" id="social-popup-stack" aria-live="polite"></div>
       <div class="overlay" id="overlay">
         <div class="panel">
           <div class="eyebrow" id="panel-eyebrow">Welcome to the arena</div>
@@ -795,7 +847,11 @@
           <p id="panel-copy">Choose your fighter for a free-for-all showdown — everyone fights everyone, last one standing wins.</p>
           <div class="match-rewards" id="match-rewards" hidden></div>
           <div class="picker-tabs" id="picker-tabs" role="group" aria-label="Choose fighter and map">
-            <input type="text" id="player-name" class="name-input" maxlength="14" placeholder="Your name..." aria-label="Your name" autocomplete="off" spellcheck="false" />
+            <span class="name-box">
+              <input type="text" id="player-name" class="name-input" maxlength="14" placeholder="Your name..." aria-label="Your name" autocomplete="off" spellcheck="false" />
+              <button type="button" id="name-action-btn" class="name-action-btn">SUBMIT</button>
+              <button type="button" id="name-cancel-btn" class="name-cancel-btn" title="Cancel rename" hidden>✕</button>
+            </span>
             <button type="button" class="picker-tab" id="fighter-tab" aria-pressed="true" aria-controls="fighters">1. FIGHTER</button>
             <button type="button" class="picker-tab" id="map-tab" aria-pressed="false" aria-controls="maps">2. MAP</button>
             <button type="button" class="picker-tab" id="friends-tab" aria-pressed="false" aria-controls="friends-panel">3. FRIENDS</button>
@@ -1053,10 +1109,17 @@
       const chestPrompt = document.querySelector("#chest-prompt");
       const chestContinueBtn = document.querySelector("#chest-continue-btn");
       const playerNameInput = document.querySelector("#player-name");
+      const nameActionBtn = document.querySelector("#name-action-btn");
+      const nameCancelBtn = document.querySelector("#name-cancel-btn");
+      const socialPopupStack = document.querySelector("#social-popup-stack");
+      const NAME_CHANGE_COST = 100;
       let playerName = "";
+      let playerNameLocked = false;
+      let renamingWithEnergy = false;
       let playerId = "";
       try {
         playerName = (localStorage.getItem("starfall_player_name") || "").trim().slice(0, 14);
+        playerNameLocked = localStorage.getItem("starfall_player_name_locked") === "1" && Boolean(playerName);
         playerId = (localStorage.getItem("starfall_player_id") || "").trim();
         if (!playerId) {
           playerId = (window.crypto && crypto.randomUUID)
@@ -1072,6 +1135,10 @@
       let registerError = "";
       let realPlayers = [];
       let friendCounts = { friends: 0, incoming: 0, totalPlayers: 0 };
+      let fightRequestsState = { incoming: [], outgoing: [] };
+      let activeFriendDuel = null;
+      let handledFightIds = new Set();
+      let socialNotices = [];
       let serverLanUrls = [];
       let friendEventSource = null;
       let registerDebounce = null;
@@ -1109,6 +1176,120 @@
           return { ok: false, status: 0, data: null };
         }
       }
+      function showSocialToast(tag, text, kind = "notice") {
+        const id = `t_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        socialNotices.push({ id, tag, text, kind });
+        if (socialNotices.length > 3) socialNotices.shift();
+        renderSocialPopups();
+        setTimeout(() => {
+          socialNotices = socialNotices.filter(n => n.id !== id);
+          renderSocialPopups();
+        }, 4200);
+      }
+      function mapDisplayName(mapId) {
+        const btn = document.querySelector(`.map-card[data-map="${mapId}"] .map-name`);
+        return btn ? btn.textContent.trim() : (mapId || "Meadow");
+      }
+      function renderSocialPopups() {
+        if (!socialPopupStack) return;
+        socialPopupStack.innerHTML = "";
+        // 1. Incoming Fight Requests (highest priority!)
+        for (const fr of (fightRequestsState.incoming || [])) {
+          const card = document.createElement("div");
+          card.className = "social-popup fight";
+          const tag = document.createElement("div");
+          tag.className = "social-popup-tag";
+          tag.textContent = "⚔ FIGHT REQUEST!";
+          const txt = document.createElement("div");
+          txt.className = "social-popup-text";
+          txt.textContent = `${fr.fromName} (${heroDisplayName(fr.fromHero)}) wants to fight you on ${mapDisplayName(fr.map)}!`;
+          const acts = document.createElement("div");
+          acts.className = "social-popup-actions";
+          const acc = document.createElement("button");
+          acc.type = "button";
+          acc.className = "friend-btn accept";
+          acc.dataset.popupFightAction = "accept";
+          acc.dataset.popupFightId = fr.id;
+          acc.textContent = "⚔ ACCEPT";
+          const dec = document.createElement("button");
+          dec.type = "button";
+          dec.className = "friend-btn decline";
+          dec.dataset.popupFightAction = "decline";
+          dec.dataset.popupFightId = fr.id;
+          dec.textContent = "✕ DECLINE";
+          acts.appendChild(acc);
+          acts.appendChild(dec);
+          card.appendChild(tag);
+          card.appendChild(txt);
+          card.appendChild(acts);
+          socialPopupStack.appendChild(card);
+        }
+        // 2. Incoming Friend Requests
+        const incomingFriends = realPlayers.filter(p => p.relation === "incoming");
+        for (const p of incomingFriends) {
+          const card = document.createElement("div");
+          card.className = "social-popup";
+          const tag = document.createElement("div");
+          tag.className = "social-popup-tag";
+          tag.textContent = "FRIEND REQUEST";
+          const txt = document.createElement("div");
+          txt.className = "social-popup-text";
+          txt.textContent = `${p.name} (${heroDisplayName(p.hero)}) wants to be your friend!`;
+          const acts = document.createElement("div");
+          acts.className = "social-popup-actions";
+          const acc = document.createElement("button");
+          acc.type = "button";
+          acc.className = "friend-btn accept";
+          acc.dataset.popupFriendAction = "accept";
+          acc.dataset.popupFriendId = p.id;
+          acc.textContent = "✓ ACCEPT";
+          const dec = document.createElement("button");
+          dec.type = "button";
+          dec.className = "friend-btn decline";
+          dec.dataset.popupFriendAction = "decline";
+          dec.dataset.popupFriendId = p.id;
+          dec.textContent = "✕ DECLINE";
+          acts.appendChild(acc);
+          acts.appendChild(dec);
+          card.appendChild(tag);
+          card.appendChild(txt);
+          card.appendChild(acts);
+          socialPopupStack.appendChild(card);
+        }
+        // 3. Informational toasts
+        for (const n of socialNotices) {
+          const card = document.createElement("div");
+          card.className = `social-popup ${n.kind}`;
+          const tag = document.createElement("div");
+          tag.className = "social-popup-tag";
+          tag.textContent = n.tag;
+          const txt = document.createElement("div");
+          txt.className = "social-popup-text";
+          txt.textContent = n.text;
+          card.appendChild(tag);
+          card.appendChild(txt);
+          socialPopupStack.appendChild(card);
+        }
+      }
+      function startFriendDuel(req) {
+        if (!req || handledFightIds.has(req.id)) return;
+        handledFightIds.add(req.id);
+        const iAmChallenger = req.fromId === playerId;
+        const oppName = iAmChallenger ? req.toName : req.fromName;
+        const oppHero = iAmChallenger ? req.toHero : req.fromHero;
+        const duelMap = req.map && document.querySelector(`.map-card[data-map="${req.map}"]`) ? req.map : selectedMap;
+        selectedMap = duelMap;
+        activeFriendDuel = {
+          opponentName: oppName || "Friend",
+          opponentHero: (typeof heroTypes === "object" && heroTypes[oppHero]) ? oppHero : "astra",
+          map: duelMap
+        };
+        if (typeof resetGame === "function") {
+          resetGame();
+          sendPresenceHeartbeat();
+        }
+        showSocialToast("⚔ 1v1 FRIEND DUEL", `Fighting ${activeFriendDuel.opponentName} on ${mapDisplayName(duelMap)}!`, "fight");
+      }
       function connectFriendEvents() {
         if (!serverReachable || location.protocol === "file:" || !window.EventSource) return;
         if (friendEventSource) {
@@ -1119,6 +1300,23 @@
           const url = `/api/events?playerId=${encodeURIComponent(playerId)}`;
           friendEventSource = new EventSource(url);
           friendEventSource.addEventListener("update", () => {
+            fetchRealPlayers();
+          });
+          friendEventSource.addEventListener("friend_request", () => {
+            fetchRealPlayers();
+          });
+          friendEventSource.addEventListener("fight_request", () => {
+            fetchRealPlayers();
+          });
+          friendEventSource.addEventListener("fight_update", event => {
+            try {
+              const req = JSON.parse(event.data || "{}");
+              if (req.status === "accepted") {
+                startFriendDuel(req);
+              } else if (req.status === "declined" && req.fromId === playerId) {
+                showSocialToast("FIGHT DECLINED", `${req.toName || "Your friend"} declined your fight request.`);
+              }
+            } catch {}
             fetchRealPlayers();
           });
         } catch {}
@@ -1174,17 +1372,30 @@
         if (res.ok && res.data) {
           realPlayers = Array.isArray(res.data.players) ? res.data.players : [];
           if (res.data.counts) friendCounts = res.data.counts;
+          if (res.data.fightRequests) fightRequestsState = res.data.fightRequests;
           if (Array.isArray(res.data.lanUrls)) serverLanUrls = res.data.lanUrls;
         }
         updateFriendsTabBadge();
         renderFriendResults();
+        renderSocialPopups();
         if (friendsPanel && !friendsPanel.hidden && typeof updatePickerDescription === "function") {
           updatePickerDescription("friends");
         }
       }
+      async function sendFightResponse(requestId, action) {
+        const res = await apiRequest("/api/fights/respond", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ playerId, requestId, action })
+        });
+        if (res.ok && res.data && res.data.request && action === "accept") {
+          startFriendDuel(res.data.request);
+        }
+        await fetchRealPlayers();
+      }
       async function sendFriendAction(action, targetId) {
         if (!playerName || !registeredOnServer) {
-          registerError = "Enter your name above first to add friends.";
+          registerError = "Submit your name above first to add friends.";
           renderFriendResults();
           if (playerNameInput) playerNameInput.focus();
           return;
@@ -1195,12 +1406,24 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ fromId: playerId, toId: targetId })
           });
+          showSocialToast("REQUEST SENT", "Friend request sent — waiting for them to accept!");
         } else if (action === "accept" || action === "decline") {
           await apiRequest("/api/friends/respond", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ playerId, fromId: targetId, action })
           });
+        } else if (action === "fight") {
+          const res = await apiRequest("/api/fights/request", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ fromId: playerId, toId: targetId, map: typeof selectedMap === "string" ? selectedMap : "meadow" })
+          });
+          if (res.ok && res.data && res.data.request) {
+            showSocialToast("⚔ FIGHT SENT", `Fight request sent to ${res.data.request.toName}!`, "fight");
+          } else if (res.data && res.data.error) {
+            showSocialToast("CANNOT FIGHT", res.data.error);
+          }
         } else if (action === "remove") {
           await apiRequest("/api/friends/remove", {
             method: "POST",
@@ -1299,14 +1522,23 @@
             actions.appendChild(acc);
             actions.appendChild(dec);
           } else if (p.relation === "friend") {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "friend-btn added";
-            btn.dataset.friendAction = "remove";
-            btn.dataset.friendId = p.id;
-            btn.title = "Click to remove friend";
-            btn.textContent = "✓ FRIENDS";
-            actions.appendChild(btn);
+            const hasOutgoingFight = (fightRequestsState.outgoing || []).some(r => r.toId === p.id);
+            const fBtn = document.createElement("button");
+            fBtn.type = "button";
+            fBtn.className = "friend-btn " + (hasOutgoingFight ? "pending" : "fight");
+            fBtn.dataset.friendAction = "fight";
+            fBtn.dataset.friendId = p.id;
+            fBtn.disabled = hasOutgoingFight;
+            fBtn.textContent = hasOutgoingFight ? "⚔ SENT…" : "⚔ FIGHT";
+            const rem = document.createElement("button");
+            rem.type = "button";
+            rem.className = "friend-btn decline";
+            rem.dataset.friendAction = "remove";
+            rem.dataset.friendId = p.id;
+            rem.title = "Remove friend";
+            rem.textContent = "✕";
+            actions.appendChild(fBtn);
+            actions.appendChild(rem);
           } else if (p.relation === "outgoing") {
             const btn = document.createElement("button");
             btn.type = "button";
@@ -1348,20 +1580,119 @@
           sendFriendAction(btn.dataset.friendAction, btn.dataset.friendId);
         });
       }
+      if (socialPopupStack) {
+        socialPopupStack.addEventListener("click", event => {
+          const fBtn = event.target.closest("[data-popup-friend-action]");
+          if (fBtn) {
+            sendFriendAction(fBtn.dataset.popupFriendAction, fBtn.dataset.popupFriendId);
+            return;
+          }
+          const fightBtn = event.target.closest("[data-popup-fight-action]");
+          if (fightBtn) {
+            sendFightResponse(fightBtn.dataset.popupFightId, fightBtn.dataset.popupFightAction);
+          }
+        });
+      }
+      function syncNameUI() {
+        if (!playerNameInput || !nameActionBtn) return;
+        const locked = playerNameLocked && !renamingWithEnergy;
+        playerNameInput.readOnly = locked;
+        playerNameInput.classList.toggle("locked", locked);
+        if (locked) {
+          playerNameInput.value = playerName;
+          nameActionBtn.textContent = `⚡ ${NAME_CHANGE_COST} RENAME`;
+          nameActionBtn.classList.add("rename");
+          nameActionBtn.title = `Pay ${NAME_CHANGE_COST} Energy to change your locked name`;
+          if (nameCancelBtn) nameCancelBtn.hidden = true;
+        } else if (renamingWithEnergy) {
+          nameActionBtn.textContent = `SAVE (-${NAME_CHANGE_COST}⚡)`;
+          nameActionBtn.classList.remove("rename");
+          nameActionBtn.title = `Save new name for ${NAME_CHANGE_COST} Energy`;
+          if (nameCancelBtn) nameCancelBtn.hidden = false;
+        } else {
+          nameActionBtn.textContent = "SUBMIT";
+          nameActionBtn.classList.remove("rename");
+          nameActionBtn.title = "Submit and permanently lock your name";
+          if (nameCancelBtn) nameCancelBtn.hidden = true;
+        }
+      }
+      async function submitPlayerName() {
+        if (!playerNameInput) return;
+        const candidate = playerNameInput.value.trim().replace(/\s+/g, " ").slice(0, 14);
+        if (!candidate) {
+          showSocialToast("NAME REQUIRED", "Type a name first before submitting!");
+          playerNameInput.focus();
+          return;
+        }
+        if (renamingWithEnergy) {
+          if (candidate === playerName) {
+            renamingWithEnergy = false;
+            syncNameUI();
+            return;
+          }
+          if (typeof progress === "object" && progress.energy < NAME_CHANGE_COST) {
+            showSocialToast("NOT ENOUGH ENERGY", `You need ${NAME_CHANGE_COST} ⚡ Energy to change your name!`);
+            return;
+          }
+        }
+        const prevName = playerName;
+        playerName = candidate;
+        await registerRealPlayer();
+        if (registerError) {
+          playerName = prevName;
+          showSocialToast("NAME TAKEN", registerError);
+          return;
+        }
+        if (renamingWithEnergy && typeof progress === "object") {
+          progress.energy = Math.max(0, progress.energy - NAME_CHANGE_COST);
+          if (typeof saveProgress === "function") saveProgress();
+          if (typeof renderProgressUI === "function") renderProgressUI();
+          showSocialToast("NAME CHANGED!", `Paid ${NAME_CHANGE_COST} ⚡ — your name is now ${playerName}!`);
+        } else {
+          showSocialToast("NAME LOCKED!", `${playerName} is now your permanent name (rename costs ${NAME_CHANGE_COST} ⚡).`);
+        }
+        playerNameLocked = true;
+        renamingWithEnergy = false;
+        try {
+          localStorage.setItem("starfall_player_name", playerName);
+          localStorage.setItem("starfall_player_name_locked", "1");
+        } catch {}
+        syncNameUI();
+      }
       if (playerNameInput) {
         playerNameInput.value = playerName;
-        playerNameInput.addEventListener("input", () => {
-          playerName = playerNameInput.value.trim().slice(0, 14);
-          try { localStorage.setItem("starfall_player_name", playerName); } catch {}
-          if (registerDebounce) clearTimeout(registerDebounce);
-          registerDebounce = setTimeout(registerRealPlayer, 350);
-        });
-        playerNameInput.addEventListener("blur", () => {
-          if (registerDebounce) { clearTimeout(registerDebounce); registerDebounce = null; }
-          registerRealPlayer();
-        });
+        syncNameUI();
         playerNameInput.addEventListener("keydown", event => {
-          if (event.key === "Enter") { event.preventDefault(); playerNameInput.blur(); }
+          if (event.key === "Enter") {
+            event.preventDefault();
+            if (!playerNameLocked || renamingWithEnergy) submitPlayerName();
+          } else if (event.key === "Escape" && renamingWithEnergy) {
+            renamingWithEnergy = false;
+            playerNameInput.value = playerName;
+            syncNameUI();
+          }
+        });
+      }
+      if (nameActionBtn) {
+        nameActionBtn.addEventListener("click", () => {
+          if (playerNameLocked && !renamingWithEnergy) {
+            if (typeof progress === "object" && progress.energy < NAME_CHANGE_COST) {
+              showSocialToast("NOT ENOUGH ENERGY", `You need ${NAME_CHANGE_COST} ⚡ Energy to change your name! (You have ${progress.energy} ⚡)`);
+              return;
+            }
+            renamingWithEnergy = true;
+            syncNameUI();
+            if (playerNameInput) { playerNameInput.focus(); playerNameInput.select(); }
+          } else {
+            submitPlayerName();
+          }
+        });
+      }
+      if (nameCancelBtn) {
+        nameCancelBtn.addEventListener("click", () => {
+          renamingWithEnergy = false;
+          if (playerNameInput) playerNameInput.value = playerName;
+          syncNameUI();
         });
       }
       const gameFrame = document.querySelector(".game-frame");
@@ -2978,6 +3309,24 @@
           impossible: { id: "impossible", label: "IMPOSSIBLE", badge: "#ff4df0", hp: 142, speedMult: 1.38, aimSpread: .015, fireMin: .36, fireRand: .18, superMult: .52, dodge: true, bulletDodge: true, leadAim: true, damage: 7, projSpeed: 540, healRate: 14, retreatHp: .40, skinChance: .9 }
         };
         const chosenSkill = skillProfiles[selectedDifficulty] || skillProfiles.medium;
+        if (activeFriendDuel) {
+          const dHeroId = heroTypes[activeFriendDuel.opponentHero] ? activeFriendDuel.opponentHero : "astra";
+          const bStats = heroTypes[dHeroId];
+          const duelSkill = skillProfiles.hard;
+          bots = [{
+            x: 1320, y: 470, vx: 0, vy: 0, name: activeFriendDuel.opponentName,
+            skinId: null,
+            radius: Math.min(20, bStats.radius || 18), health: Math.max(duelSkill.hp, bStats.maxHealth), maxHealth: Math.max(duelSkill.hp, bStats.maxHealth),
+            speed: Math.round(140 * duelSkill.speedMult),
+            heroId: dHeroId, abilityType: bStats.abilityType, ability: bStats.ability, abilityCooldown: bStats.abilityCooldown || 8,
+            abilityTimer: 3.0 * duelSkill.superMult, superAnimation: 0, electroShield: null,
+            skill: duelSkill, color: bStats.color, accent: bStats.accent,
+            angle: Math.atan2(player.y - 470, player.x - 1320),
+            fireTimer: .7, strafe: 1, wander: .8,
+            revealTimer: 0, hidden: false, healing: false, retreating: false,
+            lastSeen: { x: player.x, y: player.y }
+          }];
+        } else {
         bots = starts.map((pos, i) => {
           const bHeroId = allHeroIds[i % allHeroIds.length];
           const bStats = heroTypes[bHeroId];
@@ -2999,6 +3348,7 @@
             lastSeen: { x: player.x, y: player.y }
           };
         });
+        }
         projectiles = [];
         skyDrops = [];
         particles = [];
@@ -3116,6 +3466,7 @@
       }
       function beginMenu() {
         mode = "menu";
+        activeFriendDuel = null;
         resetTouchControls();
         touchControls.hidden = true;
         makeMap();

@@ -14,6 +14,8 @@ const DATA_PATH = path.join(ROOT_DIR, "friends-data.json");
 const ONLINE_TTL_MS = 18000;
 
 let store = { players: {}, requests: [], friendships: [] };
+let fightRequests = [];
+const FIGHT_TTL_MS = 90000;
 const sseClients = new Set();
 
 function loadStore() {
@@ -98,8 +100,8 @@ function getRelation(meId, otherId) {
   return "none";
 }
 
-function broadcastUpdate(targetIds) {
-  const payload = `event: update\ndata: ${JSON.stringify({ ts: Date.now() })}\n\n`;
+function broadcastEvent(eventName, targetIds, data) {
+  const payload = `event: ${eventName}\ndata: ${JSON.stringify(data || { ts: Date.now() })}\n\n`;
   for (const client of sseClients) {
     if (targetIds && client.playerId && !targetIds.includes(client.playerId)) continue;
     try {
@@ -108,6 +110,48 @@ function broadcastUpdate(targetIds) {
       sseClients.delete(client);
     }
   }
+}
+
+function broadcastUpdate(targetIds) {
+  broadcastEvent("update", targetIds, { ts: Date.now() });
+}
+
+function pruneFightRequests() {
+  const now = Date.now();
+  fightRequests = fightRequests.filter(r => {
+    if (r.status === "pending") return now - r.createdAt < FIGHT_TTL_MS;
+    return now - (r.resolvedAt || r.createdAt) < 15000;
+  });
+}
+
+function enrichFightRequest(r) {
+  const fromP = store.players[r.fromId];
+  const toP = store.players[r.toId];
+  return {
+    id: r.id,
+    fromId: r.fromId,
+    fromName: fromP ? fromP.name : r.fromName || "Player",
+    fromHero: fromP ? (fromP.hero || "astra") : (r.fromHero || "astra"),
+    toId: r.toId,
+    toName: toP ? toP.name : r.toName || "Player",
+    toHero: toP ? (toP.hero || "astra") : (r.toHero || "astra"),
+    map: r.map || "meadow",
+    status: r.status,
+    createdAt: r.createdAt
+  };
+}
+
+function getFightRequestsFor(meId) {
+  pruneFightRequests();
+  if (!meId) return { incoming: [], outgoing: [] };
+  const incoming = [];
+  const outgoing = [];
+  for (const r of fightRequests) {
+    if (r.status !== "pending") continue;
+    if (r.toId === meId) incoming.push(enrichFightRequest(r));
+    else if (r.fromId === meId) outgoing.push(enrichFightRequest(r));
+  }
+  return { incoming, outgoing };
 }
 
 function sendJson(res, status, data) {
@@ -194,6 +238,7 @@ function handlePlayersQuery(urlObj, res) {
       incoming: incomingCount,
       totalPlayers: allPlayers.length
     },
+    fightRequests: getFightRequestsFor(meId),
     lanUrls: getLanUrls()
   });
 }
@@ -335,6 +380,12 @@ const server = http.createServer(async (req, res) => {
           createdAt: Date.now()
         });
         saveStore(true);
+        const fromP = store.players[fromId];
+        broadcastEvent("friend_request", [toId], {
+          fromId,
+          fromName: fromP ? fromP.name : "Player",
+          fromHero: fromP ? (fromP.hero || "astra") : "astra"
+        });
         broadcastUpdate([fromId, toId]);
       }
       return sendJson(res, 200, { status: "outgoing" });
@@ -378,6 +429,72 @@ const server = http.createServer(async (req, res) => {
       saveStore(true);
       broadcastUpdate([playerId, otherId]);
       return sendJson(res, 200, { ok: true });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message });
+    }
+  }
+
+  if (req.method === "POST" && pathname === "/api/fights/request") {
+    try {
+      const body = await readJsonBody(req);
+      const fromId = String(body.fromId || "").trim();
+      const toId = String(body.toId || "").trim();
+      const map = String(body.map || "meadow").trim().slice(0, 24) || "meadow";
+      if (!fromId || !toId || fromId === toId) {
+        return sendJson(res, 400, { error: "Invalid player IDs" });
+      }
+      if (!store.players[fromId] || !store.players[toId]) {
+        return sendJson(res, 404, { error: "Player not found" });
+      }
+      if (!hasFriendship(fromId, toId)) {
+        return sendJson(res, 403, { error: "You must be friends first to send a fight request." });
+      }
+      pruneFightRequests();
+      fightRequests = fightRequests.filter(
+        r => !(r.status === "pending" && r.fromId === fromId && r.toId === toId)
+      );
+      const reqObj = {
+        id: crypto.randomUUID(),
+        fromId,
+        toId,
+        fromName: store.players[fromId].name,
+        fromHero: store.players[fromId].hero || "astra",
+        toName: store.players[toId].name,
+        toHero: store.players[toId].hero || "astra",
+        map,
+        status: "pending",
+        createdAt: Date.now()
+      };
+      fightRequests.push(reqObj);
+      const enriched = enrichFightRequest(reqObj);
+      broadcastEvent("fight_request", [toId], enriched);
+      broadcastUpdate([fromId, toId]);
+      return sendJson(res, 200, { ok: true, request: enriched });
+    } catch (err) {
+      return sendJson(res, 400, { error: err.message });
+    }
+  }
+
+  if (req.method === "POST" && pathname === "/api/fights/respond") {
+    try {
+      const body = await readJsonBody(req);
+      const playerId = String(body.playerId || "").trim();
+      const requestId = String(body.requestId || "").trim();
+      const action = String(body.action || "").trim();
+      if (!playerId || !requestId || (action !== "accept" && action !== "decline")) {
+        return sendJson(res, 400, { error: "Invalid fight response" });
+      }
+      pruneFightRequests();
+      const reqObj = fightRequests.find(r => r.id === requestId && r.toId === playerId && r.status === "pending");
+      if (!reqObj) {
+        return sendJson(res, 404, { error: "Fight request expired or not found" });
+      }
+      reqObj.status = action === "accept" ? "accepted" : "declined";
+      reqObj.resolvedAt = Date.now();
+      const enriched = enrichFightRequest(reqObj);
+      broadcastEvent("fight_update", [reqObj.fromId, reqObj.toId], enriched);
+      broadcastUpdate([reqObj.fromId, reqObj.toId]);
+      return sendJson(res, 200, { ok: true, request: enriched });
     } catch (err) {
       return sendJson(res, 400, { error: err.message });
     }
