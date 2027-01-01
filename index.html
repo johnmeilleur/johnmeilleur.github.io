@@ -1139,6 +1139,8 @@
       let friendCounts = { friends: 0, incoming: 0, totalPlayers: 0 };
       let fightRequestsState = { incoming: [], outgoing: [] };
       let activeFriendDuel = null;
+      let duelSyncTimer = 0;
+      let duelStateInFlight = false;
       let handledFightIds = new Set();
       let socialNotices = [];
       let serverLanUrls = [];
@@ -1275,15 +1277,64 @@
           socialPopupStack.appendChild(card);
         }
       }
+      function getRemoteDuelBot() {
+        if (!activeFriendDuel || typeof bots === "undefined" || !Array.isArray(bots)) return null;
+        return bots.find(b => b.isRemotePlayer) || null;
+      }
+      function sendDuelState(force = false) {
+        if (!activeFriendDuel || !player || (typeof mode !== "undefined" && mode !== "playing")) return;
+        if (!force && duelStateInFlight) return;
+        duelStateInFlight = true;
+        fetch("/api/duel/state", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            duelId: activeFriendDuel.duelId,
+            playerId,
+            x: Math.round(player.x * 10) / 10,
+            y: Math.round(player.y * 10) / 10,
+            vx: Math.round((player.vx || 0) * 10) / 10,
+            vy: Math.round((player.vy || 0) * 10) / 10,
+            angle: Math.round((player.angle || 0) * 1000) / 1000,
+            health: Math.max(0, Math.round(player.health * 10) / 10),
+            maxHealth: player.maxHealth,
+            heroId: player.heroId,
+            skinId: player.skinId || null,
+            color: player.color,
+            accent: player.accent,
+            moving: Boolean(player.moving),
+            hidden: Boolean(player.hidden),
+            healing: Boolean(player.healing)
+          })
+        }).catch(() => {}).finally(() => { duelStateInFlight = false; });
+      }
+      function sendDuelAction(type, payload) {
+        if (!activeFriendDuel) return;
+        fetch("/api/duel/action", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            duelId: activeFriendDuel.duelId,
+            playerId,
+            type,
+            payload: payload || {}
+          })
+        }).catch(() => {});
+      }
       function startFriendDuel(req) {
         if (!req || handledFightIds.has(req.id)) return;
         handledFightIds.add(req.id);
         const iAmChallenger = req.fromId === playerId;
+        const oppId = iAmChallenger ? req.toId : req.fromId;
         const oppName = iAmChallenger ? req.toName : req.fromName;
         const oppHero = iAmChallenger ? req.toHero : req.fromHero;
         const duelMap = req.map && document.querySelector(`.map-card[data-map="${req.map}"]`) ? req.map : selectedMap;
         selectedMap = duelMap;
         activeFriendDuel = {
+          duelId: req.id,
+          opponentId: oppId,
+          iAmChallenger,
+          koSent: false,
           opponentName: oppName || "Friend",
           opponentHero: (typeof heroTypes === "object" && heroTypes[oppHero]) ? oppHero : "astra",
           map: duelMap
@@ -1291,8 +1342,9 @@
         if (typeof resetGame === "function") {
           resetGame();
           sendPresenceHeartbeat();
+          sendDuelState(true);
         }
-        showSocialToast("⚔ 1v1 FRIEND DUEL", `Fighting ${activeFriendDuel.opponentName} on ${mapDisplayName(duelMap)}!`, "fight");
+        showSocialToast("⚔ LIVE 1v1 PVP", `Fighting real player ${activeFriendDuel.opponentName} on ${mapDisplayName(duelMap)}!`, "fight");
       }
       function connectFriendEvents() {
         if (!serverReachable || location.protocol === "file:" || !window.EventSource) return;
@@ -1333,6 +1385,76 @@
               }
             } catch {}
             fetchRealPlayers();
+          });
+          friendEventSource.addEventListener("duel_state", event => {
+            try {
+              const st = JSON.parse(event.data || "{}");
+              if (!activeFriendDuel || st.duelId !== activeFriendDuel.duelId) return;
+              const remote = getRemoteDuelBot();
+              if (!remote) return;
+              remote.netX = Number(st.x);
+              remote.netY = Number(st.y);
+              remote.vx = Number(st.vx) || 0;
+              remote.vy = Number(st.vy) || 0;
+              remote.netAngle = Number(st.angle) || 0;
+              if (typeof st.maxHealth === "number" && st.maxHealth > 0) remote.maxHealth = st.maxHealth;
+              if (typeof st.health === "number") remote.health = Math.max(0, st.health);
+              remote.moving = Boolean(st.moving);
+              remote.hidden = Boolean(st.hidden);
+              remote.healing = Boolean(st.healing);
+              if (st.skinId !== undefined) remote.skinId = st.skinId;
+              if (st.color) remote.color = st.color;
+              if (st.accent) remote.accent = st.accent;
+              remote.lastNetAt = performance.now();
+            } catch {}
+          });
+          friendEventSource.addEventListener("duel_action", event => {
+            try {
+              const act = JSON.parse(event.data || "{}");
+              if (!activeFriendDuel || act.duelId !== activeFriendDuel.duelId) return;
+              const remote = getRemoteDuelBot();
+              const p = act.payload || {};
+              if (act.type === "shoot" && remote && remote.health > 0) {
+                if (typeof p.x === "number") { remote.x = p.x; remote.netX = p.x; }
+                if (typeof p.y === "number") { remote.y = p.y; remote.netY = p.y; }
+                if (typeof p.angle === "number") { remote.angle = p.angle; remote.netAngle = p.angle; }
+                remote.revealTimer = 1.1;
+                remote.hidden = false;
+                remote.attackAnimation = .28;
+                remote.attackAngle = remote.angle;
+                if (p.attackType === "kick" || p.attackType === "tail" || p.attackType === "dagger" || p.attackType === "purse") {
+                  const fx = remote.x + Math.cos(remote.angle) * 44, fy = remote.y + Math.sin(remote.angle) * 44;
+                  rings.push({ x: fx, y: fy, radius: 6, maxRadius: 36, life: .2, maxLife: .2, color: p.accent || remote.accent });
+                  spawnBurst(fx, fy, p.accent || remote.accent, 6);
+                } else {
+                  const cnt = Math.max(1, Math.min(5, Number(p.count) || 1));
+                  const spd = Number(p.projectileSpeed) || 460;
+                  const spr = Number(p.spread) || 0;
+                  const dmg = Number(p.damage) || 6;
+                  for (let i = 0; i < cnt; i++) {
+                    const a = remote.angle + (i - (cnt - 1) / 2) * spr;
+                    shoot({ ...remote, damage: dmg, projectileSpeed: spd, source: remote }, a, false);
+                  }
+                }
+              } else if (act.type === "super" && remote && remote.health > 0) {
+                if (typeof p.x === "number") { remote.x = p.x; remote.netX = p.x; }
+                if (typeof p.y === "number") { remote.y = p.y; remote.netY = p.y; }
+                if (typeof p.angle === "number") { remote.angle = p.angle; remote.netAngle = p.angle; }
+                remote.revealTimer = 1.2;
+                remote.hidden = false;
+                if (typeof useBotSuper === "function" && player) {
+                  const dist = Math.hypot(player.x - remote.x, player.y - remote.y);
+                  useBotSuper(remote, player, dist);
+                }
+              } else if (act.type === "hit" && player && player.health > 0) {
+                if (typeof hurtPlayer === "function") {
+                  hurtPlayer(Math.max(1, Number(p.amount) || 4), p.color || "#ff8c82");
+                }
+              } else if (act.type === "ko" && remote) {
+                remote.health = 0;
+                spawnBurst(remote.x, remote.y, remote.color, 20);
+              }
+            } catch {}
           });
         } catch {}
       }
@@ -1559,11 +1681,11 @@
             const hasOutgoingFight = (fightRequestsState.outgoing || []).some(r => r.toId === p.id);
             const fBtn = document.createElement("button");
             fBtn.type = "button";
-            fBtn.className = "friend-btn " + (hasOutgoingFight ? "pending" : "fight");
+            fBtn.className = "friend-btn " + (!p.online || hasOutgoingFight ? "pending" : "fight");
             fBtn.dataset.friendAction = "fight";
             fBtn.dataset.friendId = p.id;
             fBtn.disabled = hasOutgoingFight;
-            fBtn.textContent = hasOutgoingFight ? "⚔ SENT…" : "⚔ FIGHT";
+            fBtn.textContent = hasOutgoingFight ? "⚔ SENT…" : (p.online ? "⚔ FIGHT" : "OFFLINE");
             const rem = document.createElement("button");
             rem.type = "button";
             rem.className = "friend-btn decline";
@@ -3343,19 +3465,26 @@
         };
         const chosenSkill = skillProfiles[selectedDifficulty] || skillProfiles.medium;
         if (activeFriendDuel) {
+          const mySpawn = activeFriendDuel.iAmChallenger ? { x: 260, y: 470, angle: 0 } : { x: 1240, y: 470, angle: Math.PI };
+          const oppSpawn = activeFriendDuel.iAmChallenger ? { x: 1240, y: 470, angle: Math.PI } : { x: 260, y: 470, angle: 0 };
+          player.x = mySpawn.x;
+          player.y = mySpawn.y;
+          player.angle = mySpawn.angle;
           const dHeroId = heroTypes[activeFriendDuel.opponentHero] ? activeFriendDuel.opponentHero : "astra";
           const bStats = heroTypes[dHeroId];
           const duelSkill = skillProfiles.hard;
           bots = [{
-            x: 1320, y: 470, vx: 0, vy: 0, name: activeFriendDuel.opponentName,
+            x: oppSpawn.x, y: oppSpawn.y, netX: oppSpawn.x, netY: oppSpawn.y, netAngle: oppSpawn.angle,
+            vx: 0, vy: 0, name: activeFriendDuel.opponentName,
+            isRemotePlayer: true, lastNetAt: performance.now(),
             skinId: null,
-            radius: Math.min(20, bStats.radius || 18), health: Math.max(duelSkill.hp, bStats.maxHealth), maxHealth: Math.max(duelSkill.hp, bStats.maxHealth),
-            speed: Math.round(140 * duelSkill.speedMult),
+            radius: Math.min(20, bStats.radius || 18), health: bStats.maxHealth, maxHealth: bStats.maxHealth,
+            speed: bStats.speed || 220,
             heroId: dHeroId, abilityType: bStats.abilityType, ability: bStats.ability, abilityCooldown: bStats.abilityCooldown || 8,
-            abilityTimer: 3.0 * duelSkill.superMult, superAnimation: 0, electroShield: null,
+            abilityTimer: 999, superAnimation: 0, electroShield: null,
             skill: duelSkill, color: bStats.color, accent: bStats.accent,
-            angle: Math.atan2(player.y - 470, player.x - 1320),
-            fireTimer: .7, strafe: 1, wander: .8,
+            angle: oppSpawn.angle,
+            fireTimer: 999, strafe: 1, wander: .8,
             revealTimer: 0, hidden: false, healing: false, retreating: false,
             lastSeen: { x: player.x, y: player.y }
           }];
@@ -4202,6 +4331,9 @@
         player.hidden = false;
         player.abilityTimer = player.abilityCooldown;
         player.superAnimation = .8;
+        if (activeFriendDuel) {
+          sendDuelAction("super", { x: player.x, y: player.y, angle: player.angle, abilityType: player.abilityType });
+        }
         if (player.abilityType === "nova") {
           rings.push({ x: player.x, y: player.y, radius: 24, maxRadius: 156, life: .48, maxLife: .48, color: player.accent });
           for (const bot of bots) {
@@ -6055,6 +6187,19 @@
         if (isPlayer) {
           player.revealTimer = 1.2;
           player.hidden = false;
+          if (activeFriendDuel) {
+            sendDuelAction("shoot", {
+              x: shooter.x, y: shooter.y, angle,
+              heroId: player.heroId,
+              damage: shooter.damage,
+              projectileSpeed: shooter.projectileSpeed,
+              attackType: shooter.attackType,
+              count: shooter.count || 1,
+              spread: shooter.spread || 0,
+              accent: shooter.accent,
+              skinId: shooter.skinId || null
+            });
+          }
         }
         const count = isPlayer ? (shooter.count || 1) : 1;
         if (isPlayer && shooter.attackType === "kick") return kick(angle);
@@ -6184,6 +6329,9 @@
           shieldHit = true;
         }
         bot.health -= dmg;
+        if (bot.isRemotePlayer && activeFriendDuel && dmg > 0) {
+          sendDuelAction("hit", { amount: dmg, color: color || bot.color });
+        }
         spawnBurst(bot.x, bot.y, shieldHit ? "#38cfff" : bot.electroShield ? "#ffdf4a" : (color || bot.color), 5);
         if (bot.health <= 0) spawnBurst(bot.x, bot.y, bot.color, 17);
       }
@@ -6323,9 +6471,34 @@
         player.kick = Math.max(0, (player.kick || 0) - dt);
         shake = Math.max(0, shake - dt);
         updatePlayerHidden();
+        if (activeFriendDuel) {
+          duelSyncTimer += dt;
+          if (duelSyncTimer >= 0.05) {
+            duelSyncTimer = 0;
+            sendDuelState(false);
+          }
+          if (!playerAlive && !activeFriendDuel.koSent) {
+            activeFriendDuel.koSent = true;
+            sendDuelAction("ko", {});
+          }
+        }
 
         for (const bot of bots) {
           if (bot.health <= 0 || bot.swallowed || bot.spitFlight || bot.haunted) continue;
+          if (bot.isRemotePlayer) {
+            const blend = Math.min(1, dt * 18);
+            if (typeof bot.netX === "number") bot.x += (bot.netX - bot.x) * blend;
+            if (typeof bot.netY === "number") bot.y += (bot.netY - bot.y) * blend;
+            if (typeof bot.netAngle === "number") {
+              let diff = bot.netAngle - bot.angle;
+              while (diff > Math.PI) diff -= Math.PI * 2;
+              while (diff < -Math.PI) diff += Math.PI * 2;
+              bot.angle += diff * blend;
+            }
+            bot.revealTimer = Math.max(0, (bot.revealTimer || 0) - dt);
+            bot.superAnimation = Math.max(0, (bot.superAnimation || 0) - dt);
+            continue;
+          }
           const prevBX = bot.x, prevBY = bot.y;
           bot.revealTimer = Math.max(0, (bot.revealTimer || 0) - dt);
           if (bot.cloudFlight) {
