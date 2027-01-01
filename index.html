@@ -1387,12 +1387,12 @@
         skye: { name: "Skye", color: "#91422e", accent: "#ffbd32", maxHealth: 112, speed: 270, damage: 5, cooldown: .58, count: 3, spread: .15, projectileSpeed: 600, radius: 18, attackType: "feather", ability: "SKY BARRAGE", abilityType: "barrage", abilityCooldown: 9, flightDuration: 10, rockCooldown: 3 },
         nyx: { name: "Nyx", color: "#4e3f78", accent: "#e87aff", maxHealth: 114, speed: 292, damage: 13, cooldown: .46, projectileSpeed: 0, radius: 18, attackType: "dagger", ability: "SHADOW BEAM", abilityType: "shadowBeam", abilityCooldown: 8.5 },
         ironclad: { name: "Ironclad", color: "#6c7687", accent: "#ffcf4a", maxHealth: 195, speed: 202, damage: 13, cooldown: .76, projectileSpeed: 500, radius: 22, attackType: "hammer", ability: "ELECTRO SHIELD", abilityType: "electroShield", abilityCooldown: 9 },
-        gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 155, speed: 224, damage: 10, cooldown: .68, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 8.5 },
+        gloop: { name: "Gloop", color: "#46b832", accent: "#c4ff4d", maxHealth: 128, speed: 208, damage: 7, cooldown: .82, projectileSpeed: 0, radius: 21, attackType: "poisonLob", ability: "GULP & SPIT", abilityType: "gulpSpit", abilityCooldown: 10.5 },
         tod: { name: "Tod", color: "#3d8bfd", accent: "#63e6ff", maxHealth: 112, speed: 256, damage: 9, cooldown: .54, projectileSpeed: 560, radius: 18, attackType: "word", ability: "PORTAL GUN", abilityType: "portalGun", abilityCooldown: 8 },
         boo: { name: "Boo", color: "#9bf6ff", accent: "#c77dff", maxHealth: 108, speed: 258, damage: 8, cooldown: .52, projectileSpeed: 510, radius: 18, attackType: "comic", ability: "HAUNT", abilityType: "haunt", abilityCooldown: 9.5, phaseWalls: true },
         karen: { name: "Karen", color: "#f0c46c", accent: "#ff6b6b", maxHealth: 118, speed: 252, damage: 12, cooldown: .46, projectileSpeed: 500, radius: 18, attackType: "purse", ability: "MANAGER!", abilityType: "manager", abilityCooldown: 8.5 },
         crumb: { name: "Crumb", color: "#ff64a8", accent: "#e3a857", maxHealth: 126, speed: 242, damage: 9, cooldown: .48, projectileSpeed: 490, radius: 19, attackType: "cookie", ability: "ROBO-COOKIE", abilityType: "roboCookie", abilityCooldown: 10.5 },
-        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 124, speed: 245, damage: 13, count: 1, spread: 0, cooldown: .42, projectileSpeed: 560, radius: 17, attackType: "planetoid", ability: "BLACK HOLE", abilityType: "blackHole", abilityCooldown: 9.0 },
+        puck: { name: "Puck", color: "#2de0d0", accent: "#ffd84d", maxHealth: 102, speed: 230, damage: 9, count: 1, spread: 0, cooldown: .52, projectileSpeed: 500, radius: 17, attackType: "planetoid", ability: "BLACK HOLE", abilityType: "blackHole", abilityCooldown: 10.5 },
         scrapz: { name: "Scrapz", color: "#e86f2c", accent: "#9cff38", maxHealth: 124, speed: 252, damage: 12, cooldown: .54, projectileSpeed: 470, radius: 18, attackType: "garbage", ability: "GARBAGE BURN", abilityType: "garbageBurn", abilityCooldown: 9.0 }
       };
       const spritePixels = {
@@ -3952,7 +3952,7 @@
           // Puck's Black Hole: throws a swirling singularity that sucks up nearby enemies, then shoots them out!
           const pSkin = player.skinId ? SKIN_BY_ID[player.skinId] : null;
           const col1 = pSkin ? pSkin.color : "#a855ff", col2 = pSkin ? pSkin.accent : "#2de0d0";
-          triggerBlackHole(player, null, col1, col2, Math.round(16 * (player.damage / 13)), 135);
+          triggerBlackHole(player, null, col1, col2, Math.round(11 * (player.damage / 9)), 112);
           critTexts.push({ x: player.x, y: player.y - 48, life: 1.2, maxLife: 1.2, text: "BLACK HOLE!", color: col1 });
         } else if (player.abilityType === "garbageBurn") {
           // Scrapz's Garbage Burn: 8-bit mouth fire stream!
@@ -4326,13 +4326,13 @@
           rings.push({ x: bot.x, y: bot.y, radius: 20, maxRadius: 112, life: .38, maxLife: .38, color: "#ffdf4a" });
           spawnBurst(bot.x, bot.y, "#ffdf4a", 16);
         } else if (type === "gulpSpit") {
-          const reach = clamp(distance, 110, 320);
+          const reach = clamp(distance, 110, 300);
           const tx = clamp(bot.x + Math.cos(aim) * reach, 44, world.width - 44);
           const ty = clamp(bot.y + Math.sin(aim) * reach, 44, world.height - 44);
           poisonBlobs.push({
             sx: bot.x, sy: bot.y, tx, ty, x: bot.x, y: bot.y, z: 0,
-            time: 0, flight: .72, height: 140,
-            damage: 10, radius: 56, poolRadius: 58, poolLife: 3.4, big: true, owner: bot
+            time: 0, flight: .76, height: 140,
+            damage: 7, radius: 44, poolRadius: 44, poolLife: 2.4, big: true, owner: bot
           });
           spawnBurst(bot.x, bot.y, "#c4ff4d", 10);
         } else if (type === "portalGun") {
@@ -4372,7 +4372,7 @@
           rings.push({ x: sx, y: sy, radius: 10, maxRadius: 60, life: .32, maxLife: .32, color: "#5cf2ff" });
           spawnBurst(sx, sy, "#e3a857", 10);
         } else if (type === "blackHole") {
-          triggerBlackHole(bot, bot, "#a855ff", "#2de0d0", 11, 120);
+          triggerBlackHole(bot, bot, "#a855ff", "#2de0d0", 7, 100);
         } else if (type === "garbageBurn") {
           triggerGarbageBurn(bot, bot, "#ff6a18", "#9cff38", 9, 110);
         }
@@ -4462,9 +4462,9 @@
           x: origin.x + Math.cos(ang) * 20, y: origin.y + Math.sin(ang) * 20,
           vx: Math.cos(ang) * speed, vy: Math.sin(ang) * speed,
           travel: 0, maxTravel: 235,
-          radius: radius || 135, damage: damage || 16,
+          radius: radius || 112, damage: damage || 11,
           col1: col1 || "#a855ff", col2: col2 || "#2de0d0",
-          phase: "throw", suckTime: 1.15, maxSuckTime: 1.15,
+          phase: "throw", suckTime: .90, maxSuckTime: .90,
           wave: .42, maxWave: .42, spin: 0,
           caught: new Set(),
           debris: Array.from({ length: 10 }, (_, i) => ({
@@ -4526,7 +4526,7 @@
               const dx = s.x - t.x, dy = s.y - t.y, dist = Math.hypot(dx, dy);
               if (dist <= s.radius + t.radius) {
                 s.caught.add(t);
-                const pull = dist > 18 ? 275 * (0.55 + 0.45 * (1 - Math.min(1, dist / s.radius))) : 60;
+                const pull = dist > 18 ? 215 * (0.55 + 0.45 * (1 - Math.min(1, dist / s.radius))) : 50;
                 const nx = dist > 1 ? dx / dist : 0, ny = dist > 1 ? dy / dist : 0;
                 const swirlX = -ny * 95, swirlY = nx * 95;
                 moveEntity(t, (nx * pull + swirlX) * dt, (ny * pull + swirlY) * dt);
@@ -4980,10 +4980,10 @@
           sx, sy, x: sx, y: sy, tx, ty, z: 0, time: 0,
           flight: opts.flight || (.46 + dist / 1050),
           height: opts.height || (120 + dist * .22),
-          radius: opts.radius || 48,
-          damage: opts.damage || 26,
-          poolRadius: opts.poolRadius || 56,
-          poolLife: opts.poolLife || 3.6,
+          radius: opts.radius || 40,
+          damage: opts.damage || 16,
+          poolRadius: opts.poolRadius || 44,
+          poolLife: opts.poolLife || 2.6,
           big: !!opts.big,
           skinColor: pSkin ? pSkin.color : null,
           skinAccent: pSkin ? pSkin.accent : null
@@ -5027,22 +5027,22 @@
           if (t >= 1) {
             bot.spitFlight = null;
             if (bot.health > 0) {
-              damageBot(bot, 18, "#c4ff4d");
-              bot.stun = Math.max(bot.stun || 0, .9);
-              bot.poison = Math.max(bot.poison || 0, 3.0);
-              critTexts.push({ x: bot.x, y: bot.y - 46, life: .95, maxLife: .95, text: "SPIT! -18", color: "#c4ff4d" });
+              damageBot(bot, 11, "#c4ff4d");
+              bot.stun = Math.max(bot.stun || 0, .55);
+              bot.poison = Math.max(bot.poison || 0, 2.0);
+              critTexts.push({ x: bot.x, y: bot.y - 46, life: .95, maxLife: .95, text: "SPIT! -11", color: "#c4ff4d" });
             }
             rings.push({ x: bot.x, y: bot.y, radius: 12, maxRadius: 88, life: .42, maxLife: .42, color: "#7ef03c" });
             spawnBurst(bot.x, bot.y, "#7ef03c", 20);
             spawnBurst(bot.x, bot.y, "#b85cff", 10);
             shake = Math.max(shake, .28);
-            poisonPools.push({ x: bot.x, y: bot.y, radius: 70, life: 4.0, maxLife: 4.0, seed: Math.random() * 10 });
+            poisonPools.push({ x: bot.x, y: bot.y, radius: 54, life: 2.8, maxLife: 2.8, seed: Math.random() * 10 });
             for (const other of bots) {
               if (other === bot || other.health <= 0 || other.swallowed) continue;
               const dx = other.x - bot.x, dy = other.y - bot.y, dist = Math.hypot(dx, dy);
-              if (dist < 82 + other.radius) {
-                damageBot(other, 11, "#c4ff4d");
-                other.poison = Math.max(other.poison || 0, 2.5);
+              if (dist < 68 + other.radius) {
+                damageBot(other, 7, "#c4ff4d");
+                other.poison = Math.max(other.poison || 0, 1.8);
                 if (dist > 0) moveEntity(other, dx / dist * 34, dy / dist * 34);
               }
             }
@@ -5130,7 +5130,7 @@
               if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
               if (Math.hypot(t.x - blob.tx, t.y - blob.ty) < blob.radius + t.radius) {
                 hitFighter(t, blob.damage, blob.skinColor || "#c4ff4d");
-                t.poison = Math.max(t.poison || 0, 2.6);
+                t.poison = Math.max(t.poison || 0, 1.8);
               }
             }
             if (!walls.some(w => collidesCircleRect(blob.tx, blob.ty, 6, w))) {
@@ -5144,8 +5144,8 @@
           for (const t of getSuperTargets(pool.owner)) {
             if (t.skyFlight || t.ringFlight || t.spitFlight) continue;
             if (Math.hypot(t.x - pool.x, t.y - pool.y) < pool.radius + t.radius * .5) {
-              hitFighter(t, 7 * dt, "#7ef03c");
-              t.poison = Math.max(t.poison || 0, .6);
+              hitFighter(t, 4.5 * dt, "#7ef03c");
+              t.poison = Math.max(t.poison || 0, .5);
             }
           }
         }
@@ -5154,7 +5154,7 @@
         for (const bot of bots) {
           if (bot.health <= 0 || bot.swallowed || !(bot.poison > 0)) continue;
           bot.poison = Math.max(0, bot.poison - dt);
-          bot.health -= 3 * dt;
+          bot.health -= 2 * dt;
           if (Math.random() < .18) particles.push({ x: bot.x + (Math.random() - .5) * 16, y: bot.y - 16, vx: 0, vy: -34, life: .35, maxLife: .35, color: "#9dff4d", size: 4 });
           if (bot.health <= 0) spawnBurst(bot.x, bot.y, "#7ef03c", 17);
         }
