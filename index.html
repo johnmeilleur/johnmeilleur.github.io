@@ -155,9 +155,9 @@
     .picker-tabs { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; flex-shrink: 0; gap: 6px; margin: 6px 0; }
     .picker-tabs[hidden], .fighters[hidden], .maps[hidden], .friends-panel[hidden] { display: none; }
     .friends-panel {
-      display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 8px; margin: 0 0 8px; text-align: left;
+      display: flex; flex-direction: column; flex: 1 0 auto; min-height: 148px; gap: 8px; margin: 0 0 8px; text-align: left;
     }
-    .friend-search-row { display: flex; gap: 8px; align-items: center; }
+    .friend-search-row { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
     .friend-search-input {
       flex: 1; padding: 9px 12px; border: 1px solid #7188a4; border-radius: 10px;
       color: #f6f7fb; background: #1a283b; font: 700 13px system-ui, sans-serif; outline: none;
@@ -166,7 +166,7 @@
     .friend-search-input:focus { border-color: #ffd369; box-shadow: 0 0 0 2px #ffd36944; }
     .friend-status-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
-      font-size: 11px; font-weight: 800; color: #9fb4cc; padding: 0 2px;
+      font-size: 11px; font-weight: 800; color: #9fb4cc; padding: 0 2px; flex-shrink: 0;
     }
     .friend-status-pill { display: inline-flex; align-items: center; gap: 6px; }
     .friend-status-pill.error { color: #ff8e8e; }
@@ -175,7 +175,8 @@
     }
     .friend-dot.online { background: #6bea9a; box-shadow: 0 0 8px #6bea9a88; }
     .friend-results {
-      flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      flex: 1 0 auto; min-height: 88px; max-height: 220px; overflow-y: auto; display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 8px; align-content: start; padding-right: 2px;
     }
     .friend-row {
@@ -1134,6 +1135,7 @@
       let serverReachable = location.protocol !== "file:";
       let registerError = "";
       let realPlayers = [];
+      let incomingFriendRequests = [];
       let friendCounts = { friends: 0, incoming: 0, totalPlayers: 0 };
       let fightRequestsState = { incoming: [], outgoing: [] };
       let activeFriendDuel = null;
@@ -1224,8 +1226,10 @@
           card.appendChild(acts);
           socialPopupStack.appendChild(card);
         }
-        // 2. Incoming Friend Requests
-        const incomingFriends = realPlayers.filter(p => p.relation === "incoming");
+        // 2. Incoming Friend Requests (unfiltered so search never hides popups)
+        const incomingFriends = incomingFriendRequests.length
+          ? incomingFriendRequests
+          : realPlayers.filter(p => p.relation === "incoming");
         for (const p of incomingFriends) {
           const card = document.createElement("div");
           card.className = "social-popup";
@@ -1305,6 +1309,17 @@
           friendEventSource.addEventListener("friend_request", () => {
             fetchRealPlayers();
           });
+          friendEventSource.addEventListener("friend_update", event => {
+            try {
+              const info = JSON.parse(event.data || "{}");
+              if (info.action === "accept") {
+                showSocialToast("FRIEND ACCEPTED!", `${info.byName || "Your friend"} accepted your request — you can now ⚔ FIGHT!`);
+              } else if (info.action === "decline") {
+                showSocialToast("REQUEST DECLINED", `${info.byName || "Player"} declined your friend request.`);
+              }
+            } catch {}
+            fetchRealPlayers();
+          });
           friendEventSource.addEventListener("fight_request", () => {
             fetchRealPlayers();
           });
@@ -1371,6 +1386,7 @@
         const res = await apiRequest(url);
         if (res.ok && res.data) {
           realPlayers = Array.isArray(res.data.players) ? res.data.players : [];
+          incomingFriendRequests = Array.isArray(res.data.incomingRequests) ? res.data.incomingRequests : [];
           if (res.data.counts) friendCounts = res.data.counts;
           if (res.data.fightRequests) fightRequestsState = res.data.fightRequests;
           if (Array.isArray(res.data.lanUrls)) serverLanUrls = res.data.lanUrls;
@@ -1394,25 +1410,43 @@
         await fetchRealPlayers();
       }
       async function sendFriendAction(action, targetId) {
-        if (!playerName || !registeredOnServer) {
-          registerError = "Submit your name above first to add friends.";
+        if (!playerName) {
+          registerError = "Type your name above and click SUBMIT first to add friends.";
+          showSocialToast("NAME REQUIRED", "Type your name above and click SUBMIT first!");
           renderFriendResults();
           if (playerNameInput) playerNameInput.focus();
           return;
         }
+        if (!registeredOnServer) {
+          await registerRealPlayer();
+          if (!registeredOnServer) {
+            showSocialToast("CANNOT CONNECT", registerError || "Submit your name above first.");
+            return;
+          }
+        }
         if (action === "add") {
-          await apiRequest("/api/friends/request", {
+          const res = await apiRequest("/api/friends/request", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ fromId: playerId, toId: targetId })
           });
-          showSocialToast("REQUEST SENT", "Friend request sent — waiting for them to accept!");
+          if (res.ok) {
+            const msg = res.data && res.data.status === "friend"
+              ? "You are now friends — you can send a ⚔ Fight Request!"
+              : "Friend request sent — waiting for them to accept!";
+            showSocialToast(res.data && res.data.status === "friend" ? "NOW FRIENDS!" : "REQUEST SENT", msg);
+          } else {
+            showSocialToast("REQUEST FAILED", (res.data && res.data.error) || "Could not send friend request.");
+          }
         } else if (action === "accept" || action === "decline") {
-          await apiRequest("/api/friends/respond", {
+          const res = await apiRequest("/api/friends/respond", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ playerId, fromId: targetId, action })
           });
+          if (res.ok && action === "accept") {
+            showSocialToast("NOW FRIENDS!", "Friend added — click ⚔ FIGHT in 3. FRIENDS to duel!");
+          }
         } else if (action === "fight") {
           const res = await apiRequest("/api/fights/request", {
             method: "POST",
@@ -1554,7 +1588,6 @@
             btn.className = "friend-btn";
             btn.dataset.friendAction = "add";
             btn.dataset.friendId = p.id;
-            btn.disabled = !registeredOnServer;
             btn.textContent = "+ ADD FRIEND";
             actions.appendChild(btn);
           }

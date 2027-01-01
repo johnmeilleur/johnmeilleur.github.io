@@ -64,6 +64,13 @@ function getLanUrls() {
       }
     }
   }
+  const ipRank = url => {
+    if (url.includes("://192.168.")) return 0;
+    if (url.includes("://10.")) return 1;
+    if (/\/\/172\.(1[6-9]|2\d|3[01])\./.test(url)) return 2;
+    return 3;
+  };
+  urls.sort((a, b) => ipRank(a) - ipRank(b));
   return urls;
 }
 
@@ -231,8 +238,22 @@ function handlePlayersQuery(urlObj, res) {
     return a.name.localeCompare(b.name);
   });
 
+  const incomingRequests = [];
+  for (const r of store.requests) {
+    if (r.toId !== meId) continue;
+    const fromP = store.players[r.fromId];
+    if (!fromP) continue;
+    incomingRequests.push({
+      id: fromP.id,
+      name: fromP.name,
+      hero: fromP.hero || "astra",
+      online: isOnline(fromP)
+    });
+  }
+
   sendJson(res, 200, {
     players: results,
+    incomingRequests,
     counts: {
       friends: friendCount,
       incoming: incomingCount,
@@ -409,6 +430,13 @@ const server = http.createServer(async (req, res) => {
         addFriendship(playerId, fromId);
       }
       saveStore(true);
+      const responder = store.players[playerId];
+      broadcastEvent("friend_update", [fromId], {
+        action,
+        byId: playerId,
+        byName: responder ? responder.name : "Player",
+        byHero: responder ? (responder.hero || "astra") : "astra"
+      });
       broadcastUpdate([playerId, fromId]);
       return sendJson(res, 200, { ok: true, status: action === "accept" ? "friend" : "none" });
     } catch (err) {
